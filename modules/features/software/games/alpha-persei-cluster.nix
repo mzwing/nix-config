@@ -6,9 +6,11 @@
       config,
       inputs,
       lib,
+      pkgs,
       ...
     }: let
       cfg = config.services.alpha-persei-cluster;
+      ip = lib.getExe' pkgs.iproute2 "ip";
       tlsDir = "/run/alpha-persei-cluster-tls";
       # Same names as upstream's nginx template, plus the advertised IP the panel is opened on
       hosts = ["ys4fun.com" "*.ys4fun.com" "ys4fun.cn" "*.ys4fun.cn" "soboten.com" "*.soboten.com"] ++ lib.optional (cfg.hostIp != null) cfg.hostIp;
@@ -60,6 +62,17 @@
         group = "alpha-persei-cluster";
       };
       users.groups.alpha-persei-cluster = {};
+
+      # Tailnet replies must leave through the TUN address so the endpoint can reverse the incoming mapping
+      systemd.services.sing-box = lib.mkIf config.services.sing-box.enable {
+        postStart = ''
+          for _ in {1..50}; do
+            ${ip} link show dev tun0 >/dev/null 2>&1 && break
+            sleep 0.1
+          done
+          ${ip} route replace 100.64.0.0/10 dev tun0 src 198.51.100.1
+        '';
+      };
 
       # Its CDN fetches carry the ys4fun SNI, which the client rules would route back to this server
       services.sing-box.settings.route.rules = lib.mkIf config.services.sing-box.enable (lib.mkBefore [
