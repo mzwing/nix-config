@@ -112,6 +112,7 @@ in {
           "devin"
           "qiqi-nvidia-nim"
           "kimi-code-cn"
+          "zcode"
         ];
         aliases = {
           # lm-detector fingerprints GPT-6 Astra and GPT-6.1 Sol as one model.
