@@ -20,6 +20,7 @@
       "software/ai/paseo"
       "software/ai/skills"
       "software/development/tools"
+      "software/development/wakatime"
       "software/editor/code-server"
       "software/editor/neovim"
       "software/network/syncthing"

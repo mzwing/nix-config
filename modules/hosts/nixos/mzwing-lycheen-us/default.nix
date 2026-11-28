@@ -7,7 +7,6 @@
     useremail = "mzwing@mzwing.eu.org";
     site = "lycheen.openlist.service.mzwing.eu.org";
 
-    # No provider feature: a plain QEMU guest, and _hardware.nix imports qemu-guest.nix itself
     features = [
       "core/nix"
       "home/base"

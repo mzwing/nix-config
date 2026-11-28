@@ -20,19 +20,17 @@
       "software/ai/mcp"
       "software/ai/paseo"
       "software/ai/skills"
-      "software/ai/tools"
-      "software/development"
+      "software/development/tools"
+      "software/development/wakatime"
       "software/editor/neovim"
       "software/games/alpha-persei-cluster"
       "software/network/sing-box"
       "software/network/syncthing"
-      "software/network/tools"
       "software/security/gpg"
       "software/security/ssh"
       "software/shell"
       "software/system/uptarn"
       "software/vcs"
-      "ui/fonts"
       "users/mzwing"
       "users/root"
     ];
@@ -51,10 +49,9 @@
           role = "client";
           clientProfile = "matrix";
         };
-        # Its tailnet address, which clients reach the game ports at; --host-ip only takes an IPv4
         services.alpha-persei-cluster.hostIp = "100.116.24.23";
         services.alpha-persei-cluster.cdnMode = "relay";
-        # networkd's SLAAC default keeps the EUI-64 address matrix.server.mzwing.eu.org points at
+        # networkd's SLAAC default keeps the EUI-64 address points at
         networking.useNetworkd = true;
       }
     ];
