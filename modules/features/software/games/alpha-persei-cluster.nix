@@ -66,8 +66,7 @@
       # Tailnet replies must leave through the TUN address so the endpoint can reverse the incoming mapping
       systemd.services.sing-box = lib.mkIf config.services.sing-box.enable {
         postStart = ''
-          for _ in {1..50}; do
-            ${ip} link show dev tun0 >/dev/null 2>&1 && break
+          until [[ $(${ip} link show dev tun0 up 2>/dev/null) ]]; do
             sleep 0.1
           done
           ${ip} route replace 100.64.0.0/10 dev tun0 src 198.51.100.1
