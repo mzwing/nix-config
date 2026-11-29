@@ -1,7 +1,8 @@
 FROM nixos/nix:latest AS build
 
 COPY . /src
-RUN nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config --out-link /system /src#nixosConfigurations.mzwing-cnb.config.system.build.toplevel \
+RUN export NIX_CONFIG="$(nix --extra-experimental-features 'nix-command flakes' eval --impure --raw /src#nixosConfigurations.mzwing-cnb.config.mzwing.nix --apply 'import /src/modules/hosts/nixos/mzwing-cnb/_nix-config.nix')" \
+  && nix --extra-experimental-features 'nix-command flakes' build --out-link /system /src#nixosConfigurations.mzwing-cnb.config.system.build.toplevel \
   && nix --extra-experimental-features nix-command copy --no-check-sigs --to /out /system \
   && nix-env --store /out --profile /out/nix/var/nix/profiles/system --set "$(readlink /system)" \
   && mkdir -p /out/run /out/var/empty \

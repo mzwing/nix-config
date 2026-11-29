@@ -33,6 +33,7 @@ in {
 
   # Its NARs crawl over CNB's link to Hetzner, about 5 KB/s, so the unfree Android SDK pieces only it holds build from Google's downloads instead
   mzwing.nix.unreachableSubstituters = ["https://cache.nixos-cuda.org"];
+  mzwing.nix.useCacheCdn = true;
 
   services.openssh = {
     enable = true;
