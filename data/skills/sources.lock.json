@@ -138,12 +138,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-y/a6z+z1o8vrcJowCO0aW8M6kWGI+/gIXNarbkPfV3g=",
+        "hash": "sha256-gvW9h50FY24M8eV21EowtN7RdsH+ipa5p+ZkfJ/TOS8=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "4f600b4fdd8608405adc17581c66529916ad1553",
+        "revision": "32c6d07f64bc89bb59820e9fa75cb4198d73e9fb",
         "submodules": false,
         "type": "Git",
         "url": null
@@ -202,16 +202,16 @@
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-NKYQwQNusxtC62yTqObSadDJ44OdZyj7TomnvSPcS74=",
+        "hash": "sha256-ZInc+1YAwxVHxUP035zDCa6jVDjTgDcwgPZRlZzJkXo=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "a822a0e3060e0d858b6e2a432bb8804224cfa002",
+        "revision": "5b0e89996a218ed0d0665ec27e9bcd59d5667e4f",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/a822a0e3060e0d858b6e2a432bb8804224cfa002.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/5b0e89996a218ed0d0665ec27e9bcd59d5667e4f.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
