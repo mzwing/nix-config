@@ -53,9 +53,9 @@ in {
                 name = "paseo-wrapped-${paseo.version}";
                 paths = [paseo];
                 nativeBuildInputs = [pkgs.makeWrapper];
-                # Plugin installs run npm, and their build steps node, from the daemon's PATH
+                # Agents read Home Manager's agenix secrets under XDG_RUNTIME_DIR, which systemd leaves unset for system services
                 postBuild = ''
-                  wrapProgram $out/bin/paseo-server --suffix PATH : ${lib.makeBinPath [pkgs.nodejs]}
+                  wrapProgram $out/bin/paseo-server --run 'export XDG_RUNTIME_DIR=/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u)'
                 '';
               };
             user = username;
@@ -68,7 +68,6 @@ in {
             settings = {
               agents.providers = providers;
               daemon.mcp.injectIntoAgents = true;
-              pluginsEnabled = true;
             };
           };
 
@@ -77,16 +76,6 @@ in {
             if type == "container"
             then hm.age.secrets.paseo-password.path
             else config.age.secrets.paseo-password.path;
-
-          # Every start rewrites config.json without the plugins added to it, and gets here before the daemon writes the pid file the CLI looks for
-          systemd.services.paseo.serviceConfig.ExecStartPost = let
-            paseo = lib.getExe' config.services.paseo.package "paseo";
-          in "-${pkgs.writeShellScript "paseo-plugins" ''
-            until ${paseo} plugin ls >/dev/null 2>&1 || (( SECONDS > 60 )); do
-              sleep 1
-            done
-            ${paseo} plugin add omercnet/omp
-          ''}";
         }
 
         (lib.mkIf (type != "container") {
