@@ -7,16 +7,16 @@ name = "paperclip-tools"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-  "beancount",
-  "beanquery",
-  "feedparser",
-  "trafilatura",
-  "caldav",
-  "icalendar",
-  "google-api-python-client",
-  "google-auth",
-  "pyjwt",
-  "cryptography",
+  "beancount>=3.2.3",
+  "beanquery>=0.2.0",
+  "feedparser>=6.0.14",
+  "trafilatura>=2.4.0",
+  "caldav>=3.7.0",
+  "icalendar>=7.3.2",
+  "google-api-python-client>=2.202.0",
+  "google-auth>=2.63.1",
+  "pyjwt>=2.15.1",
+  "cryptography>=50.0.2",
 ]
 
 [project.scripts]
@@ -31,3 +31,14 @@ finance-watch = "paperclip_tools.finance:finance_watch_main"
 patch-watch = "paperclip_tools.patches:patch_watch_main"
 rss-fetch = "paperclip_tools.news:rss_fetch_main"
 ci-gate = "paperclip_tools.ci:main"
+
+[tool.uv]
+override-dependencies = ["urllib3-future"]
+
+[tool.uv.sources]
+urllib3-future = { index = "urllib3-future-isolation" }
+
+[[tool.uv.index]]
+name = "urllib3-future-isolation"
+url = "https://jawah.github.io/urllib3.future/isolation/simple/"
+explicit = true
