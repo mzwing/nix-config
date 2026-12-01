@@ -5,6 +5,7 @@ import json
 import os
 import re
 import tomllib
+from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -17,7 +18,7 @@ class GitHub:
         self.token = token
         self.cache = cache
 
-    def get(self, url: str) -> tuple[object, str | None]:
+    def get(self, url: str) -> tuple[Any, str | None]:
         cached = self.cache.get(url, {})
         headers = {
             "Accept": "application/vnd.github+json",

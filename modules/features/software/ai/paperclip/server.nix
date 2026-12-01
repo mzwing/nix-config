@@ -15,25 +15,12 @@ in {
       system,
       ...
     }: let
-      tools = pkgs.python3Packages.buildPythonApplication {
-        pname = "paperclip-tools";
-        version = "0.1.0";
-        src = ../../../../../scripts/paperclip;
-        pyproject = true;
-        build-system = [pkgs.python3Packages.hatchling];
-        dependencies = with pkgs.python3Packages; [
-          beancount
-          beanquery
-          feedparser
-          trafilatura
-          caldav
-          icalendar
-          google-api-python-client
-          google-auth
-          pyjwt
-          cryptography
-        ];
-      };
+      workspace = inputs.uv2nix.lib.workspace.loadWorkspace {workspaceRoot = ../../../../../scripts/paperclip;};
+      pythonSet = (pkgs.callPackage inputs.pyproject-nix.build.packages {python = pkgs.python3;}).overrideScope (lib.composeManyExtensions [
+        inputs.pyproject-build-systems.overlays.wheel
+        (workspace.mkPyprojectOverlay {sourcePreference = "wheel";})
+      ]);
+      tools = pythonSet.mkVirtualEnv "paperclip-tools-env" workspace.deps.default;
       watcher = command: writable: {
         environment = {
           PAPERCLIP_LIFE_DIR = data.lifeDir;

@@ -6,6 +6,7 @@ import os
 import re
 import tomllib
 from datetime import UTC, datetime
+from email.message import Message
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -57,10 +58,13 @@ def article_main() -> None:
     run(article)
 
 
-def fetch(url: str, headers: dict[str, str]) -> tuple[bytes | None, object]:
-    request = Request(url, headers={"User-Agent": "paperclip-tools", **headers})
+def request(url: str, headers: dict[str, str]) -> Request:
+    return Request(url, headers={"User-Agent": "paperclip-tools", **headers})
+
+
+def fetch(url: str, headers: dict[str, str]) -> tuple[bytes | None, Message]:
     try:
-        with urlopen(request, timeout=60) as response:
+        with urlopen(request(url, headers), timeout=60) as response:
             return response.read(), response.headers
     except HTTPError as error:
         if error.code == 304:
@@ -107,8 +111,10 @@ def rss_fetch() -> None:
                     "SELECT 1 FROM articles WHERE guid = ? OR link = ?", (guid, link)
                 ).fetchone():
                     continue
-                article_content, _ = fetch(link, {})
-                text = trafilatura.extract(article_content, output_format="markdown")
+                with urlopen(request(link, {}), timeout=60) as response:
+                    text = trafilatura.extract(
+                        response.read(), output_format="markdown"
+                    )
                 if not text:
                     raise ValueError(f"could not extract article: {link}")
                 identifier = hashlib.sha256(guid.encode()).hexdigest()

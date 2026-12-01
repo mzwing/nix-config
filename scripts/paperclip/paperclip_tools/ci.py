@@ -21,11 +21,11 @@ MAX_PAYLOAD = 48 * 1024
 
 
 class GitHubRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, msg, headers, newurl):
-        redirected = super().redirect_request(request, fp, code, msg, headers, newurl)
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
         if (
             redirected
-            and urllib.parse.urlsplit(request.full_url).netloc
+            and urllib.parse.urlsplit(req.full_url).netloc
             != urllib.parse.urlsplit(newurl).netloc
         ):
             redirected.remove_header("Authorization")

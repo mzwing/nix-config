@@ -8,6 +8,23 @@
     lsp.enable = true;
   };
 
+  languages.python = {
+    enable = true;
+    directory = "./scripts/paperclip";
+
+    venv.enable = true;
+
+    uv = {
+      enable = true;
+      sync.enable = true;
+    };
+
+    lsp = {
+      enable = true;
+      package = pkgs.ty;
+    };
+  };
+
   packages =
     (with pkgs; [
       act
@@ -19,7 +36,6 @@
       ruff
       shellcheck
       shfmt
-      ty
       inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     ])
     ++ (with inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system}; [
@@ -37,6 +53,8 @@
     ruff --version
     shellcheck --version
     shfmt --version
+    python --version
+    uv --version
     ty --version
     typenix --version
   '';
