@@ -18,6 +18,7 @@
       "software/ai/harness/omp"
       "software/ai/harness/pi-coding-agent"
       "software/ai/mcp"
+      "software/ai/paperclip/server"
       "software/ai/paseo"
       "software/ai/skills"
       "software/development/tools"

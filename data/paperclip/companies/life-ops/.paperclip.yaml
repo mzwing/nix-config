@@ -1,0 +1,146 @@
+schema: paperclip/v1
+agents:
+  manager:
+    role: ceo
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/claude-opus-5-5
+        thinking: high
+        cwd: /var/lib/paperclip-life
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 30
+  schedule:
+    role: general
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/deepseek-v4.1-flash
+        thinking: low
+        cwd: /var/lib/paperclip-life/schedule
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 30
+  finance:
+    role: cfo
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/deepseek-v4.1-flash
+        thinking: low
+        cwd: /var/lib/paperclip-life/ledger
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 20
+  patch-watcher:
+    role: general
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/deepseek-v4.1-flash
+        thinking: low
+        cwd: /var/lib/paperclip-life
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 10
+  ci-triage:
+    role: qa
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/deepseek-v4.1-flash
+        thinking: low
+        cwd: /var/lib/paperclip-life
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 20
+  news-curator:
+    role: researcher
+    adapter:
+      type: pi_local
+      config:
+        model: magpie/auto/deepseek-v4.1-flash
+        thinking: low
+        cwd: /var/lib/paperclip-life/news
+        extraArgs:
+          - "--exclude-tools"
+          - "edit,write"
+    runtime:
+      heartbeat:
+        enabled: false
+        intervalSec: 0
+        wakeOnDemand: true
+        maxConcurrentRuns: 1
+        maxDailyRuns: 30
+projects:
+  life-ops:
+    leadAgentSlug: manager
+routines:
+  finance:
+    concurrencyPolicy: coalesce_if_active
+    catchUpPolicy: skip_missed
+    triggers:
+      - kind: webhook
+        label: finance-renewal
+        signingMode: bearer
+      - kind: schedule
+        label: monthly-review
+        cronExpression: "0 9 1 * *"
+        timezone: Asia/Shanghai
+  patch-watcher:
+    concurrencyPolicy: coalesce_if_active
+    catchUpPolicy: skip_missed
+    triggers:
+      - kind: webhook
+        label: patches
+        signingMode: bearer
+  news-curator:
+    concurrencyPolicy: coalesce_if_active
+    catchUpPolicy: skip_missed
+    triggers:
+      - kind: webhook
+        label: news
+        signingMode: bearer
+  ci-triage:
+    concurrencyPolicy: coalesce_if_active
+    catchUpPolicy: skip_missed
+    triggers:
+      - kind: webhook
+        label: ci
+        signingMode: bearer

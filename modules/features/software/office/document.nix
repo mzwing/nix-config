@@ -5,7 +5,7 @@
       "nixos"
     ];
 
-    requires = ["darwin/homebrew" "darwin/qiuchenly"];
+    requires = ["darwin/homebrew"];
 
     packages = {
       system = pkgs:
@@ -21,15 +21,15 @@
 
       nixos = pkgs:
         with pkgs; [
+          incipit
           kdePackages.okular
-          typora
           wpsoffice-cn
         ];
     };
 
     darwin.homebrew = {
       casks = [
-        "typora"
+        "incipit"
       ];
       masApps = {
         "Keynote讲演" = 409183694;
@@ -41,7 +41,5 @@
         "WPS Office" = 1443749478;
       };
     };
-
-    darwin.mzwing.qiuchenly.inject = ["abnerworks.Typora"];
   };
 }

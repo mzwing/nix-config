@@ -395,6 +395,26 @@
         "type": "github"
       }
     },
+    "incipit": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795969570,
+        "narHash": "sha256-0U7QqHW23Nq8Zl9RNobkQwgC5JiCUHUC6bqWNEL0nu0=",
+        "owner": "caelyreth",
+        "repo": "incipit",
+        "rev": "c5bf33065da7470fa4c9da88adf638492aa5cef3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "caelyreth",
+        "repo": "incipit",
+        "type": "github"
+      }
+    },
     "js-toolchain-overlay": {
       "inputs": {
         "nixpkgs": [
@@ -884,6 +904,7 @@
         "flatpaks": "flatpaks",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "incipit": "incipit",
         "js-toolchain-overlay": "js-toolchain-overlay_2",
         "llm-agents": "llm-agents",
         "magpie": "magpie",

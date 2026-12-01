@@ -49,6 +49,12 @@ in {
     recipients = ownedBy "mzwing-lycheen-us";
   };
 
+  # chromium/<name>: the private key that signs a Chromium extension packed in home activation and fixes its ID
+  "chromium/omp-browser-relay" = {
+    file = ./chromium/omp-browser-relay.age;
+    recipients = [mzwing];
+  };
+
   # `TELEGRAM_BOT_TOKEN=…` for the bot claude-tg sessions talk through
   "claude-code/telegram-bot-token" = {
     file = ./claude-code/telegram-bot-token.age;
@@ -122,6 +128,21 @@ in {
 
   "matrix/magpie/mzwing-azure" = {
     file = ./matrix/magpie/mzwing-azure.age;
+    recipients = ownedBy "mzwing-matrix";
+  };
+
+  "matrix/paperclip/env" = {
+    file = ./matrix/paperclip/env.age;
+    recipients = ownedBy "mzwing-matrix";
+  };
+
+  "matrix/paperclip/github-app-key" = {
+    file = ./matrix/paperclip/github-app-key.age;
+    recipients = ownedBy "mzwing-matrix";
+  };
+
+  "matrix/paperclip/watch-env" = {
+    file = ./matrix/paperclip/watch-env.age;
     recipients = ownedBy "mzwing-matrix";
   };
 

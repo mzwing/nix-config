@@ -75,6 +75,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    incipit = {
+      url = "github:caelyreth/incipit";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Deliberately no `follows`: upstream only builds against its own nixpkgs pin, and overriding it means cache.numtide.com misses and everything rebuilds.
     llm-agents.url = "github:numtide/llm-agents.nix";
 

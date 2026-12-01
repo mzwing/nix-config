@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "paperclip-tools"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "beancount",
+  "beanquery",
+  "feedparser",
+  "trafilatura",
+  "caldav",
+  "icalendar",
+  "google-api-python-client",
+  "google-auth",
+  "pyjwt",
+  "cryptography",
+]
+
+[project.scripts]
+schedule = "paperclip_tools.schedule:main"
+ledger = "paperclip_tools.finance:ledger_main"
+sub = "paperclip_tools.finance:sub_main"
+finance-report = "paperclip_tools.finance:finance_report_main"
+article = "paperclip_tools.news:article_main"
+life-sync = "paperclip_tools.life:sync_main"
+life-status = "paperclip_tools.life:status_main"
+finance-watch = "paperclip_tools.finance:finance_watch_main"
+patch-watch = "paperclip_tools.patches:patch_watch_main"
+rss-fetch = "paperclip_tools.news:rss_fetch_main"
+ci-gate = "paperclip_tools.ci:main"

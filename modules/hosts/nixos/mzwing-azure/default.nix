@@ -17,6 +17,7 @@
       "nixos/server/uefi"
       "nixos/server/zram"
       "software/ai/magpie"
+      "software/ai/paperclip/ingress"
       "software/editor/neovim"
       "software/network/sing-box"
       "software/network/syncthing"

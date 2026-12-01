@@ -1,10 +1,13 @@
 {lib, ...}: let
   extensions = lib.importJSON ../../../../data/chromium/extensions.json;
 
+  # Fixed by the key in secrets/chromium/omp-browser-relay.age
+  ompBrowserRelayId = "ikpjimpmafaddmkdmhoiaehgfadppkbd";
+
   policies = {
     # Chromium itself uninstalls every extension the list doesn't name, however it got installed.
     ExtensionSettings =
-      lib.mapAttrs' (_: id: lib.nameValuePair id {installation_mode = "allowed";}) extensions
+      lib.mapAttrs' (_: id: lib.nameValuePair id {installation_mode = "allowed";}) (extensions // {omp-browser-relay = ompBrowserRelayId;})
       // {"*".installation_mode = "removed";};
 
     PasswordManagerEnabled = false;
@@ -25,7 +28,7 @@ in {
       "nixos"
     ];
 
-    requires = ["darwin/homebrew"];
+    requires = ["darwin/homebrew" "home/agenix"];
 
     packages.nixos = pkgs: [pkgs.ungoogled-chromium];
 
@@ -40,6 +43,7 @@ in {
       config,
       lib,
       pkgs,
+      secrets,
       ...
     }: let
       inherit (pkgs.stdenv.hostPlatform) isDarwin;
@@ -50,6 +54,37 @@ in {
           pin = lock.${id} or (throw "software/browser/chromium: ${name} is missing from data/chromium/extensions.lock.json; run `just chromium-extensions-update`");
         })
         extensions;
+
+      relayEnabled = config.programs.omp.enable or false;
+      omp = config.programs.omp.package;
+      # The manifest version follows omp's so Chromium reinstalls the crx whenever omp updates
+      relayExtension = pkgs.runCommand "omp-browser-relay-${lib.getVersion omp}" {nativeBuildInputs = [pkgs.jq];} ''
+        HOME=$TMPDIR ${omp}/bin/omp browser-relay install --no-chrome --dir "$TMPDIR/extension" >/dev/null
+        mkdir $out
+        cp -r "$TMPDIR/extension/." $out
+        jq --arg version ${lib.getVersion omp} '.version = $version' "$TMPDIR/extension/manifest.json" > $out/manifest.json
+      '';
+      crxDir = "${config.xdg.stateHome}/chromium-extensions";
+      relayCrx = "${crxDir}/${baseNameOf relayExtension}.crx";
+
+      # Agenix decrypts its secrets after activation, so the signing key is decrypted here
+      packCrx = pkgs.writeShellApplication {
+        name = "chromium-pack-crx";
+        runtimeInputs = [pkgs.go-crx3 config.age.package];
+        text = ''
+          crx3 pack "$1" -p <(age --decrypt ${lib.concatMapStringsSep " " (path: "-i ${lib.escapeShellArg path}") config.age.identityPaths} "$2") -o "$3"
+        '';
+      };
+
+      relayNativeHost = pkgs.writeTextDir "etc/chromium/native-messaging-hosts/sh.omp.browser.json" (builtins.toJSON {
+        name = "sh.omp.browser";
+        description = "omp browser native messaging host";
+        # Drops the caller origin Chromium appends, as omp's own launcher does
+        path = pkgs.writeShellScript "omp-browser-native-host" "exec ${omp}/bin/omp browser-relay native-host";
+        type = "stdio";
+        allowed_origins = ["chrome-extension://${ompBrowserRelayId}/"];
+      });
+
       chromiumDir =
         if isDarwin
         then "${config.home.homeDirectory}/Library/Application Support/Chromium"
@@ -109,10 +144,24 @@ in {
               inherit (pin) url hash;
             };
           })
-          pinned;
+          pinned
+          ++ lib.optional relayEnabled {
+            id = ompBrowserRelayId;
+            version = lib.getVersion omp;
+            crxPath = relayCrx;
+          };
+        nativeMessagingHosts = lib.optional relayEnabled relayNativeHost;
       };
 
       home.activation = {
+        chromiumOmpBrowserRelay = lib.mkIf relayEnabled (lib.hm.dag.entryAfter ["writeBoundary"] ''
+          if [[ ! -f ${lib.escapeShellArg relayCrx} ]]; then
+            run mkdir -p ${lib.escapeShellArg crxDir}
+            run ${lib.getExe packCrx} ${relayExtension} ${secrets."chromium/omp-browser-relay"} ${lib.escapeShellArg relayCrx}
+            run find ${lib.escapeShellArg crxDir} -maxdepth 1 -name '*-omp-browser-relay-*.crx' ! -name ${lib.escapeShellArg (baseNameOf relayCrx)} -delete
+          fi
+        '');
+
         # Not -q: an early exit would SIGPIPE `profiles` and fail the pipeline under pipefail.
         chromiumPolicies = lib.mkIf isDarwin (lib.hm.dag.entryAfter ["writeBoundary"] ''
           if ! /usr/bin/profiles show -type configuration | grep -F 'profileUUID: ${mobileconfigUUID}' >/dev/null; then

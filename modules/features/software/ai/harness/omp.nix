@@ -249,6 +249,8 @@ in {
 
           tools.approvalMode = "yolo";
 
+          browser.relay = config.programs.chromium.enable;
+
           # Not `git commit *`: that demands an argument, and a bare `git commit` would open $EDITOR and slip past.
           bash.patterns = [
             {
