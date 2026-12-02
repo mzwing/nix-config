@@ -11,6 +11,7 @@ agents:
         extraArgs:
           - "--exclude-tools"
           - "bash,edit,write,grep,find,ls"
+          - "--no-skills"
     runtime:
       heartbeat:
         enabled: false

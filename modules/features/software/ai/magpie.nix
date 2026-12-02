@@ -1,5 +1,6 @@
 {lib, ...}: let
   endpoint = import ../../../../data/magpie.nix;
+  relay = import ../../../../data/telegram-relay.nix;
 in {
   mzwing.features."software/ai/magpie" = {
     meta.platforms = [
@@ -72,7 +73,15 @@ in {
       lmfpd = pkgs.nur.repos.mzwing.lmfpd;
 
       verifyConfig = (pkgs.formats.json {}).generate "magpie-verify.json" {
+        host = hostname;
         gateway = endpoint.baseUrl;
+        notify = "http://${
+          if hostname == relay.host
+          then "127.0.0.1"
+          else relay.address
+        }:${toString relay.port}";
+        # Models whose provider id starts with a key also alert that Telegram group
+        providerChats."qiqi-" = "-1003964696333";
         magpie = lib.getExe config.services.magpie.package;
         fpd = lib.getExe lmfpd;
         bank = "${lmfpd}/lib/node_modules/lmfpd/data/unified_bank.json";
@@ -94,7 +103,6 @@ in {
           "typesafe"
           "workbuddy"
           "workbuddy-ai"
-          "qiqi-deepseek"
           "qiqi-kimi"
           "rmqg-gemini"
           "rmqg-gpt"

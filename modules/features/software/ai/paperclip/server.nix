@@ -4,7 +4,10 @@ let
 in {
   mzwing.features."software/ai/paperclip/server" = {
     meta.platforms = ["nixos"];
-    requires = ["software/network/tailscale"];
+    requires = [
+      "software/ai/skills"
+      "software/network/tailscale"
+    ];
 
     nixos = {
       config,
@@ -13,6 +16,7 @@ in {
       pkgs,
       secrets,
       system,
+      username,
       ...
     }: let
       workspace = inputs.uv2nix.lib.workspace.loadWorkspace {workspaceRoot = ../../../../../scripts/paperclip;};
@@ -101,6 +105,7 @@ in {
         ];
         settings = {
           server.allowedHostnames = ["mzwing-matrix" data.ciGate.host];
+          auth.disableSignUp = true;
           database.backup = {
             enabled = true;
             intervalMinutes = 360;
@@ -116,6 +121,8 @@ in {
       users.groups.paperclip-life.members = ["paperclip" "paperclip-watch"];
 
       systemd.tmpfiles.rules = [
+        "d ${config.services.paperclip.dataDir}/.agents 0750 paperclip paperclip -"
+        "L+ ${config.services.paperclip.dataDir}/.agents/skills - - - - ${config.home-manager.users.${username}.programs.agent-skills.bundlePath}"
         "d ${data.lifeDir} 0750 paperclip-watch paperclip-life -"
         "d ${data.lifeDir}/schedule 2770 paperclip-watch paperclip-life -"
         "d ${data.lifeDir}/ledger 2770 paperclip-watch paperclip-life -"

@@ -27,6 +27,7 @@
       "software/security/ssh"
       "software/server/caddy"
       "software/server/openlist"
+      "software/server/telegram-relay"
       "software/shell"
       "software/system/uptarn"
       "software/vcs/git"

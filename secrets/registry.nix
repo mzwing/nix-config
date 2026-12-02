@@ -55,12 +55,6 @@ in {
     recipients = [mzwing];
   };
 
-  # `TELEGRAM_BOT_TOKEN=…` for the bot claude-tg sessions talk through
-  "claude-code/telegram-bot-token" = {
-    file = ./claude-code/telegram-bot-token.age;
-    recipients = [mzwing];
-  };
-
   # A CNB access token limited to MZWNET/agent-history with repo-code:rw, which baton-sync pushes with
   "cnb/agent-history-token" = {
     file = ./cnb/agent-history-token.age;
@@ -289,6 +283,12 @@ in {
       hosts.mzwing-lycheen-us
       hosts.mzwing-matrix
     ];
+  };
+
+  # `BOT_TOKEN=…` for the bot software/server/telegram-relay sends through
+  "telegram-relay/bot-token" = {
+    file = ./telegram-relay/bot-token.age;
+    recipients = ownedBy "mzwing-azure";
   };
 
   "upcloud-sg/network/public-ipv4" = {

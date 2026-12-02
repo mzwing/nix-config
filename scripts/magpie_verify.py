@@ -1,12 +1,13 @@
 """Disable magpie models that error or whose number fingerprint isn't the model they claim to be.
 
-Run on a timer by the software/ai/magpie feature, with the JSON config it generates. Each model is asked through magpie's own gateway, ranked by lm-detector's fpd against its reference bank, and disabled with `magpie model disable` after two failing rounds, or one where it errored. Models disabled here are kept in the state directory and tried again on every run, so a relay that serves the real model again gets it back.
+Run on a timer by the software/ai/magpie feature, with the JSON config it generates. Each model is asked through magpie's own gateway, ranked by lm-detector's fpd against its reference bank, and disabled with `magpie model disable` after two failing rounds, or one where it errored. Models disabled here are kept in the state directory and tried again on every run, so a relay that serves the real model again gets it back. Every disable, and every later verdict on a disabled model, also goes to mzwing's Telegram through software/server/telegram-relay.
 """
 
 import json
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,12 @@ SUFFIX = re.compile(
 DASHED_VERSION = re.compile(r"(?<=[a-z]-)(\d+)-(\d+)(?=-|$)")
 # deepseek-v4-pro-0813 is a dated snapshot of deepseek-v4-pro.
 SNAPSHOT = re.compile(r"-\d{4}$")
+ALERT_VERDICTS = {
+    "disabled": "已禁用",
+    "kept off": "仍禁用",
+    "restored": "已恢复",
+    "released": "不再检测",
+}
 
 
 def identity(model: str, bank: set[str], aliases: dict[str, str]) -> str | None:
@@ -66,14 +73,14 @@ def check(
             timeout=600,
         )
     except subprocess.TimeoutExpired:
-        return "error", None, "fpd took over 10 minutes"
+        return "error", None, "出错：fpd 超过 10 分钟没有完成"
     if not run.stdout:
         return "inconclusive", None, run.stderr.strip()
     report = json.loads(run.stdout)
     round_ = report["rounds"][0]
     errors = [s["error"] for s in round_["samples"] if s.get("error")]
     if errors:
-        return "error", report, errors[0]
+        return "error", report, f"出错：{errors[0]}"
     analysis = round_["analysis"]
     if analysis["probability_status"] != "reference_calibrated":
         return "inconclusive", report, analysis["evidence"]["reason"]
@@ -83,10 +90,11 @@ def check(
         r["probability"] for r in results if SNAPSHOT.sub("", r["model"]) == base
     )
     top = results[0]
+    expected = config["threshold"]
     return (
-        "ok" if share >= config["threshold"] else "fake",
+        "ok" if share >= expected else "fake",
         report,
-        f"{claimed} {share:.0%}, top {top['model']} {top['probability']:.0%}",
+        f"声称：{claimed}，置信度 {share:.0%}（预期 ≥{expected:.0%}）\n最像：{top['model']}，{top['probability']:.0%}",
     )
 
 
@@ -137,7 +145,24 @@ def disable(
 
 def log(verdict: str, model: str, found: str) -> None:
     # Under systemd stdout is a pipe, and print would hold back a whole run's lines.
-    print(f"{verdict:<12} {model}  {found}", flush=True)
+    print(f"{verdict:<12} {model}  {found}".replace("\n", "；"), flush=True)
+
+
+def alert(config: dict[str, Any], verdict: str, model: str, found: str) -> None:
+    log(verdict, model, found)
+    text = f"{config['host']} 检测：{ALERT_VERDICTS[verdict]} {model}\n{found}"
+    chats = [""] + [
+        chat
+        for prefix, chat in config["providerChats"].items()
+        if model.startswith(prefix)
+    ]
+    for chat in chats:
+        try:
+            urllib.request.urlopen(
+                f"{config['notify']}/{chat}", data=text.encode(), timeout=30
+            ).close()
+        except urllib.error.URLError as error:
+            print(f"telegram relay failed for chat {chat or 'default'}: {error}", flush=True)
 
 
 def main() -> None:
@@ -156,26 +181,26 @@ def main() -> None:
         magpie(config, "enable", model)
         if model.lower() not in known:
             path.unlink()
-            log("released", model, "no longer served by magpie")
+            alert(config, "released", model, "magpie 已不再提供它")
             continue
         if model.split("/", 1)[0] in excluded:
             path.unlink()
-            log("released", model, "its provider is excluded")
+            alert(config, "released", model, "它的供应商已被排除")
             continue
         retested.add(model)
         claimed = identity(model, bank, config["aliases"])
         if claimed is None:
             path.unlink()
-            log("released", model, "no longer in the reference bank")
+            alert(config, "released", model, "lmfpd 参考库里已没有它")
             continue
         verdict, reports, found = judge(config, model, claimed, 1)
         if verdict == "ok":
             path.unlink()
-            log("restored", model, found)
+            alert(config, "restored", model, found)
         else:
             disable(config, model, reports)
             disabled_this_run.add(model.lower())
-            log("kept off", model, found)
+            alert(config, "kept off", model, found)
 
     for model in models:
         if model.split("/", 1)[0] in excluded or model in retested:
@@ -191,8 +216,9 @@ def main() -> None:
         if verdict in ("fake", "error"):
             disable(config, model, reports)
             disabled_this_run.add(model.lower())
-            verdict = "disabled"
-        log(verdict, model, found)
+            alert(config, "disabled", model, found)
+        else:
+            log(verdict, model, found)
 
 
 if __name__ == "__main__":
