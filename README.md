@@ -9,10 +9,15 @@ Reference welcome, but my config is not intended to be used as a template for yo
 ## Structure
 
 - `ci/` - nix shims evaluated by CI
-- `data/` - plain data shared across the config, including the pinned agent skill sources under `data/skills/`
+- `configs/` - per-software settings and co-located `_data/` assets
+- `data/` - plain data shared across multiple components
 - `environments/` - [devenv](https://devenv.sh) examples for different languages and tools
-- `modules/` - nix-darwin and NixOS modules; fixes for broken packages go in `modules/patches/`, retired hosts stay in `modules/hosts/_archived/` for reference
-- `scripts/` - ci / proxy scripts
+- `hosts/` - explicit host manifests; retired hosts stay in `hosts/_archived/` for reference
+- `internal/` - host resolver, core baselines, and personal services
+- `modules/` - reusable nix-darwin, NixOS, and Home Manager modules, packages, overlays, and helpers
+- `patches/` - temporary upstream patches and watcher manifest
+- `platforms/` - OS, hardware, and user baselines
+- `scripts/` - rebuild, bootstrap, and CI scripts
 - `secrets/` - secrets, managed by [agenix](https://github.com/ryantm/agenix)
 
 ## Usage
@@ -31,8 +36,8 @@ just lint # to run every check CI runs
 
 Skills are declarative, via [agent-skills-nix](https://github.com/Kyure-A/agent-skills-nix).
 
-- `data/skills/sources/*.nix` — one manifest per upstream repo. The filename is the source name.
-- `data/skills/sources.lock.json` — the resolved revisions. Evaluation fails if it disagrees with the manifests.
+- `configs/ai/skills/_data/sources/*.nix` — one manifest per upstream repo. The filename is the source name.
+- `configs/ai/skills/_data/sources.lock.json` — the resolved revisions. Evaluation fails if it disagrees with the manifests.
 
 Use `just skills-update` to update the skills lock file.
 

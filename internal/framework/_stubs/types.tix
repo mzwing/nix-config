@@ -1,0 +1,106 @@
+# Shared repository type aliases for nested module fragments and host manifests
+
+type SpecialArgs = {
+  inputs: { ... },
+  secrets: { _: path },
+  hasSoftware: string -> bool,
+  hasAnySoftware: [string] -> bool,
+  hostname: string,
+  site: string | null,
+  system: string,
+  type: string,
+  username: string,
+  useremail: string,
+  ...
+};
+
+type NixosModuleArgs = {
+  config: NixosConfig,
+  lib: Lib,
+  pkgs: Pkgs,
+  options: { ... },
+  modulesPath: path,
+  inputs: { ... },
+  secrets: { _: path },
+  hasSoftware: string -> bool,
+  hasAnySoftware: [string] -> bool,
+  hostname: string,
+  site: string | null,
+  system: string,
+  type: string,
+  username: string,
+  useremail: string,
+  ...
+};
+
+type DarwinModuleArgs = {
+  config: DarwinConfig,
+  lib: Lib,
+  pkgs: Pkgs,
+  options: { ... },
+  inputs: { ... },
+  secrets: { _: path },
+  hasSoftware: string -> bool,
+  hasAnySoftware: [string] -> bool,
+  hostname: string,
+  site: string | null,
+  system: string,
+  type: string,
+  username: string,
+  useremail: string,
+  ...
+};
+
+type HomeModuleArgs = {
+  config: HomeManagerConfig,
+  osConfig: NixosConfig & DarwinConfig,
+  lib: Lib,
+  pkgs: Pkgs,
+  options: { ... },
+  inputs: { ... },
+  secrets: { _: path },
+  hasSoftware: string -> bool,
+  hasAnySoftware: [string] -> bool,
+  hostname: string,
+  site: string | null,
+  system: string,
+  type: string,
+  username: string,
+  useremail: string,
+  ...
+};
+
+type NixosFragment = { ... } | (NixosModuleArgs -> { ... }) | null;
+type DarwinFragment = { ... } | (DarwinModuleArgs -> { ... }) | null;
+type SystemFragment = { ... } | ((NixosModuleArgs & DarwinModuleArgs) -> { ... }) | null;
+type HomeFragment = { ... } | (HomeModuleArgs -> { ... }) | null;
+
+type ConfigEntry = {
+  name?: string,
+  triggers?: [string],
+  managesNixPackage?: bool,
+  system?: SystemFragment,
+  darwin?: DarwinFragment,
+  nixos?: NixosFragment,
+  home?: HomeFragment,
+};
+
+type PlatformEntry = {
+  name?: string,
+  system?: SystemFragment,
+  darwin?: DarwinFragment,
+  nixos?: NixosFragment,
+  home?: HomeFragment,
+};
+
+type HostPackages = {
+  system?: Pkgs -> [Derivation],
+  home?: Pkgs -> [Derivation],
+  taps?: [string | { ... }],
+  brews?: [string | { ... }],
+  casks?: [string | { ... }],
+  mas?: { _: int },
+  qiuchenly?: { _: { precracked?: bool, channel?: string } },
+  qiuchenlyInject?: [string],
+  flatpaks?: [string],
+};

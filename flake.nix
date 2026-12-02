@@ -1,7 +1,7 @@
 {
   description = "mzwing's nix config";
 
-  # Nix wants a literal here, so this duplicates the list core/nix.nix builds from data/caches.nix and network/china-mirrors. Keep in step by hand.
+  # Nix requires a literal here, duplicating the list built by internal/core/nix.nix and platforms/common/china-mirrors.nix
   nixConfig = {
     substituters = [
       # "https://mirrors.cernet.edu.cn/nix-channels/store"
@@ -121,7 +121,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Moves the machinery, not the skills: those are pinned in data/skills/sources.lock.json.
+    # Skills are pinned in configs/ai/skills/_data/sources.lock.json
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -140,10 +140,24 @@
       inputs.disko.follows = "disko";
     };
 
+    tix = {
+      url = "github:JRMurr/tix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:denful/import-tree";
   };
 
   outputs = inputs:
-    inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);
+    inputs.flake-parts.lib.mkFlake {inherit inputs;} {
+      imports = [
+        (inputs.import-tree ./internal)
+        (inputs.import-tree ./patches)
+        (inputs.import-tree ./platforms)
+        (inputs.import-tree ./configs)
+        (inputs.import-tree ./hosts)
+      ];
+    };
 }

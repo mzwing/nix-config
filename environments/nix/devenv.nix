@@ -3,8 +3,6 @@
   pkgs,
   ...
 }: {
-  overlays = [inputs.nur.overlays.default];
-
   languages.nix = {
     enable = true;
     lsp.enable = true;
@@ -14,13 +12,13 @@
     alejandra
     just
     nixd
-    nur.repos.mzwing.typenix
+    inputs.tix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   enterTest = ''
     alejandra --version
     just --version
     nixd --version
-    typenix --version
+    tix --version
   '';
 }

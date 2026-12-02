@@ -1,0 +1,10 @@
+val inputs :: { ... };
+val secrets :: { _: path };
+val hasSoftware :: string -> bool;
+val hasAnySoftware :: [string] -> bool;
+val hostname :: string;
+val site :: string | null;
+val system :: string;
+val type :: string;
+val username :: string;
+val useremail :: string;

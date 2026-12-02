@@ -18,18 +18,7 @@ darwin-hosts:
 # Pass `debug` to add --show-trace --verbose.
 [group('darwin')]
 darwin host=darwin_host debug='':
-  #!/usr/bin/env bash
-  set -euo pipefail
-
-  case "{{debug}}" in
-    '') flags='' ;;
-    debug) flags='--show-trace --verbose' ;;
-    *) printf 'darwin only accepts "debug" as its second argument\n' >&2; exit 2 ;;
-  esac
-
-  nix build ".#darwinConfigurations.{{host}}.system" \
-    --extra-experimental-features 'nix-command flakes' ${flags}
-  sudo -E ./result/sw/bin/darwin-rebuild switch --flake ".#{{host}}" ${flags}
+  bash scripts/darwin-rebuild.sh '{{host}}' '{{debug}}'
 
 [group('nixos')]
 nixos-hosts:
@@ -39,51 +28,11 @@ nixos-hosts:
 # Push this flake to a remote host and rebuild there. Pass `debug` for --verbose --debug.
 [group('nixos')]
 nixos host target action='switch' debug='':
-  #!/usr/bin/env bash
-  set -euo pipefail
-
-  case "{{action}}" in
-    boot|switch|test) ;;
-    *) printf 'nixos only accepts boot, switch, or test as its action\n' >&2; exit 2 ;;
-  esac
-
-  case "{{debug}}" in
-    '') flags='' ;;
-    debug) flags='--verbose --debug' ;;
-    *) printf 'nixos only accepts "debug" as its fourth argument\n' >&2; exit 2 ;;
-  esac
-
-  flake_path="$(nix flake prefetch --json {{flake_ref}} | jq -r .storePath)"
-  nix copy --to "ssh-ng://{{target}}" "$flake_path"
-  # No --accept-flake-config: flake.nix's China-first bootstrap list would replace the host's own substituters.
-  # -t so Ctrl-C or a dropped connection also stops the rebuild on the host; TERM=dumb keeps nix from asking about the flake's nixConfig on that terminal.
-  ssh -t -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "{{target}}" TERM=dumb nixos-rebuild \
-    --flake "path:$flake_path#{{host}}" \
-    --show-trace \
-    ${flags} \
-    "{{action}}"
+  bash scripts/nixos-rebuild.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{action}}' '{{debug}}'
 
 [group('nixos')]
 nixos-anywhere-preflight target:
-  #!/usr/bin/env bash
-  set -euo pipefail
-
-  ssh "{{target}}" 'sh -s' <<'REMOTE'
-  set -eu
-
-  printf '### system ###\n'
-  printf 'arch: %s\n' "$(uname -m)"
-  printf '\n### disks ###\n'
-  lsblk -o NAME,PATH,SIZE,TYPE,MOUNTPOINTS
-  printf '\n### network links ###\n'
-  ip -br link
-  printf '\n### network addresses ###\n'
-  ip -br addr
-  printf '\n### ipv4 routes ###\n'
-  ip route
-  printf '\n### ipv6 routes ###\n'
-  ip -6 route
-  REMOTE
+  bash scripts/nixos-anywhere-preflight.sh '{{target}}'
 
 # Extra flags go to nixos-anywhere as is, e.g. --no-reboot or --kexec <tarball>.
 [group('nixos')]
@@ -93,56 +42,13 @@ nixos-anywhere host target *flags:
     --target-host {{target}} \
     --build-on remote \
     --copy-host-keys \
-    --generate-hardware-config nixos-generate-config {{repo_dir}}/modules/hosts/nixos/{{host}}/_hardware.nix \
+    --generate-hardware-config nixos-generate-config {{repo_dir}}/hosts/nixos/{{host}}/_hardware.nix \
     {{flags}}
 
 # Build a host's NixOS on a Debian or Ubuntu machine with Docker and passwordless sudo, then boot it there under systemd-nspawn; `just nixos` takes over afterwards
 [group('nixos')]
 nspawn-install host target machines_dir='/var/lib/machines':
-  #!/usr/bin/env bash
-  set -euo pipefail
-
-  flake_path="$(nix flake prefetch --json {{flake_ref}} | jq -r .storePath)"
-  src="$(ssh "{{target}}" mktemp -d)"
-  tar -C "$flake_path" -cf - . | ssh "{{target}}" tar -xf - -C "$src"
-
-  ssh "{{target}}" 'bash -s' -- "{{host}}" "{{machines_dir}}/{{host}}" "$src" <<'REMOTE'
-  set -euo pipefail
-  host=$1 root=$2 src=$3
-  # Store files come over read-only
-  trap 'chmod -R u+w "$src" && rm -rf "$src"' EXIT
-
-  if [ -e "$root" ]; then
-    printf '%s already exists\n' "$root" >&2
-    exit 1
-  fi
-  sudo install -d "$root"
-
-  # Built with the host's own caches rather than flake.nix's China-first bootstrap list
-  docker run --rm -v "$src:/src:ro" -v "$root:/out" nixos/nix bash -euo pipefail -c '
-    nix() { command nix --extra-experimental-features "nix-command flakes" "$@"; }
-    config="/src#nixosConfigurations.$1.config"
-    setting() { nix eval --raw "$config.nix.settings.$1" --apply "builtins.concatStringsSep \" \""; }
-    nix build --out-link /system --option substituters "$(setting substituters)" --option trusted-public-keys "$(setting trusted-public-keys)" "$config.system.build.toplevel"
-    nix copy --no-check-sigs --to /out /system
-    nix-env --store /out --profile /out/nix/var/nix/profiles/system --set "$(readlink /system)"
-    # nspawn boots /sbin/init, and only in a tree with an os-release
-    mkdir -p /out/sbin /out/etc
-    ln -s /nix/var/nix/profiles/system/init /out/sbin/init
-    ln -s "$(readlink -f /system/etc/os-release)" /out/etc/os-release
-  ' bash "$host"
-
-  sudo apt-get update -qq
-  sudo apt-get install -y -qq systemd-container
-  sudo install -d /etc/systemd/nspawn /var/lib/machines
-  # Root inside owns the store as it is on disk, and the machine's network is shared instead of a veth that would need NAT
-  printf '[Exec]\nPrivateUsers=no\n\n[Network]\nVirtualEthernet=no\n' | sudo tee "/etc/systemd/nspawn/$host.nspawn" >/dev/null
-  if [ "$root" != "/var/lib/machines/$host" ]; then
-    sudo ln -s "$root" "/var/lib/machines/$host"
-  fi
-  sudo machinectl enable "$host"
-  sudo machinectl start "$host"
-  REMOTE
+  bash scripts/nspawn-install.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{machines_dir}}'
 
 # Names as registry.nix spells them, without the .age suffix that `secret` adds back.
 [group('secrets')]
@@ -163,33 +69,7 @@ rekey:
 # Passwords and keys in the shapes sing-box inbounds take.
 [group('sing-box')]
 password-gen subcommand='' *args:
-  #!/usr/bin/env bash
-  set -euo pipefail
-
-  usage() {
-    printf '%s\n' \
-      'Usage:' \
-      '  just password-gen shadowsocks 128' \
-      '  just password-gen shadowsocks 256' \
-      '  just password-gen shadowsocks chacha20' \
-      '  just password-gen hysteria2' \
-      '  just password-gen trojan' \
-      '  just password-gen uuid' \
-      '  just password-gen reality keypair' \
-      '  just password-gen reality shortid' \
-      '  just password-gen naive'
-  }
-
-  args='{{args}}'
-  case "{{subcommand}}${args:+ $args}" in
-    'shadowsocks 128') sing-box generate rand --base64 16 ;;
-    'shadowsocks 256' | 'shadowsocks chacha20') sing-box generate rand --base64 32 ;;
-    hysteria2 | trojan | naive) sing-box generate rand --base64 16 ;;
-    uuid) sing-box generate uuid ;;
-    'reality keypair') sing-box generate reality-keypair ;;
-    'reality shortid') sing-box generate rand --hex 8 ;;
-    *) usage >&2; exit 2 ;;
-  esac
+  bash scripts/password-gen.sh '{{subcommand}}' {{args}}
 
 [group('nix')]
 flake-check:
@@ -202,7 +82,7 @@ ci-targets:
 
 # Every check CI runs, `just flake-check` aside.
 [group('lint')]
-lint: lint-nix lint-nix-types lint-actions lint-shell lint-python lint-features
+lint: lint-nix lint-nix-types lint-actions lint-shell lint-python lint-configs
 
 [group('lint')]
 lint-nix:
@@ -210,27 +90,27 @@ lint-nix:
 
 [group('lint')]
 lint-nix-types:
-  typenix --noEmit
+  tix check
 
 [group('lint')]
 lint-actions:
   actionlint
 
-# Only the CI scripts: shfmt rewrites associative-array subscripts as arithmetic, so it must not be pointed at shell embedded in Nix packages.
+# Not shell embedded in Nix packages: shfmt rewrites associative-array subscripts as arithmetic
 [group('lint')]
 lint-shell:
-  git ls-files 'scripts/ci/*.sh' | xargs shfmt --diff
-  git ls-files 'scripts/ci/*.sh' | xargs shellcheck
+  git ls-files 'scripts/*.sh' | xargs shfmt --diff
+  git ls-files 'scripts/*.sh' | xargs shellcheck
 
 [group('lint')]
 lint-python:
-  ruff format --check scripts/
-  ruff check scripts/
-  ty check scripts/
+  ruff format --check modules/pkgs internal/_pkgs internal/_scripts
+  ruff check modules/pkgs internal/_pkgs internal/_scripts
+  ty check modules/pkgs internal/_pkgs internal/_scripts
 
 [group('lint')]
-lint-features:
-  bash scripts/ci/check-feature-names.sh
+lint-configs:
+  bash scripts/ci/check-configs.sh
 
 [group('nix')]
 show:
@@ -244,12 +124,19 @@ skills-update:
 # Pass the extension's Chrome Web Store or addons.mozilla.org page; the name defaults to the one in its URL.
 [group('nix')]
 browser-extension-add page *name:
-  python3 scripts/browser_extensions.py add '{{page}}' {{name}}
+  python3 modules/pkgs/browser-extensions/browser_extensions.py \
+    --chromium-extensions configs/browser/chromium/_data/extensions.json \
+    --chromium-lock configs/browser/chromium/_data/extensions.lock.json \
+    --zen-extensions configs/browser/zen/_data/extensions.json \
+    add '{{page}}' {{name}}
 
 # Re-resolve the pinned Chromium extensions; a rebuild never does.
 [group('nix')]
 chromium-extensions-update:
-  python3 scripts/browser_extensions.py update
+  python3 modules/pkgs/browser-extensions/browser_extensions.py \
+    --chromium-extensions configs/browser/chromium/_data/extensions.json \
+    --chromium-lock configs/browser/chromium/_data/extensions.lock.json \
+    update
 
 [group('nix')]
 up:

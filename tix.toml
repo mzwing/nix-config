@@ -1,0 +1,72 @@
+[project]
+excludes = [
+  ".cnb/**",
+  ".codegraph/**",
+  ".devbox/**",
+  ".devenv/**",
+  "environments/**",
+]
+
+[diagnostics]
+unknown_type = "hint"
+
+[stubs]
+paths = ["./internal/framework/_stubs/types.tix"]
+
+[stubs.generate]
+nixpkgs = { expr = "(builtins.getFlake (toString ./.)).inputs.nixpkgs" }
+home-manager = { expr = "(builtins.getFlake (toString ./.)).inputs.home-manager" }
+nixos-modules = [
+  { expr = "(import ./modules).nixosModules.default" },
+]
+home-manager-modules = [
+  { expr = "(import ./modules).homeModules.default" },
+]
+
+[stubs.generate.systems.darwin]
+options_expr = "(builtins.getFlake (toString ./.)).darwinConfigurations.mzwing-MacBook-Pro.options"
+context_args = ["config", "lib", "pkgs", "options"]
+
+[stubs.generate.systems.flake-parts]
+options_expr = "(builtins.getFlake (toString ./.)).lib.flakeOptions"
+context_args = ["config", "lib", "pkgs"]
+
+[context.nixos-modules]
+includes = ["modules/nixos/**/*.nix"]
+stubs = ["@nixos"]
+
+[context.darwin-modules]
+includes = ["modules/darwin/**/*.nix"]
+stubs = ["@darwin"]
+
+[context.home-modules]
+includes = ["modules/home/**/*.nix"]
+stubs = ["@home-manager"]
+
+[context.callpackage]
+includes = [
+  "modules/pkgs/**/*.nix",
+  "internal/_pkgs/**/*.nix",
+]
+stubs = ["@callpackage"]
+
+[context.host-nixos-modules]
+includes = [
+  "hosts/**/_{disk,hardware,locale,magpie,network,services,swap}.nix",
+]
+stubs = ["@nixos", "./internal/framework/_stubs/special-args.tix"]
+
+[context.flake-parts]
+includes = [
+  "configs/**/*.nix",
+  "hosts/**/*.nix",
+  "internal/**/*.nix",
+  "patches/**/*.nix",
+  "platforms/**/*.nix",
+]
+excludes = [
+  "configs/**/_*/**",
+  "hosts/**/_{disk,hardware,locale,magpie,network,services,swap}.nix",
+  "internal/_pkgs/**",
+]
+stubs = ["@flake-parts", "./internal/framework/_stubs/flake-parts-extra.tix"]

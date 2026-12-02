@@ -1,0 +1,12 @@
+val inputs :: {
+  nixpkgs: { lib: Lib, legacyPackages: { _: Pkgs }, ... },
+  nixpkgs-darwin: { lib: Lib, legacyPackages: { _: Pkgs }, ... },
+  home-manager: { ... },
+  darwin: { ... },
+  flake-parts: { ... },
+  import-tree: path -> { ... },
+  ...
+};
+val self :: { ... };
+val withSystem :: string -> ({ pkgs: Pkgs, system: string, config: { ... }, ... } -> a) -> a;
+val moduleWithSystem :: ({ pkgs: Pkgs, system: string, ... } -> { ... } -> b) -> { ... };

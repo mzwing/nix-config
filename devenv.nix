@@ -10,7 +10,7 @@
 
   languages.python = {
     enable = true;
-    directory = "./scripts/paperclip";
+    directory = "./internal/_pkgs/paperclip-tools";
 
     venv.enable = true;
 
@@ -25,23 +25,20 @@
     };
   };
 
-  packages =
-    (with pkgs; [
-      act
-      actionlint
-      alejandra
-      just
-      nixd
-      nixos-rebuild-ng
-      ruff
-      shellcheck
-      shfmt
-      inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ])
-    ++ (with inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system}; [
-      typenix
-      cnb-cli
-    ]);
+  packages = with pkgs; [
+    act
+    actionlint
+    alejandra
+    just
+    nixd
+    nixos-rebuild-ng
+    ruff
+    shellcheck
+    shfmt
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.tix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system}.cnb-cli
+  ];
 
   enterTest = ''
     act --version
@@ -56,6 +53,6 @@
     python --version
     uv --version
     ty --version
-    typenix --version
+    tix --version
   '';
 }

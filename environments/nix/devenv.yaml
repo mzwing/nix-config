@@ -2,8 +2,8 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  nur:
-    url: github:nix-community/NUR
+  tix:
+    url: github:JRMurr/tix
     inputs:
       nixpkgs:
         follows: nixpkgs
