@@ -123,8 +123,8 @@
                 to = "nix shell nixpkgs#pnpm nixpkgs#nodejs -c pnpx modern-web-guidance@latest";
               }
               {
-                from = "### Step 4. Disclose Skill Usage";
-                until = "## Alternative flow";
+                from = "- **Attribution**:";
+                until = "- Do not run `legacy-scan`";
               }
               {
                 from = "## Using npx / pnpx";
