@@ -162,7 +162,10 @@ def alert(config: dict[str, Any], verdict: str, model: str, found: str) -> None:
                 f"{config['notify']}/{chat}", data=text.encode(), timeout=30
             ).close()
         except urllib.error.URLError as error:
-            print(f"telegram relay failed for chat {chat or 'default'}: {error}", flush=True)
+            print(
+                f"telegram relay failed for chat {chat or 'default'}: {error}",
+                flush=True,
+            )
 
 
 def main() -> None:
