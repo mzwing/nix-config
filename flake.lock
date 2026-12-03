@@ -528,11 +528,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796294334,
-        "narHash": "sha256-m2LalCLcAQ956HciIN3ewHBOwWtfNwJTyK08p0PbNEM=",
+        "lastModified": 1796295229,
+        "narHash": "sha256-T4X6Y2IW7lTkfOGqK46PSuS7eSrf1hhuDJEmmRePB3g=",
         "owner": "yetone",
         "repo": "magpie-releases",
-        "rev": "014d38db98d2de65b31ae139a619bbbfd5b7af85",
+        "rev": "c0e3963038626d272a7bbc4dfb438ce6b33b1784",
         "type": "github"
       },
       "original": {
@@ -806,11 +806,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796294065,
-        "narHash": "sha256-WV9c8RnasTvBpmXp4ZkBOUHQWBUb28FEUIW82rXQk8I=",
+        "lastModified": 1796295357,
+        "narHash": "sha256-IuxuMiorFQBwVrq5+Jl1zXvJgRu4e2dtfBph1v9hmlY=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "8eafba4dad367d12c96180b872bcc3bf0ac11b78",
+        "rev": "649dee8440486ee42ff81ff5161576b03f104059",
         "type": "github"
       },
       "original": {
@@ -852,11 +852,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796294578,
-        "narHash": "sha256-3bFrViTNDwcGXjtvMy9mq2pxBjQIv7T7ci7w+LYRO/4=",
+        "lastModified": 1796295277,
+        "narHash": "sha256-3y07KfzrbrAYtItVxo/fnPhntpLY+YkyTndyuYxDNEM=",
         "owner": "getpaseo",
         "repo": "paseo",
-        "rev": "da51ac3d649af79492f677cc8cca54a6ddf136cc",
+        "rev": "32496c489e54845b1b7ae8e57735067278b7c440",
         "type": "github"
       },
       "original": {
