@@ -38,7 +38,7 @@ in {
         (lib.mkIf (cfg.enable && cfg.autoUseHostACME) {useACMEHost = lib.mkDefault name;})
         (lib.mkIf (cfg.enable && config.behindEdgeOne) {
           extraConfig = lib.mkBefore ''
-            @untrusted not header ${cfg.headerName} {$${cfg.envVarName}}
+            @untrusted not header ${cfg.headerName} {''$${cfg.envVarName}}
             abort @untrusted
           '';
         })
