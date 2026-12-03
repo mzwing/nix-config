@@ -62,6 +62,7 @@
       ./_hardware.nix
       ./_magpie.nix
       ./_network.nix
+      ./_users.nix
     ];
   };
 }

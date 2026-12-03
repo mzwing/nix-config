@@ -52,7 +52,11 @@ stubs = ["@callpackage"]
 
 [context.host-nixos-modules]
 includes = [
-  "hosts/**/_{disk,hardware,locale,magpie,network,services,swap}.nix",
+  "hosts/_archived/nixos/**/_*.nix",
+  "hosts/nixos/**/_*.nix",
+]
+excludes = [
+  "hosts/nixos/mzwing-cnb/_nix-config.nix",
 ]
 stubs = ["@nixos", "./internal/framework/_stubs/special-args.tix"]
 
@@ -66,7 +70,7 @@ includes = [
 ]
 excludes = [
   "configs/**/_*/**",
-  "hosts/**/_{disk,hardware,locale,magpie,network,services,swap}.nix",
+  "hosts/**/_*.nix",
   "internal/_pkgs/**",
 ]
 stubs = ["@flake-parts", "./internal/framework/_stubs/flake-parts-extra.tix"]
