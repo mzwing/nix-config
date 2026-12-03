@@ -89,7 +89,7 @@ in {
           id = mkOption {type = types.str;};
           version = mkOption {type = types.str;};
           source = mkOption {type = types.path;};
-          ageKeyFile = mkOption {type = types.str;};
+          ageKeyFile = mkOption {type = types.path;};
           identityPaths = mkOption {
             type = types.listOf types.str;
             default = config.age.identityPaths or [];
@@ -142,7 +142,7 @@ in {
         lib.hm.dag.entryAfter ["writeBoundary"] ''
           if [[ ! -f ${lib.escapeShellArg (crxPath ext)} ]]; then
             run mkdir -p ${lib.escapeShellArg crxDir}
-            run ${lib.getExe packCrx} ${lib.escapeShellArg (toString ext.source)} ${lib.escapeShellArg ext.ageKeyFile} ${lib.escapeShellArg (crxPath ext)} ${lib.escapeShellArgs ext.identityPaths}
+            run ${lib.getExe packCrx} ${lib.escapeShellArg (toString ext.source)} ${lib.escapeShellArg "${ext.ageKeyFile}"} ${lib.escapeShellArg (crxPath ext)} ${lib.escapeShellArgs ext.identityPaths}
             ${lib.optionalString (ext.cleanupGlob != null) "run find ${lib.escapeShellArg crxDir} -maxdepth 1 -name ${lib.escapeShellArg ext.cleanupGlob} ! -name ${lib.escapeShellArg (baseNameOf (crxPath ext))} -delete"}
           fi
         '')

@@ -218,7 +218,7 @@ in {
               id = relayId;
               version = lib.getVersion ompPkg;
               source = relayExtension;
-              ageKeyFile = toString secrets."chromium/omp-browser-relay";
+              ageKeyFile = secrets."chromium/omp-browser-relay";
               cleanupGlob = "*-omp-browser-relay-*.crx";
             };
             nativeMessagingHosts = [relayNativeHost];
