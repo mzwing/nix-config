@@ -167,8 +167,6 @@ in {
             NEVER overthinking!
 
             ${agentContext.delegation}
-
-            ${agentContext.codegraph}
           '';
           extensionSettings = piExtensionSettings;
           models.providers = {

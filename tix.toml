@@ -1,7 +1,6 @@
 [project]
 excludes = [
   ".cnb/**",
-  ".codegraph/**",
   ".devbox/**",
   ".devenv/**",
   "environments/**",

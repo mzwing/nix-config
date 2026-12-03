@@ -1,7 +1,7 @@
 let
   syncthing = import ../../../data/syncthing.nix;
   # Inside <org>/<repo> but outside dot-dirs: .git keeps branch names like fix/build as paths
-  # No dist, and .codegraph keeps its .gitignore: some repos commit them
+  # No dist: some repos commit it
   # devenv writes hooks and pre-commit config pointing to each machine's own Nix store
   mkStignore = lib: hostname: let
     device = syncthing.devices.${hostname};

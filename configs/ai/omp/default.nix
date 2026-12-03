@@ -125,8 +125,6 @@ in {
               NEVER overthinking!
 
               ${agentContext.delegation}
-
-              ${agentContext.codegraph}
             '';
             rules = {
               conventions = ''

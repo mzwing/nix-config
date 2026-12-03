@@ -10,7 +10,6 @@
     }:
       lib.mkMerge [
         {
-          home.packages = [pkgs.nur.repos.mzwing.codegraph];
           programs.mcp = {
             enable = true;
             servers = {
@@ -21,17 +20,6 @@
               #     ACE_TOKEN = "sk-1145141919810";
               #   };
               # };
-              codegraph = {
-                command = lib.getExe pkgs.nur.repos.mzwing.codegraph;
-                args = [
-                  "serve"
-                  "--mcp"
-                ];
-                env = {
-                  CODEGRAPH_TELEMETRY = "0";
-                  CODEGRAPH_NO_UPDATE_CHECK = "1";
-                };
-              };
               colab-mcp = {
                 command = lib.getExe' pkgs.uv "uvx";
                 args = [

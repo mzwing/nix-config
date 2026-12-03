@@ -1,7 +1,6 @@
 darwin_host := "mzwing-MacBook-Pro"
 repo_dir := justfile_directory()
 
-# "." is git+file: and sees only tracked files; "path:<dir>" would copy the whole tree and choke on .codegraph/daemon.sock.
 flake_ref := "."
 
 # agenix only looks for ~/.ssh/id_rsa and ~/.ssh/id_ed25519 on its own, and this is neither: it decrypts secrets and logs into nothing.

@@ -14,7 +14,6 @@ in {
         package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux pkgs.zcode;
         context = ''
           ${agentContext.rules}
-          ${agentContext.codegraph}
         '';
       };
     };

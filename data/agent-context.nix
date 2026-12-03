@@ -34,16 +34,4 @@
 
     When you report back to the agent that delegated to you, your report is a claim it will check, so give evidence: what you changed or found with paths and lines, the decisions you took that the brief left open, what you left unverified, and the exact check commands you ran with their results (counts, not "tests pass").
   '';
-
-  codegraph = ''
-    <!-- CODEGRAPH_START -->
-    ## CodeGraph
-
-    In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
-
-    - **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-
-    If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
-    <!-- CODEGRAPH_END -->
-  '';
 }

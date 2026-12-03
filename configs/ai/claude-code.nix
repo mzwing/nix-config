@@ -14,7 +14,6 @@ in {
         context = ''
           ${agentContext.rules}
           ${agentContext.delegation}
-          ${agentContext.codegraph}
         '';
         plugins = {inherit (pkgs.nur.repos.mzwing) claude-hud;};
         pluginSettings.claude-hud = {

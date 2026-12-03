@@ -37,7 +37,6 @@ in {
         context.AGENTS = ''
           ${agentContext.rules}
           ${agentContext.delegation}
-          ${agentContext.codegraph}
         '';
       };
     };

@@ -14,7 +14,6 @@
 (?d).next
 (?d).turbo
 (?d).android
-(?d).codegraph/[!.]*
 (?d)__pycache__
 (?d).venv
 (?d).git-cow

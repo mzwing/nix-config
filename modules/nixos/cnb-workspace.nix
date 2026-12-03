@@ -215,7 +215,7 @@ in {
               crane append -f "$dir/layer.tar" -t "$ref:latest"
               ${lib.optionalString (snapshot.registryDeleteTokenFile != null) ''
             # The registry refuses deletes by digest; deleting a snapshot's only tag through the API deletes it
-            curl -fsS -X DELETE -H "Authorization: Bearer $(<${lib.escapeShellArg snapshot.registryDeleteTokenFile})" -H 'Accept: application/vnd.cnb.api+json' "$CNB_API_ENDPOINT/$CNB_REPO_SLUG/-/packages/docker/''${CNB_REPO_SLUG_LOWERCASE##*/}%2F$pkg_name/-/tag/previous"
+            curl -fsS -X DELETE -H "Authorization: Bearer $(<"${snapshot.registryDeleteTokenFile}")" -H 'Accept: application/vnd.cnb.api+json' "$CNB_API_ENDPOINT/$CNB_REPO_SLUG/-/packages/docker/''${CNB_REPO_SLUG_LOWERCASE##*/}%2F$pkg_name/-/tag/previous"
           ''}
               # The one just replaced stays as a fallback
               crane tag "$ref@$old_latest" previous

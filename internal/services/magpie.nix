@@ -7,9 +7,7 @@ let
     system,
   }: [
     pkgs.claude-code
-    (pkgs.nur.repos.mzwing.antigravity-cli-modified.override {
-      inherit (inputs.llm-agents.packages.${system}) antigravity-cli;
-    })
+    inputs.llm-agents.packages.${system}.antigravity-cli
   ];
 in {
   config.mzwing.internal."services/magpie" = {
