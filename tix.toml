@@ -30,7 +30,7 @@ context_args = ["config", "lib", "pkgs", "options"]
 options_expr = "(builtins.getFlake (toString ./.)).lib.flakeOptions"
 context_args = ["config", "lib", "pkgs"]
 
-[context.nixos-modules]
+[context.nixos]
 includes = ["modules/nixos/**/*.nix"]
 stubs = ["@nixos"]
 

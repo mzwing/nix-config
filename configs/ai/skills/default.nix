@@ -9,7 +9,8 @@
       pkgs,
       ...
     }: let
-      inherit ((import ../../../modules).lib) applyEdits staticDest;
+      inherit (import ../../../modules/lib/text-edits.nix) applyEdits;
+      inherit (import ../../../modules/lib/agent-skills.nix) staticDest;
       inherit (config.mzwing.magpie) gateway;
       agentLib = inputs.agent-skills.lib.agent-skills;
       lockedSources = agentLib.sourcesFromLock {

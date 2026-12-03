@@ -1,5 +1,5 @@
 {lib}: let
-  inherit ((import ../../../modules).lib) mergeFragments collectSecretRefs mapSecretRefs;
+  inherit (import ../../../modules/lib/json-fragments.nix) mergeFragments collectSecretRefs mapSecretRefs;
   profileFor = dir: name: mergeFragments (map (fragment: lib.importJSON (dir + "/${fragment}")) (import (dir + "/profiles.nix")).${name});
 
   ageName = builtins.replaceStrings ["/"] ["-"];
