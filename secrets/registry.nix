@@ -84,6 +84,17 @@ in {
     recipients = ownedBy "mzwing-cnb";
   };
 
+  # Devin session token read via DEVIN_TOKEN_FILE by configs/ai/devin-search
+  "devin/token" = {
+    file = ./devin/token.age;
+    recipients = [
+      mzwing
+      hosts.mzwing-cnb
+      hosts.mzwing-instabox
+      hosts.mzwing-matrix
+    ];
+  };
+
   "do-sgp/network/private" = {
     file = ./do-sgp/network/private.age;
     recipients = ownedBy "mzwing-do-sgp";

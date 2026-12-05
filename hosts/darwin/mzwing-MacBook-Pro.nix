@@ -21,6 +21,7 @@
       "ai/claude-code"
       "ai/colab"
       "ai/deja-vu"
+      "ai/devin-search"
       "ai/gryph"
       "ai/magpie"
       "ai/mcp"

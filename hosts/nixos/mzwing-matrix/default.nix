@@ -19,6 +19,7 @@
       "ai/baton"
       "ai/colab"
       "ai/deja-vu"
+      "ai/devin-search"
       "ai/gryph"
       "ai/mcp"
       "ai/omp"
