@@ -11,11 +11,18 @@ in {
       lib.mkIf (hasSoftware "caddy") {
         services.caddy.virtualHosts.${data.hooksDomain} = {
           behindEdgeOne = false;
-          cloudflareRoutes.github = {
-            method = "POST";
-            path = "/github";
-            upstream = "http://${data.ciGate.host}:${toString data.ciGate.port}";
-          };
+          extraConfig = ''
+            @github {
+              method POST
+              path /github
+            }
+            handle @github {
+              reverse_proxy http://${data.ciGate.host}:${toString data.ciGate.port}
+            }
+            handle {
+              respond 404
+            }
+          '';
         };
       };
   };

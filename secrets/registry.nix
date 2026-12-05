@@ -135,6 +135,11 @@ in {
     recipients = ownedBy "mzwing-matrix";
   };
 
+  "matrix/paperclip/telegram-bot-token" = {
+    file = ./matrix/paperclip/telegram-bot-token.age;
+    recipients = ownedBy "mzwing-matrix";
+  };
+
   "matrix/paperclip/watch-env" = {
     file = ./matrix/paperclip/watch-env.age;
     recipients = ownedBy "mzwing-matrix";

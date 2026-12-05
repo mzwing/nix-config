@@ -19,6 +19,7 @@
       "ai/baton"
       "ai/chatgpt"
       "ai/claude-code"
+      "ai/colab"
       "ai/deja-vu"
       "ai/gryph"
       "ai/magpie"

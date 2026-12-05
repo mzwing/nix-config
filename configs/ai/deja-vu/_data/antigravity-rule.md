@@ -1,0 +1,1 @@
+Search past sessions with `deja` (read the `deja-search` skill first when using the CLI), never by grepping or listing agent session directories such as `~/.gemini/antigravity/conversations` or `~/.omp/agent/sessions`. Once a hit names a session you need in full beyond `deja` `context`, delegate reading it to `research`.

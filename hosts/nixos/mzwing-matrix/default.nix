@@ -17,6 +17,7 @@
 
     configs = [
       "ai/baton"
+      "ai/colab"
       "ai/deja-vu"
       "ai/gryph"
       "ai/mcp"

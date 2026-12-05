@@ -1,0 +1,10 @@
+{
+  "name": "paperclip-telegram",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/worker.js",
+  "paperclipPlugin": {
+    "manifest": "./dist/manifest.js",
+    "worker": "./dist/worker.js"
+  }
+}

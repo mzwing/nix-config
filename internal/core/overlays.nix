@@ -22,6 +22,7 @@ in {
           git-cow = final.nur.repos.mzwing.git-cow;
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};
+          paperclip-telegram = final.callPackage ../_pkgs/paperclip-telegram {};
           paperclip-tools = final.callPackage ../_pkgs/paperclip-tools {inherit inputs;};
         })
     ]

@@ -5,7 +5,6 @@
       hasAnySoftware,
       hasSoftware,
       lib,
-      pkgs,
       ...
     }:
       lib.mkMerge [
@@ -20,19 +19,6 @@
               #     ACE_TOKEN = "sk-1145141919810";
               #   };
               # };
-              colab-mcp = {
-                command = lib.getExe' pkgs.uv "uvx";
-                args = [
-                  "--from"
-                  "git+https://github.com/googlecolab/colab-mcp@v1.0.2"
-                  "colab-mcp"
-                ];
-                env = {
-                  UV_PYTHON = lib.getExe pkgs.python313;
-                  UV_PYTHON_DOWNLOADS = "never";
-                };
-                timeout = 30000;
-              };
             };
           };
         }

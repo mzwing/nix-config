@@ -14,7 +14,12 @@ in {
       secrets,
       username,
       ...
-    }: {
+    }: let
+      telegramConfig = (pkgs.formats.json {}).generate "paperclip-telegram-config.json" {
+        botTokenFile = config.age.secrets.paperclip-telegram-bot-token.path;
+        inherit (data.telegram) allowedUserIds chatId topics;
+      };
+    in {
       imports = [inputs.nur.repos.mzwing.modules.nixos.paperclip];
 
       mzwing.paperclip = {
@@ -33,6 +38,10 @@ in {
         paperclip-github-app-key = {
           file = secrets."matrix/paperclip/github-app-key";
           owner = "paperclip-watch";
+        };
+        paperclip-telegram-bot-token = {
+          file = secrets."matrix/paperclip/telegram-bot-token";
+          owner = "paperclip";
         };
       };
       services.paperclip = {
@@ -60,6 +69,7 @@ in {
         };
         extraPackages = [
           pkgs.pi-coding-agent
+          pkgs.paperclip-telegram
           pkgs.paperclip-tools
           pkgs.git
           pkgs.curl
@@ -78,10 +88,19 @@ in {
           };
         };
       };
-      systemd.tmpfiles.rules = lib.mkIf (hasSoftware "skills") [
-        "d ${config.services.paperclip.dataDir}/.agents 0750 paperclip paperclip -"
-        "L+ ${config.services.paperclip.dataDir}/.agents/skills - - - - ${config.home-manager.users.${username}.programs.agent-skills.bundlePath}"
+      systemd.services.paperclip.serviceConfig.ExecStartPre = [
+        "${pkgs.paperclip-telegram}/bin/paperclip-telegram-sync"
       ];
+      systemd.tmpfiles.rules =
+        [
+          "d ${config.services.paperclip.dataDir}/plugins 0750 paperclip paperclip -"
+          "L+ ${config.services.paperclip.dataDir}/plugins/mzwing-telegram - - - - ${pkgs.paperclip-telegram}/lib/paperclip-telegram"
+          "L+ ${config.services.paperclip.dataDir}/telegram-config.json - - - - ${telegramConfig}"
+        ]
+        ++ lib.optionals (hasSoftware "skills") [
+          "d ${config.services.paperclip.dataDir}/.agents 0750 paperclip paperclip -"
+          "L+ ${config.services.paperclip.dataDir}/.agents/skills - - - - ${config.home-manager.users.${username}.programs.agent-skills.bundlePath}"
+        ];
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [data.port];
     };
   };

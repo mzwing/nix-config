@@ -76,6 +76,25 @@
       },
       "subdir": "skills"
     },
+    "google-colab-cli-skills": {
+      "filter": {
+        "maxDepth": 1,
+        "nameRegex": "colab-operator"
+      },
+      "idPrefix": null,
+      "pin": {
+        "at": null,
+        "branch": "main",
+        "owner": "googlecolab",
+        "preReleases": false,
+        "releasePrefix": null,
+        "repo": "google-colab-cli",
+        "submodules": false,
+        "type": "github",
+        "versionUpperBound": null
+      },
+      "subdir": "skills"
+    },
     "modern-web-guidance-skills": {
       "filter": {
         "maxDepth": 1,
@@ -186,6 +205,19 @@
         "submodules": false,
         "type": "Git",
         "url": "https://github.com/vshulcz/deja-vu/archive/d8fcd6189e6e5631649e825ba0b68e14d32b00d6.tar.gz"
+      },
+      "google-colab-cli-skills": {
+        "branch": "main",
+        "hash": "sha256-ANGYG4zZcP8ILxQlDUQiPvBZ4v8DbEzv5whrKvzR/SM=",
+        "repository": {
+          "owner": "googlecolab",
+          "repo": "google-colab-cli",
+          "type": "GitHub"
+        },
+        "revision": "e8c602a92302388b72ee2af14549ece191826757",
+        "submodules": false,
+        "type": "Git",
+        "url": "https://github.com/googlecolab/google-colab-cli/archive/e8c602a92302388b72ee2af14549ece191826757.tar.gz"
       },
       "modern-web-guidance-skills": {
         "branch": "main",

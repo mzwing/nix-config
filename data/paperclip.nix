@@ -6,4 +6,9 @@ rec {
     port = 3101;
   };
   hooksDomain = "hooks.service.mzwing.eu.org";
+  telegram = {
+    allowedUserIds = [(import ./telegram-relay.nix).chatId];
+    chatId = null;
+    topics = {};
+  };
 }
