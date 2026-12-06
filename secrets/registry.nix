@@ -115,6 +115,12 @@ in {
     ];
   };
 
+  # JSON map (`wifi_password`) interpolated into mzwing-f50's UCI config at deploy time
+  "f50/uci" = {
+    file = ./f50/uci.age;
+    recipients = [mzwing];
+  };
+
   "huaweicloud-gz/uptarn/token" = {
     file = ./huaweicloud-gz/uptarn/token.age;
     recipients = ownedBy "mzwing-huaweicloud-gz";

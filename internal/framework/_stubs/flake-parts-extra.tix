@@ -5,6 +5,7 @@ val inputs :: {
   darwin: { ... },
   flake-parts: { ... },
   import-tree: path -> { ... },
+  openwrt-nix: { ... },
   ...
 };
 val self :: { ... };

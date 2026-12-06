@@ -140,6 +140,12 @@
       inputs.disko.follows = "disko";
     };
 
+    openwrt-nix = {
+      url = "github:lonerOrz/openwrt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     tix = {
       url = "github:JRMurr/tix";
       inputs.nixpkgs.follows = "nixpkgs";

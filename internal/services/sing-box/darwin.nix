@@ -25,7 +25,27 @@ in {
     }: let
       cfg = osConfig.mzwing.sing-box;
       fragmentDir = cfg.profileDir;
-      profile = profileFor fragmentDir;
+      baseProfile = profileFor fragmentDir;
+      profile = target:
+        if target == "openwrt"
+        then let
+          base = baseProfile "linux";
+        in
+          base
+          // {
+            endpoints =
+              map (
+                endpoint:
+                  if endpoint.tag == "mzwing-tailscale-endpoint"
+                  then
+                    endpoint
+                    # The OAuth secret only enrolls tagged nodes
+                    // {advertise_tags = ["tag:server"];}
+                  else endpoint
+              )
+              base.endpoints;
+          }
+        else baseProfile target;
       stateDir = "${config.xdg.stateHome}/sing-box";
       # agenix spells the darwin secrets directory as a command substitution, so these paths only resolve inside double quotes.
       secretPath = name: config.age.secrets.${ageName name}.path;
@@ -38,6 +58,7 @@ in {
       targets = [
         "macos"
         "android"
+        "openwrt"
       ];
       profileSecrets = lib.unique (lib.concatMap (target: collectSecretRefs (profile target)) targets);
       staticProfile = target: pkgs.writeText "sing-box-${target}.json" (builtins.toJSON (profile target));
@@ -56,6 +77,7 @@ in {
         ];
         text = ''
           umask 077
+          out_file="''${2:-}"
 
           case "''${1:-}" in
             subs-check)
@@ -70,12 +92,15 @@ in {
               ;;
             android)
               static=${staticProfile "android"}
-              # The phone fetches it over the LAN.
+              # Remote devices fetch it over the LAN unless written directly to out_file
               listen=0.0.0.0:5858
-              printf 'http://%s:5858/config.json\n' "$(ipconfig getifaddr en0)"
+              ;;
+            openwrt)
+              static=${staticProfile "openwrt"}
+              listen=0.0.0.0:5858
               ;;
             *)
-              echo 'usage: sing-box-profile subs-check|google-speed-test|warp-speed-test|macos|android' >&2
+              echo 'usage: sing-box-profile subs-check|google-speed-test|warp-speed-test|macos|android|openwrt [output-file]' >&2
               exit 1
               ;;
           esac
@@ -91,8 +116,17 @@ in {
           jq ${rawfileArgs} '${secretTable} as $secrets | walk(if type == "object" and has("_secret") then $secrets[._secret] | rtrimstr("\n") else . end)' "$static" > "${stateDir}/$target.json"
           sing-box merge "$serve/config.json" -c "${stateDir}/$target.json" -C "$rendered"
 
-          # `override_android_vpn` is Android-only, and `sing-box check` refuses it everywhere else.
-          jq 'del(.route.override_android_vpn)' "$serve/config.json" | sing-box check -c stdin
+          # `override_android_vpn` is Android-only and `auto_redirect` is Linux-only, so `sing-box check` refuses them on macOS
+          jq 'del(.route.override_android_vpn, .inbounds[].auto_redirect)' "$serve/config.json" | sing-box check -c stdin
+
+          if [ -n "$out_file" ]; then
+            cp "$serve/config.json" "$out_file"
+            exit 0
+          fi
+
+          if [ "$listen" = "0.0.0.0:5858" ]; then
+            printf 'http://%s:5858/config.json\n' "$(ipconfig getifaddr en0)"
+          fi
 
           exec caddy file-server --browse --listen "$listen" -r "$serve"
         '';

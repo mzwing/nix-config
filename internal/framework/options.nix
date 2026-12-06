@@ -198,6 +198,32 @@ in {
         }));
         default = {};
       };
+      openwrt = mkOption {
+        type = types.attrsOf (types.submodule ({name, ...}: {
+          options = {
+            hostname = mkOption {
+              type = types.str;
+              default = name;
+            };
+            target = mkOption {
+              type = types.str;
+            };
+            secrets = mkOption {
+              type = types.listOf types.str;
+              default = [];
+            };
+            singBoxProfile = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+            };
+            modules = mkOption {
+              type = types.listOf types.deferredModule;
+              default = [];
+            };
+          };
+        }));
+        default = {};
+      };
     };
     patches = mkOption {
       type = types.attrsOf types.raw;

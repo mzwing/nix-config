@@ -46,6 +46,9 @@ rec {
       "zcode"
       "zed"
     ];
+    excludeModels = [
+      "gemini-*"
+    ];
     aliases = {
       # lm-detector fingerprints GPT-6 Astra and GPT-6.1 Sol as one model
       "gpt-6.1-sol" = "gpt-6-astra";

@@ -11,7 +11,7 @@
     darwin = cfg: cfg.system;
     nixos = cfg: cfg.config.system.build.toplevel;
   };
-  entries = lib.concatMap (
+  hostEntries = lib.concatMap (
     platform:
       lib.mapAttrsToList (name: cfg: {
         name = "${platform}.${name}";
@@ -20,6 +20,17 @@
       })
       variants.${platform}
   ) (lib.attrNames variants);
+  openwrtEntries =
+    lib.concatMap (
+      system:
+        lib.mapAttrsToList (name: drv: {
+          name = "openwrt.${name}.${system}";
+          inherit system drv;
+        })
+        (config.allSystems.${system}.legacyPackages.openwrt or {})
+    )
+    config.systems;
+  entries = hostEntries ++ openwrtEntries;
   targets =
     map (entry: {
       inherit (entry) name system;

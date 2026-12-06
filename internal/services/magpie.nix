@@ -113,7 +113,7 @@ in {
           magpie = lib.getExe config.services.magpie.package;
           fpd = lib.getExe lmfpd;
           bank = "${lmfpd}/lib/node_modules/lmfpd/data/unified_bank.json";
-          inherit (magpie.verify) providerChats threshold excludeProviders aliases;
+          inherit (magpie.verify) providerChats threshold excludeProviders excludeModels aliases;
         };
       in {
         imports = [inputs.nur.repos.mzwing.modules.nixos.magpie];

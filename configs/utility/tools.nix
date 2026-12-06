@@ -24,9 +24,7 @@
         casks = [
           "karabiner-elements"
           "keepingyouawake"
-          "keka"
-          "kekaexternalhelper"
-          "maccy"
+          "openzip"
           "stats"
           "easydict"
         ];

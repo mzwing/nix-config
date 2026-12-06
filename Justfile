@@ -49,6 +49,19 @@ nixos-anywhere host target *flags:
 nspawn-install host target machines_dir='/var/lib/machines':
   bash scripts/nspawn-install.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{machines_dir}}'
 
+[group('openwrt')]
+openwrt-hosts:
+  @nix --accept-flake-config --quiet eval --raw {{flake_ref}}#lib.openwrtHosts \
+    --apply 'hosts: (builtins.concatStringsSep "\n" (builtins.attrNames hosts)) + "\n"'
+
+[group('openwrt')]
+openwrt-diff host target='' *flags:
+  bash scripts/openwrt-deploy.sh '{{flake_ref}}' '{{age_identity}}' '{{host}}' diff '{{target}}' {{flags}}
+
+[group('openwrt')]
+openwrt host target='' *flags:
+  bash scripts/openwrt-deploy.sh '{{flake_ref}}' '{{age_identity}}' '{{host}}' deploy '{{target}}' {{flags}}
+
 # Names as registry.nix spells them, without the .age suffix that `secret` adds back.
 [group('secrets')]
 secrets:

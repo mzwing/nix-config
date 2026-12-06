@@ -14,9 +14,16 @@ class Relay(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         text = self.rfile.read(int(self.headers["Content-Length"])).decode()
         chat_id = self.path.strip("/") or DEFAULT_CHAT_ID
+        payload: dict[str, object] = {
+            "chat_id": chat_id,
+            "text": text,
+            "link_preview_options": {"is_disabled": True},
+        }
+        if self.headers.get_content_type() == "text/html":
+            payload["parse_mode"] = "HTML"
         request = urllib.request.Request(
             API,
-            data=json.dumps({"chat_id": chat_id, "text": text}).encode(),
+            data=json.dumps(payload).encode(),
             headers={"Content-Type": "application/json"},
         )
         try:
