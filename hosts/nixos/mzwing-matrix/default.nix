@@ -16,6 +16,7 @@
     ];
 
     configs = [
+      "ai/antigravity"
       "ai/baton"
       "ai/colab"
       "ai/deja-vu"

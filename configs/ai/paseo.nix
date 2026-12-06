@@ -1,8 +1,17 @@
 let
-  providers = {
+  providersFor = hostname: {
     omp.enabled = true;
     pi.enabled = true;
-    antigravity.enabled = false;
+    antigravity =
+      if hostname == "mzwing-matrix"
+      then {
+        enabled = true;
+        # systemd starts outside SSH, while agy on a headless server is signed in over SSH
+        env.SSH_CONNECTION = "paseo";
+      }
+      else {
+        enabled = false;
+      };
     claude.enabled = false;
     codex.enabled = false;
     copilot.enabled = false;
@@ -47,7 +56,7 @@ in {
             relay.enable = false;
             hostnames = [hostname];
             settings = {
-              agents.providers = providers;
+              agents.providers = providersFor hostname;
               daemon.mcp.injectIntoAgents = true;
             };
           };
@@ -88,7 +97,7 @@ in {
       };
       home.mutableJson.paseoProviders = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         target = "${config.home.homeDirectory}/.paseo/config.json";
-        settings.agents.providers = providers;
+        settings.agents.providers = providersFor hostname;
         mode = "0600";
         createIfMissing = false;
       };
