@@ -217,11 +217,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796577770,
-        "narHash": "sha256-OYnt6h+ozb0L0fSWtadnlmQaC1G+rtJRxry0Mri2uJs=",
+        "lastModified": 1796612984,
+        "narHash": "sha256-RfoD/+XRXDI1+ha1Gnmv9d/rwuIxLfwxE8vUzY8d6FU=",
         "owner": "mzwing",
         "repo": "nur-packages",
-        "rev": "68beac1b27f37b90b461897f04e90f4c139bbf95",
+        "rev": "e9ccc77f02d31a17da7020c5f63d7dd1ab93178c",
         "type": "github"
       },
       "original": {
