@@ -227,16 +227,16 @@
       },
       "google-colab-cli-skills": {
         "branch": "main",
-        "hash": "sha256-ANGYG4zZcP8ILxQlDUQiPvBZ4v8DbEzv5whrKvzR/SM=",
+        "hash": "sha256-w4gHO/Kl9hThCcnPVHAkXYWFGccRddf4KWoUeKQxyhI=",
         "repository": {
           "owner": "googlecolab",
           "repo": "google-colab-cli",
           "type": "GitHub"
         },
-        "revision": "e8c602a92302388b72ee2af14549ece191826757",
+        "revision": "6d2a36ce71814bda85b50e90afb112dff07d556b",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/googlecolab/google-colab-cli/archive/e8c602a92302388b72ee2af14549ece191826757.tar.gz"
+        "url": "https://github.com/googlecolab/google-colab-cli/archive/6d2a36ce71814bda85b50e90afb112dff07d556b.tar.gz"
       },
       "modern-web-guidance-skills": {
         "branch": "main",
