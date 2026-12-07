@@ -17,7 +17,6 @@
     configs = [
       "ai/antigravity"
       "ai/baton"
-      "ai/chatgpt"
       "ai/claude-code"
       "ai/colab"
       "ai/deja-vu"
