@@ -17,6 +17,7 @@
         name = "${platform}.${name}";
         system = cfg.pkgs.stdenv.hostPlatform.system;
         drv = toplevelOf.${platform} cfg;
+        ciPackages = cfg.config.mzwing.ci.packages;
       })
       variants.${platform}
   ) (lib.attrNames variants);
@@ -30,30 +31,51 @@
         (config.allSystems.${system}.legacyPackages.openwrt or {})
     )
     config.systems;
-  entries = hostEntries ++ openwrtEntries;
-  targets =
-    map (entry: {
-      inherit (entry) name system;
-      drvPath = entry.drv.drvPath;
-      outputPath = entry.drv.outPath;
+  evalEntries = hostEntries ++ openwrtEntries;
+  hostSystems = lib.unique (map (entry: entry.system) hostEntries);
+  isCacheable = pkg: !(pkg.preferLocalBuild or false);
+  dedupeByDrv = packages:
+    builtins.attrValues (builtins.listToAttrs (map (pkg: {
+        name = builtins.unsafeDiscardStringContext pkg.drvPath;
+        value = pkg;
+      })
+      packages));
+  outputsOf = system: pkg:
+    map (outputName: let
+      output = pkg.${outputName};
+    in {
+      name =
+        if outputName == "out"
+        then "${pkg.name}.${system}"
+        else "${pkg.name}.${outputName}.${system}";
+      inherit system outputName output;
+      drvPath = pkg.drvPath;
+      outputPath = output.outPath;
     })
-    entries;
+    (pkg.outputs or ["out"]);
+  outputsBySystem = lib.genAttrs hostSystems (system: let
+    hostPackages = lib.concatMap (entry: entry.ciPackages) (lib.filter (entry: entry.system == system) hostEntries);
+    openwrtPackages = map (deployer: deployer.nuci) (lib.attrValues (config.allSystems.${system}.legacyPackages.openwrt or {}));
+    cacheable = dedupeByDrv (lib.filter isCacheable (hostPackages ++ openwrtPackages));
+  in
+    lib.concatMap (outputsOf system) cacheable);
+  outputEntries = lib.concatLists (lib.attrValues outputsBySystem);
+  targets = map (entry: removeAttrs entry ["output"]) outputEntries;
 in {
   perSystem = {pkgs, ...}: {
     # Under legacyPackages because nix flake check walks it without forcing its contents
     legacyPackages.ci = {
       inherit targets;
-      inherit (config) systems;
 
-      bySystem = lib.genAttrs config.systems (system: map (entry: entry.drv) (lib.filter (entry: entry.system == system) entries));
-      drvs = map (target: target.drvPath) targets;
+      bySystem = lib.genAttrs config.systems (system: map (entry: entry.output) (outputsBySystem.${system} or []));
+      drvs = lib.unique (map (target: target.drvPath) targets);
     };
 
     # Forces every host to evaluate, which nix flake check skips for darwinConfigurations
     checks.eval-all = pkgs.writeText "nix-config-eval-all" (
       lib.concatMapStrings
-      (target: "${target.name} ${builtins.unsafeDiscardStringContext target.drvPath}\n")
-      targets
+      (entry: "${entry.name} ${builtins.unsafeDiscardStringContext entry.drv.drvPath}\n")
+      evalEntries
     );
   };
 }

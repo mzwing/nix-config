@@ -10,6 +10,7 @@
     }: let
       nixLsp = import ../../data/nix-lsp.nix {inherit pkgs;};
     in {
+      mzwing.ci.packages = [pkgs.tix];
       programs.neovim = {
         enable = true;
         defaultEditor = lib.mkDefault true;

@@ -14,6 +14,8 @@ in {
   in {
     networking.hostName = hostname;
 
+    mzwing.ci.packages = [config.services.openssh.package];
+
     mzwing.nix = {
       unreachableSubstituters = ["https://cache.nixos-cuda.org"];
       useCacheCdn = true;

@@ -65,6 +65,7 @@
       "shell/fd"
       "shell/fish"
       "shell/ghostty"
+      "shell/haru"
       "shell/starship"
       "shell/yazi"
       "system/java"
@@ -85,7 +86,6 @@
         pkgs.bash
         pkgs.bind
         pkgs.iproute2mac
-        pkgs.nur.repos.mzwing.haru
       ];
       home = pkgs: [
         pkgs.bat

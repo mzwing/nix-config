@@ -58,6 +58,7 @@ in {
 
       # Manual runs go through `sudo -u subs-check`, whose traffic goes direct
       environment.systemPackages = [outboundsCommand];
+      mzwing.ci.packages = outboundsCommand.ciPackages;
 
       systemd.timers.sing-box-outbounds = {
         wantedBy = ["timers.target"];

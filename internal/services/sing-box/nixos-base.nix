@@ -30,6 +30,7 @@ in {
         # Merged with every JSON file placed in /run/sing-box before it starts.
         settings = mapSecretRefs secretPath settings;
       };
+      mzwing.ci.packages = [config.services.sing-box.package];
 
       systemd.services.sing-box.serviceConfig = {
         # 1.15 runs it as root and dropped the capabilities its sing-box user had, but nixpkgs still runs it as that user.

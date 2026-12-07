@@ -39,7 +39,6 @@
       system = pkgs: [
         pkgs.any-nix-shell
         pkgs.bind
-        pkgs.nur.repos.mzwing.haru
       ];
       home = pkgs: [
         pkgs.bat

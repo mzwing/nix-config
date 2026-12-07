@@ -17,6 +17,7 @@
         kdePackages.okular
         wpsoffice-cn
       ];
+      mzwing.ci.packages = [pkgs.incipit];
     };
     darwin.homebrew = {
       casks = ["incipit"];

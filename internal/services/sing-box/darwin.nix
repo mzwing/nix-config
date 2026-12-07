@@ -12,6 +12,7 @@ in {
     }: {
       config = lib.mkIf (hasSoftware "sing-box" && config.mzwing.sing-box.profileDir != null) {
         environment.systemPackages = [pkgs.nur.repos.mzwing.sing-box-alpha];
+        mzwing.ci.packages = [pkgs.nur.repos.mzwing.sing-box-alpha];
       };
     };
     home = {
@@ -136,6 +137,7 @@ in {
         age.secrets = ageSecrets secrets {} (profileSecrets ++ subsCheckSecrets secrets ++ clientFragments secrets);
 
         home.packages = [profileCommand];
+        mzwing.ci.packages = outboundsCommand.ciPackages;
       };
   };
 }

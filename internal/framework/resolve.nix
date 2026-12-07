@@ -123,12 +123,13 @@
           masApps = host.packages.mas;
         };
       }
-      ++ optional (platform == "darwin" && (host.packages.qiuchenly != {} || host.packages.qiuchenlyInject != [])) {
+      ++ optional (platform == "darwin" && (host.packages.qiuchenly != {} || host.packages.qiuchenlyInject != [])) ({config, ...}: {
         services.qiuchenly = {
           apps = host.packages.qiuchenly;
           inject = host.packages.qiuchenlyInject;
         };
-      }
+        mzwing.ci.packages = [config.services.qiuchenly.package];
+      })
       ++ optional (platform == "nixos" && host.packages.flatpaks != []) ({inputs, ...}: {
         imports = [inputs.flatpaks.nixosModules.default];
         services.flatpak = {

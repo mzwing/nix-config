@@ -49,6 +49,7 @@
         }
         (lib.mkIf (hasSoftware "claude-code") {
           programs.claude-code.plugins.claude-code-wakatime = pkgs.nur.repos.mzwing.claude-code-wakatime;
+          mzwing.ci.packages = [pkgs.nur.repos.mzwing.claude-code-wakatime];
         })
         (lib.mkIf (hasSoftware "antigravity") {
           home.file.".gemini/config/plugins/antigravity-cli-wakatime".source = pkgs.nur.repos.mzwing.antigravity-wakatime;

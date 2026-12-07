@@ -40,6 +40,7 @@
             package = pkgs.nur.repos.mzwing.caddy-naive;
             environmentFile = config.age.secrets.edgeone-origin-auth.path;
           };
+          mzwing.ci.packages = [pkgs.nur.repos.mzwing.caddy-naive];
           networking.firewall = {
             allowedTCPPorts = [443];
             allowedUDPPorts = [443];

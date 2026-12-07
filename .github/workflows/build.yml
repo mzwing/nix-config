@@ -20,7 +20,6 @@ jobs:
     uses: mzwing/nix-actions/.github/workflows/distributed-build.yml@master
     with:
       name-prefix: nix
-      devenv: true
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}

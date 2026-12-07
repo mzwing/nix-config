@@ -47,19 +47,23 @@
           source = fragmentDir + "/${fragment}";
         })
         profileFragments.measured);
+    ciPackages = [
+      pkgs.nur.repos.mzwing.clash2sing-box
+      pkgs.nur.repos.mzwing.cloudflarespeedtest
+      pkgs.nur.repos.mzwing.cloudflarewarpspeedtest
+      pkgs.nur.repos.mzwing.subs-check-pro
+    ];
   in
-    pkgs.writeShellApplication {
+    (pkgs.writeShellApplication {
       name = "sing-box-outbounds";
-      runtimeInputs = [
-        pkgs.curl
-        pkgs.gawk
-        pkgs.jq
-        pkgs.yq-go
-        pkgs.nur.repos.mzwing.clash2sing-box
-        pkgs.nur.repos.mzwing.cloudflarespeedtest
-        pkgs.nur.repos.mzwing.cloudflarewarpspeedtest
-        pkgs.nur.repos.mzwing.subs-check-pro
-      ];
+      runtimeInputs =
+        [
+          pkgs.curl
+          pkgs.gawk
+          pkgs.jq
+          pkgs.yq-go
+        ]
+        ++ ciPackages;
       text = ''
         # The merged config carries the subscriptions, and the outbounds every node's credentials.
         umask 077
@@ -146,6 +150,8 @@
             ;;
         esac
       '';
-    };
+    }).overrideAttrs (old: {
+      passthru = (old.passthru or {}) // {inherit ciPackages;};
+    });
 in
   mkOutboundsCommand

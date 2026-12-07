@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every host configuration this repository can cache, for mzwing/nix-actions' distributed-build workflow.
+# Every source-built package this repository caches, for mzwing/nix-actions' distributed-build workflow
 set -euo pipefail
 
 # Same contents whichever system you read it from; this job runs on x86_64-linux.
