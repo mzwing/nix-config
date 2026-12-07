@@ -3,10 +3,9 @@
   pkgs,
   ...
 }: {
-  languages.nix = {
-    enable = true;
-    lsp.enable = true;
-  };
+  languages.nix.enable = true;
+
+  languages.shell.enable = true;
 
   languages.python = {
     enable = true;
@@ -19,10 +18,7 @@
       sync.enable = true;
     };
 
-    lsp = {
-      enable = true;
-      package = pkgs.ty;
-    };
+    lsp.package = pkgs.ty;
   };
 
   packages = with pkgs; [
@@ -30,15 +26,23 @@
     actionlint
     alejandra
     just
-    nixd
     nixos-rebuild-ng
     ruff
-    shellcheck
-    shfmt
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.tix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system}.cnb-cli
   ];
+
+  files = let
+    mcpServers.devenv = {
+      command = "devenv";
+      args = ["mcp"];
+    };
+  in {
+    ".mcp.json".json = {inherit mcpServers;};
+    ".agents/plugins/devenv/plugin.json".json.name = "devenv";
+    ".agents/plugins/devenv/mcp_config.json".json = {inherit mcpServers;};
+  };
 
   enterTest = ''
     act --version

@@ -1,12 +1,5 @@
-{pkgs, ...}: {
-  languages.typst = {
-    enable = true;
-    lsp.enable = true;
-  };
-
-  packages = with pkgs; [
-    typstyle
-  ];
+{...}: {
+  languages.typst.enable = true;
 
   enterTest = ''
     typst --version

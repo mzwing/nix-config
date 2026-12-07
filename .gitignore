@@ -6,6 +6,8 @@ result/
 .devenv*
 devenv.local.nix
 devenv.local.yaml
+.mcp.json
+.agents/plugins/devenv
 
 # direnv
 .direnv

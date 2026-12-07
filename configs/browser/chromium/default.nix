@@ -22,24 +22,11 @@ in {
     ];
     managesNixPackage = true;
     darwin.homebrew.casks = ["ungoogled-chromium"];
-    nixos = {
-      config,
-      pkgs,
-      username,
-      ...
-    }: let
-      signedExtensions = config.home-manager.users.${username}.programs.chromium.managed.signedExtensions;
-    in {
+    nixos = {pkgs, ...}: {
       environment.systemPackages = [pkgs.ungoogled-chromium];
       programs.chromium = {
         enable = true;
-        extraOpts =
-          policies
-          // {
-            ExtensionSettings =
-              policies.ExtensionSettings
-              // lib.mapAttrs' (_: ext: lib.nameValuePair ext.id {installation_mode = "allowed";}) signedExtensions;
-          };
+        extraOpts = policies;
       };
     };
     home = {

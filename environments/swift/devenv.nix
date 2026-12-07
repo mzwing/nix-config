@@ -1,8 +1,5 @@
 {pkgs, ...}: {
-  languages.swift = {
-    enable = true;
-    lsp.enable = true;
-  };
+  languages.swift.enable = true;
 
   packages = with pkgs; [
     cocoapods

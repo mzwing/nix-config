@@ -11,7 +11,7 @@ Reference welcome, but my config is not intended to be used as a template for yo
 - `ci/` - nix shims evaluated by CI
 - `configs/` - per-software settings and co-located `_data/` assets
 - `data/` - plain data shared across multiple components
-- `environments/` - [devenv](https://devenv.sh) examples for different languages and tools
+- `environments/` - [devenv](https://devenv.sh) templates for different languages and tools
 - `hosts/` - explicit host manifests; retired hosts stay in `hosts/_archived/` for reference
 - `internal/` - host resolver, core baselines, and personal services
 - `modules/` - reusable nix-darwin, NixOS, and Home Manager modules, packages, overlays, and helpers
@@ -23,9 +23,8 @@ Reference welcome, but my config is not intended to be used as a template for yo
 ## Usage
 
 ```shell
-devenv shell # to quick start a shell with all required tools, default shell is bash
-# If you want customized shell, use this:
-devenv shell --shell {bash, zsh, fish, nu}
+devenv allow # trust this repo once for automatic shell activation via devenv hook
+devenv shell # or enter the developer shell manually
 
 just # list all available shortcut commands
 just darwin # to build and apply nix-darwin config

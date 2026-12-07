@@ -1,15 +1,9 @@
-{pkgs, ...}: {
-  languages.shell = {
-    enable = true;
-    lsp.enable = true;
-  };
-
-  packages = with pkgs; [
-    shfmt
-  ];
+{...}: {
+  languages.shell.enable = true;
 
   enterTest = ''
     bash-language-server --version
+    shellcheck --version
     shfmt --version
   '';
 }

@@ -1,7 +1,5 @@
-# environment
+# environments
 
-Here stores the example of my personal development environment configuration.
+Personal [devenv](https://devenv.sh) templates for different languages and tools.
 
-Use [devenv](https://devenv.sh) to manage.
-
-And the `.envrc` file is used with [direnv](https://direnv.net/) to automatically load environment variables when you enter the directory. It is expected to be used with `devenv` to set up the environment variables.
+Copy a directory's `devenv.nix` and `devenv.yaml` into a project and run `devenv allow` (with `devenv hook` configured in your shell) or `devenv shell`. For temporary checkouts, bind out-of-tree with `devenv --from path:/path/to/environments/<name> allow`.

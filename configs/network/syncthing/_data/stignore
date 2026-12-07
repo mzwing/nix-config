@@ -3,6 +3,8 @@
 (?d).direnv
 (?d)/*/*/.git/hooks
 (?d).pre-commit-config.yaml
+(?d).mcp.json
+(?d).agents/plugins/devenv
 (?d)node_modules
 (?d)/*/*/{,[!.]*/,[!.]*/**/}target
 (?d)/*/*/{,[!.]*/,[!.]*/**/}build

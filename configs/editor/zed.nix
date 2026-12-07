@@ -153,6 +153,22 @@ in {
                   enable_thinking = true;
                 };
               };
+              # Zed forwards user settings to SSH remotes, where a local /nix/store path would not exist
+              agent_servers =
+                lib.optionalAttrs (hasSoftware "omp") {
+                  omp = {
+                    type = "custom";
+                    command = "omp";
+                    args = ["acp"];
+                  };
+                }
+                // lib.optionalAttrs (hasSoftware "antigravity") {
+                  Antigravity = {
+                    type = "custom";
+                    command = "agy";
+                    args = ["acp"];
+                  };
+                };
               language_models.openai_compatible.magpie = {
                 api_url = endpoint.baseUrl;
                 available_models = map magpieModel [

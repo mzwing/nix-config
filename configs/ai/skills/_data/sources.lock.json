@@ -114,6 +114,25 @@
       },
       "subdir": "skills"
     },
+    "oh-my-webbridge-skills": {
+      "filter": {
+        "maxDepth": 0,
+        "nameRegex": null
+      },
+      "idPrefix": null,
+      "pin": {
+        "at": null,
+        "branch": null,
+        "owner": "oh-my-webbridge",
+        "preReleases": false,
+        "releasePrefix": "v",
+        "repo": "oh-my-webbridge",
+        "submodules": false,
+        "type": "github",
+        "versionUpperBound": null
+      },
+      "subdir": "."
+    },
     "so1ve-skills": {
       "filter": {
         "maxDepth": 1,
@@ -231,6 +250,22 @@
         "submodules": false,
         "type": "Git",
         "url": "https://github.com/GoogleChrome/modern-web-guidance/archive/9eb7c2884b645e85d6da1731fcaa96f5146f01a6.tar.gz"
+      },
+      "oh-my-webbridge-skills": {
+        "hash": "sha256-wKcJGcG4jyEOxfniLPCpn2/QJqKd5iUDtqLbJ4DG3YY=",
+        "pre_releases": false,
+        "release_prefix": "v",
+        "repository": {
+          "owner": "oh-my-webbridge",
+          "repo": "oh-my-webbridge",
+          "type": "GitHub"
+        },
+        "revision": "8c078b737d440727e8daf489b462d0b0eb3f25cc",
+        "submodules": false,
+        "type": "GitRelease",
+        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.6.1",
+        "version": "v0.6.1",
+        "version_upper_bound": null
       },
       "so1ve-skills": {
         "branch": "main",

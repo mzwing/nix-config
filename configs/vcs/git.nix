@@ -22,6 +22,16 @@
         enable = true;
         package = pkgs.git-with-cow;
         lfs.enable = true;
+        ignores = [
+          ".DS_Store"
+          ".devenv*"
+          "devenv.local.nix"
+          "devenv.local.yaml"
+          ".direnv"
+          ".pre-commit-config.yaml"
+          ".mcp.json"
+          ".agents/plugins/devenv"
+        ];
         signing = {
           key = null;
           signByDefault = type != "container";

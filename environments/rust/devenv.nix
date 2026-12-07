@@ -2,7 +2,6 @@
   languages.rust = {
     enable = true;
     channel = "nightly";
-    lsp.enable = true;
     # on NixOS, uncomment the following line
     # cranelift.enable = true;
     # wild.enable = true;

@@ -24,6 +24,7 @@
       "ai/paseo"
       "ai/pi-coding-agent"
       "ai/skills"
+      "development/devenv"
       "development/tools"
       "development/wakatime"
       "editor/code-server"

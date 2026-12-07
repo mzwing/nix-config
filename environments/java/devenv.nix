@@ -4,7 +4,6 @@
     jdk.package = pkgs.openjdk17;
     gradle.enable = true;
     maven.enable = true;
-    lsp.enable = true;
   };
 
   enterTest = ''

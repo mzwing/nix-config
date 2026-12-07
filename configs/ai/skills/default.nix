@@ -42,6 +42,7 @@
           "cnb-docs"
           "cnb-pipeline"
           "conventional-commit-message"
+          "devenv"
           "design-ui"
           "find-code-simplifications"
           "find-skills"

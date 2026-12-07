@@ -94,7 +94,7 @@ ci-targets:
 
 # Every check CI runs, `just flake-check` aside.
 [group('lint')]
-lint: lint-nix lint-nix-types lint-actions lint-shell lint-python lint-configs
+lint: lint-nix lint-nix-types lint-actions lint-shell lint-python lint-configs lint-environments
 
 [group('lint')]
 lint-nix:
@@ -123,6 +123,10 @@ lint-python:
 [group('lint')]
 lint-configs:
   bash scripts/ci/check-configs.sh
+
+[group('lint')]
+lint-environments:
+  bash scripts/ci/check-environments.sh
 
 [group('nix')]
 show:

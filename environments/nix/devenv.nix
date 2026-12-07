@@ -3,15 +3,11 @@
   pkgs,
   ...
 }: {
-  languages.nix = {
-    enable = true;
-    lsp.enable = true;
-  };
+  languages.nix.enable = true;
 
   packages = with pkgs; [
     alejandra
     just
-    nixd
     inputs.tix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 

@@ -49,12 +49,6 @@ in {
     recipients = ownedBy "mzwing-lycheen-us";
   };
 
-  # chromium/<name>: the private key that signs a Chromium extension packed in home activation and fixes its ID
-  "chromium/omp-browser-relay" = {
-    file = ./chromium/omp-browser-relay.age;
-    recipients = [mzwing];
-  };
-
   # A CNB access token limited to MZWNET/agent-history with repo-code:rw, which baton-sync pushes with
   "cnb/agent-history-token" = {
     file = ./cnb/agent-history-token.age;

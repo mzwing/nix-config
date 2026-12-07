@@ -3,7 +3,6 @@
     enable = true;
     enableHardeningWorkaround = true;
     delve.enable = true;
-    lsp.enable = true;
   };
 
   enterTest = ''

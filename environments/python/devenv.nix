@@ -9,15 +9,15 @@
       sync.enable = true;
     };
 
-    lsp = {
-      enable = true;
-      package = pkgs.ty;
-    };
+    lsp.package = pkgs.ty;
   };
 
+  packages = [pkgs.ruff];
+
   enterTest = ''
-    python --version"
+    python --version
     uv --version
-    command -v ty
+    ruff --version
+    ty --version
   '';
 }

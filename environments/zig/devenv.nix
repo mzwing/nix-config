@@ -1,8 +1,5 @@
 {...}: {
-  languages.zig = {
-    enable = true;
-    lsp.enable = true;
-  };
+  languages.zig.enable = true;
 
   enterTest = ''
     zig version

@@ -11,18 +11,22 @@
     javascript = {
       enable = true;
       package = pkgs.node-bin.lts;
-      nodejs.enable = true;
       pnpm = {
         enable = true;
         package = lib.defaultTo pkgs.pnpm-bin.latest (pkgs.pnpm-bin.fromProject ./.);
       };
-      lsp.enable = true;
+      lsp.enable = false;
     };
     typescript = {
       enable = true;
-      lsp.enable = true;
+      lsp.enable = false;
     };
   };
+
+  packages = with pkgs; [
+    oxfmt
+    oxlint
+  ];
 
   scripts.pnpm-up.exec = let
     major = lib.versions.major config.languages.javascript.pnpm.package.version;
@@ -36,5 +40,8 @@
   enterTest = ''
     node --version
     pnpm --version
+    tsc --version
+    oxlint --version
+    oxfmt --version
   '';
 }

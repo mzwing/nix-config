@@ -7,9 +7,6 @@
   inherit (lib) mkEnableOption mkOption types;
   cfg = config.programs.chromium.managed;
   mobile = cfg.darwinMobileconfig;
-  crxDir = "${config.xdg.stateHome}/chromium-extensions";
-  crxPath = ext: "${crxDir}/${baseNameOf ext.source}.crx";
-  packCrx = pkgs.callPackage ../pkgs/chromium-pack-crx.nix {age = config.age.package or pkgs.age;};
   lockedCrxs =
     lib.mapAttrsToList (name: id: let
       pin = cfg.lockedExtensions.lock.${id} or (throw "chromium-managed: extension '${name}' (${id}) is missing from ${cfg.lockedExtensions.lockFileHint}");
@@ -22,19 +19,8 @@
       };
     })
     cfg.lockedExtensions.manifest;
-  signedCrxs =
-    lib.mapAttrsToList (_: ext: {
-      inherit (ext) id version;
-      crxPath = crxPath ext;
-    })
-    cfg.signedExtensions;
-  effectivePolicies =
-    mobile.policies
-    // {
-      ExtensionSettings = (mobile.policies.ExtensionSettings or {}) // (lib.mapAttrs' (_: ext: lib.nameValuePair ext.id {installation_mode = "allowed";}) cfg.signedExtensions);
-    };
   mobileconfigUUID = let
-    hex = lib.toUpper (builtins.hashString "md5" (builtins.toJSON effectivePolicies));
+    hex = lib.toUpper (builtins.hashString "md5" (builtins.toJSON mobile.policies));
     part = start: length: builtins.substring start length hex;
   in "${part 0 8}-${part 8 4}-${part 12 4}-${part 16 4}-${part 20 12}";
   mobileconfig = pkgs.writeText "chromium-policies.mobileconfig" (lib.generators.toPlist {escape = true;} {
@@ -45,7 +31,7 @@
     PayloadDisplayName = mobile.displayName;
     PayloadScope = "User";
     PayloadContent = [
-      (effectivePolicies
+      (mobile.policies
         // {
           PayloadType = "org.chromium.Chromium";
           PayloadVersion = 1;
@@ -83,29 +69,6 @@ in {
         default = "extensions.lock.json";
       };
     };
-    signedExtensions = mkOption {
-      type = types.attrsOf (types.submodule {
-        options = {
-          id = mkOption {type = types.str;};
-          version = mkOption {type = types.str;};
-          source = mkOption {type = types.path;};
-          ageKeyFile = mkOption {type = types.path;};
-          identityPaths = mkOption {
-            type = types.listOf types.str;
-            default = config.age.identityPaths or [];
-          };
-          cleanupGlob = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-          };
-        };
-      });
-      default = {};
-    };
-    nativeMessagingHosts = mkOption {
-      type = types.listOf types.package;
-      default = [];
-    };
     mutablePreferences = mkOption {
       type = types.attrs;
       default = {};
@@ -134,34 +97,23 @@ in {
     programs.chromium = {
       enable = true;
       package = lib.mkDefault null;
-      extensions = lockedCrxs ++ signedCrxs;
-      nativeMessagingHosts = cfg.nativeMessagingHosts;
+      extensions = lockedCrxs;
     };
-    home.activation =
-      lib.mapAttrs (name: ext:
-        lib.hm.dag.entryAfter ["writeBoundary"] ''
-          if [[ ! -f ${lib.escapeShellArg (crxPath ext)} ]]; then
-            run mkdir -p ${lib.escapeShellArg crxDir}
-            run ${lib.getExe packCrx} ${lib.escapeShellArg (toString ext.source)} ${lib.escapeShellArg "${ext.ageKeyFile}"} ${lib.escapeShellArg (crxPath ext)} ${lib.escapeShellArgs ext.identityPaths}
-            ${lib.optionalString (ext.cleanupGlob != null) "run find ${lib.escapeShellArg crxDir} -maxdepth 1 -name ${lib.escapeShellArg ext.cleanupGlob} ! -name ${lib.escapeShellArg (baseNameOf (crxPath ext))} -delete"}
-          fi
-        '')
-      cfg.signedExtensions
-      // {
-        chromiumPolicies = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && mobile.enable) (lib.hm.dag.entryAfter ["writeBoundary"] ''
-          if ! /usr/bin/profiles show -type configuration | grep -F 'profileUUID: ${mobileconfigUUID}' >/dev/null; then
-            run /usr/bin/open ${mobileconfig}
-            warnEcho "Install the Chromium profile in System Settings > General > Device Management; until then Chromium keeps its previous extension policy."
-          fi
-        '');
-        chromiumProfilePrefs = lib.mkIf (cfg.mutablePreferences != {}) (lib.hm.dag.entryAfter ["writeBoundary"] ''
-          prefs=${lib.escapeShellArg "${chromiumDir}/Default/Preferences"}
-          if [[ -L ${lib.escapeShellArg "${chromiumDir}/SingletonLock"} ]]; then
-            warnEcho "Chromium is running, so its settings were left unchanged; quit it and switch again."
-          elif [[ -f $prefs ]]; then
-            run ${lib.getExe mergeProfilePrefs} "$prefs"
-          fi
-        '');
-      };
+    home.activation = {
+      chromiumPolicies = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && mobile.enable) (lib.hm.dag.entryAfter ["writeBoundary"] ''
+        if ! /usr/bin/profiles show -type configuration | grep -F 'profileUUID: ${mobileconfigUUID}' >/dev/null; then
+          run /usr/bin/open ${mobileconfig}
+          warnEcho "Install the Chromium profile in System Settings > General > Device Management; until then Chromium keeps its previous extension policy."
+        fi
+      '');
+      chromiumProfilePrefs = lib.mkIf (cfg.mutablePreferences != {}) (lib.hm.dag.entryAfter ["writeBoundary"] ''
+        prefs=${lib.escapeShellArg "${chromiumDir}/Default/Preferences"}
+        if [[ -L ${lib.escapeShellArg "${chromiumDir}/SingletonLock"} ]]; then
+          warnEcho "Chromium is running, so its settings were left unchanged; quit it and switch again."
+        elif [[ -f $prefs ]]; then
+          run ${lib.getExe mergeProfilePrefs} "$prefs"
+        fi
+      '');
+    };
   };
 }

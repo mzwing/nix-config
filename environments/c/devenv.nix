@@ -1,5 +1,8 @@
 {pkgs, ...}: {
-  languages.c.enable = true;
+  languages.c = {
+    enable = true;
+    lsp.package = pkgs.clang-tools;
+  };
 
   env = {
     CMAKE_GENERATOR = "Ninja";
@@ -7,25 +10,23 @@
 
   packages = with pkgs; [
     ccache
-    clang-tools
+    clang
     cmake
     cmake-format
     cmake-lint
     ninja
     vcpkg-tool
-    gcc
-    clang
   ];
 
   enterTest = ''
     ccache --version
     clang --version
+    clangd --version
     clang-tidy --version
     cmake --version
     cmake-format --version
     cmakelint --version
     ninja --version
     vcpkg version
-    gcc --version
   '';
 }

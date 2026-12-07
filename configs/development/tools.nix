@@ -2,7 +2,6 @@
   mzwing.configs."development/tools" = {
     system = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
-        devenv
         devbox
         tokei
       ];
