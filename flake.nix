@@ -9,7 +9,7 @@
       "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
       "https://mirrors.ustc.edu.cn/nix-channels/store"
       "https://mirror.nju.edu.cn/nix-channels/store"
-      "https://mirrors.cqupt.edu.cn/nix-channels/store"
+      # "https://mirrors.cqupt.edu.cn/nix-channels/store"
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
       "https://cache.nixos-cuda.org?priority=41"
