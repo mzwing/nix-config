@@ -2,8 +2,11 @@
 #   BUILD_SYSTEMS='["x86_64-linux"]' nix build --impure --file ci/outputs.nix
 let
   flake = builtins.getFlake "git+file://${toString ../.}";
-  inherit (flake.legacyPackages."x86_64-linux".ci) bySystem;
+  inherit (flake.legacyPackages."x86_64-linux".ci) byOutputPath bySystem;
 
+  scheduled = builtins.getEnv "TARGETS";
   systems = builtins.fromJSON (builtins.getEnv "BUILD_SYSTEMS");
 in
-  builtins.concatMap (system: bySystem.${system} or []) systems
+  if scheduled != ""
+  then map (target: byOutputPath.${target.outputPath}) (builtins.fromJSON scheduled)
+  else builtins.concatMap (system: bySystem.${system} or []) systems

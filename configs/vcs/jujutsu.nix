@@ -48,6 +48,7 @@
           };
         })
         (lib.mkIf (hasSoftware "starship") {
+          mzwing.ci.packages = [pkgs.jj-starship];
           programs.starship.settings = {
             format = "$username$hostname$directory\${custom.jj}$all";
             custom.jj = {

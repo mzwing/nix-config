@@ -6,7 +6,6 @@
         nur.repos.mzwing.hfd
         defuddle
       ];
-      mzwing.ci.packages = [pkgs.nur.repos.mzwing.autocli];
     };
     nixos = {pkgs, ...}: {
       environment.systemPackages = [pkgs.llama-cpp];

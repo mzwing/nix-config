@@ -22,7 +22,6 @@
         then "${config.home.homeDirectory}/Library/Application Support/oh-my-webbridge"
         else "${config.xdg.configHome}/oh-my-webbridge";
     in {
-      mzwing.ci.packages = [omw];
       home = {
         packages = [omw];
         sessionVariables.OMW_UPDATE = "off";

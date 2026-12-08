@@ -46,10 +46,15 @@
         wireplumber.enable = true;
       };
       services.pulseaudio.enable = false;
+      mzwing.ci.packages = [
+        pkgs.tuigreet
+        pkgs.qt6Packages.fcitx5-chinese-addons
+      ];
     };
     home = {
-      lib,
+      config,
       hasSoftware,
+      lib,
       ...
     }: {
       wayland.windowManager.hyprland = {
@@ -96,6 +101,10 @@
           port = 5900;
         };
       };
+      mzwing.ci.packages = [
+        config.services.mako.package
+        config.services.wayvnc.package
+      ];
     };
   };
 }

@@ -9,12 +9,7 @@
       ...
     }: let
       nixLsp = import ../../data/nix-lsp.nix {inherit pkgs;};
-      narra = pkgs.nur.repos.mzwing.narra;
     in {
-      mzwing.ci.packages = [
-        pkgs.tix
-        narra
-      ];
       programs.neovim = {
         enable = true;
         defaultEditor = lib.mkDefault true;
@@ -25,7 +20,7 @@
           alejandra
           ast-grep
           luarocks
-          narra
+          nur.repos.mzwing.narra
           nixd
           tix
         ];

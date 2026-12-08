@@ -7,7 +7,6 @@
         pkgs.git-extras
         pkgs.nur.repos.mzwing.git-cow
       ];
-      mzwing.ci.packages = [pkgs.nur.repos.mzwing.git-cow];
     };
     home = {
       lib,

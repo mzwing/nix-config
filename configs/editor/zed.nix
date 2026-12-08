@@ -66,7 +66,12 @@ in {
           home.guiSessionVariables.MAGPIE_API_KEY = "magpie-zed";
         })
         {
-          mzwing.ci.packages = [pkgs.tix];
+          mzwing.ci.packages = [
+            pkgs.alejandra
+            pkgs.nginx-language-server
+            pkgs.nixd
+            pkgs.tix
+          ];
           programs.zed-editor = {
             enable = true;
             extensions = [

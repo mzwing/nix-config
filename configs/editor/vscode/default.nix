@@ -65,8 +65,11 @@
       intellijServerExtension = lib.findFirst (e: e.vscodeExtUniqueId == "jetbrains.intellij-server") null ext.java;
     in {
       mzwing.ci.packages = [
+        pkgs.alejandra
+        pkgs.nixd
         pkgs.tix
         pkgs.nur.repos.mzwing.narra
+        pkgs.vscode-extensions.vadimcn.vscode-lldb
       ];
       programs = lib.mkMerge [
         (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {

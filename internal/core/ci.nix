@@ -3,12 +3,19 @@ let
     lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [];
-      description = "Source-built packages without an upstream binary cache to prebuild in CI.";
+      description = "Candidate packages for CI prebuilding; filtered to redistributable source builds by internal/framework/ci.nix.";
     };
 in {
   config.mzwing.internal."core/ci" = {
-    home = {lib, ...}: {
+    home = {
+      config,
+      lib,
+      ...
+    }: {
       options.mzwing.ci.packages = ciPackagesOption lib;
+      config.mzwing.ci.packages =
+        config.home.packages
+        ++ lib.optionals config.programs.neovim.enable config.programs.neovim.extraPackages;
     };
     system = {
       config,
@@ -16,7 +23,10 @@ in {
       ...
     }: {
       options.mzwing.ci.packages = ciPackagesOption lib;
-      config.mzwing.ci.packages = lib.concatMap (user: user.mzwing.ci.packages) (lib.attrValues config.home-manager.users);
+      config.mzwing.ci.packages =
+        config.environment.systemPackages
+        ++ config.fonts.packages
+        ++ lib.concatMap (user: user.mzwing.ci.packages) (lib.attrValues config.home-manager.users);
     };
   };
 }
