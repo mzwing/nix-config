@@ -55,6 +55,7 @@
         swift = mkProfile (core ++ ext.swift ++ ext.lldb) {};
         dart = mkProfile (core ++ ext.dart) {};
         zig = mkProfile (core ++ ext.zig) {};
+        narra = mkProfile (core ++ ext.narra) settings.narra;
         nix = mkProfile (core ++ ext.tix) settings.nix;
         shell = mkProfile (core ++ ext.ops) settings.ops;
         typst = mkProfile (core ++ ext.docs) {};
@@ -63,7 +64,10 @@
 
       intellijServerExtension = lib.findFirst (e: e.vscodeExtUniqueId == "jetbrains.intellij-server") null ext.java;
     in {
-      mzwing.ci.packages = [pkgs.tix];
+      mzwing.ci.packages = [
+        pkgs.tix
+        pkgs.nur.repos.mzwing.narra
+      ];
       programs = lib.mkMerge [
         (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           vscode = {

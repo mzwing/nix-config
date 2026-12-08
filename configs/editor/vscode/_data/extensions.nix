@@ -209,6 +209,11 @@ in {
 
   zig = [m.ziglang.vscode-zig];
 
+  narra = [
+    pkgs.nur.repos.mzwing.vscode-extensions.lxsmnsyc.narra
+    m.zsol.vscode-glspc
+  ];
+
   ctf = [
     m."13xforever".language-x86-64-assembly
     m.ms-vscode.hexeditor

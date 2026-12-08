@@ -155,6 +155,13 @@ in {
     "glspc.server.initializationOptions" = nixLsp.tixInitOptions;
   };
 
+  narra = {
+    "[narra]"."editor.defaultFormatter" = "zsol.vscode-glspc";
+    "glspc.server.command" = lib.getExe pkgs.nur.repos.mzwing.narra;
+    "glspc.server.commandArguments" = ["lsp"];
+    "glspc.server.languageId" = ["narra"];
+  };
+
   ops = {
     "nginx-conf-hint.syntax" = "sublime";
   };

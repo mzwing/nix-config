@@ -19,14 +19,14 @@
               PreInvocation = [
                 {
                   type = "command";
-                  command = "DEJA_NO_UPDATE_NOTICE=1 ${dejaExe} hook-antigravity";
+                  command = "DEJA_NO_UPDATE_NOTICE=1 DEJA_RECALL=off ${dejaExe} hook-antigravity";
                   timeout = 10;
                 }
               ];
               Stop = [
                 {
                   type = "command";
-                  command = "DEJA_NO_UPDATE_NOTICE=1 ${dejaExe} hook-session-end --json";
+                  command = "DEJA_NO_UPDATE_NOTICE=1 DEJA_RECALL=off ${dejaExe} hook-session-end --json";
                   timeout = 10;
                 }
               ];
@@ -44,7 +44,10 @@
     in {
       home = {
         packages = [pkgs.deja-vu];
-        sessionVariables.DEJA_NO_UPDATE_NOTICE = "1";
+        sessionVariables = {
+          DEJA_NO_UPDATE_NOTICE = "1";
+          DEJA_RECALL = "off";
+        };
         file.".gemini/config/plugins/deja" = lib.mkIf (hasSoftware "antigravity") {
           source = antigravityPlugin;
         };

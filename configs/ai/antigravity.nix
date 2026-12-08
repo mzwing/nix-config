@@ -5,6 +5,7 @@ in {
     managesNixPackage = true;
     home = {
       config,
+      hostname,
       inputs,
       lib,
       pkgs,
@@ -78,17 +79,58 @@ in {
         enable = true;
         package = let
           agy = inputs.llm-agents.packages.${system}.antigravity-cli;
+          # Proxmox's x86-64-v2-AES hides the pclmul CPUID bit while the host CPU runs pclmulqdq natively
+          needsPclmulPatch = hostname == "mzwing-matrix";
         in
           pkgs.symlinkJoin {
             name = "agy-wrapped-${agy.version}";
             paths = [agy];
-            nativeBuildInputs = [pkgs.makeWrapper];
+            nativeBuildInputs = [pkgs.makeWrapper] ++ lib.optional needsPclmulPatch pkgs.python3;
             # The self-updater would replace the pinned binary; rtk runs both the hook and the commands it rewrites
-            postBuild = ''
-              wrapProgram $out/bin/agy \
-                --set AGY_CLI_DISABLE_AUTO_UPDATE true \
-                --prefix PATH : ${lib.makeBinPath [pkgs.rtk]}
-            '';
+            postBuild =
+              lib.optionalString needsPclmulPatch ''
+                rm $out/bin/agy
+                install -m 755 ${agy}/bin/agy $out/bin/agy
+                python3 - $out/bin/agy <<'PY'
+                import mmap, struct, sys
+
+                msg = b"FATAL ERROR: This binary was compiled with pclmul enabled, but this feature is not available on this processor (go/sigill-fail-fast)."
+                with open(sys.argv[1], "r+b") as f, mmap.mmap(f.fileno(), 0) as mm:
+                    e_phoff = struct.unpack_from("<Q", mm, 32)[0]
+                    e_phentsize, e_phnum = struct.unpack_from("<HH", mm, 54)
+                    phdrs = [struct.unpack_from("<IIQQQQQQ", mm, e_phoff + i * e_phentsize) for i in range(e_phnum)]
+                    loads = [(off, off + filesz, va - off, flags) for p_type, flags, off, va, _, filesz, _, _ in phdrs if p_type == 1]
+
+                    str_off = mm.find(msg)
+                    assert str_off != -1 and mm.find(msg, str_off + 1) == -1
+                    str_va = next(str_off + delta for start, end, delta, _ in loads if start <= str_off < end)
+
+                    leas = []
+                    for start, end, delta, flags in loads:
+                        if not (flags & 1):
+                            continue
+                        pos = start
+                        while (idx := mm.find(b"\x48\x8d\x35", pos, end)) != -1:
+                            if idx + delta + 7 + struct.unpack_from("<i", mm, idx + 3)[0] == str_va:
+                                leas.append((idx, idx + delta, start))
+                            pos = idx + 1
+                    [(lea_off, lea_va, seg_start)] = leas
+
+                    jes = []
+                    for idx in range(max(seg_start, lea_off - 0x400), lea_off):
+                        insn_va = lea_va - (lea_off - idx)
+                        for op, fmt, insn_len in ((b"\x0f\x84", "<i", 6), (b"\x74", "<b", 2)):
+                            if mm[idx : idx + len(op)] == op and insn_va + insn_len + struct.unpack_from(fmt, mm, idx + len(op))[0] == lea_va:
+                                jes.append((idx, insn_len))
+                    [(je_off, je_len)] = jes
+                    mm[je_off : je_off + je_len] = b"\x90" * je_len
+                PY
+              ''
+              + ''
+                wrapProgram $out/bin/agy \
+                  --set AGY_CLI_DISABLE_AUTO_UPDATE true \
+                  --prefix PATH : ${lib.makeBinPath [pkgs.rtk]}
+              '';
           };
         mutableSettings = true;
         context.AGENTS = ''

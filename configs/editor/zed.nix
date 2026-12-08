@@ -168,6 +168,7 @@ in {
                     type = "custom";
                     command = "agy";
                     args = ["acp"];
+                    default_config_options.mode = "accept-edits";
                   };
                 };
               language_models.openai_compatible.magpie = {
