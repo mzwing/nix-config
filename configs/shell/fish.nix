@@ -26,7 +26,6 @@
               src = x;
             }) (with pkgs.nur.repos.mzwing; [
               replay-fish
-              getopts-fish
             ])
             ++ map (x: {inherit (x) name src;}) (with pkgs.fishPlugins; [
               async-prompt
