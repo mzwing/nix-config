@@ -124,10 +124,22 @@
       };
     };
 
-    # Disable flowtable offloading for sing-box auto_redirect, allow Tailscale/private DNS, configure LuCI and USB host lease, and commit rawUci targets
+    # Disable flowtable offloading and allow tun+ forwarding for sing-box, allow Tailscale/private DNS, configure LuCI and USB host lease, and commit rawUci targets
     rawUci = [
       "uci set firewall.@defaults[0].flow_offloading='0'"
       "uci set firewall.@defaults[0].flow_offloading_hw='0'"
+      "uci set firewall.tun=zone"
+      "uci set firewall.tun.name='tun'"
+      "uci set firewall.tun.input='ACCEPT'"
+      "uci set firewall.tun.output='ACCEPT'"
+      "uci set firewall.tun.forward='ACCEPT'"
+      "uci set firewall.tun.device='tun+'"
+      "uci set firewall.lan_tun=forwarding"
+      "uci set firewall.lan_tun.src='lan'"
+      "uci set firewall.lan_tun.dest='tun'"
+      "uci set firewall.tun_lan=forwarding"
+      "uci set firewall.tun_lan.src='tun'"
+      "uci set firewall.tun_lan.dest='lan'"
       "uci commit firewall"
       "uci set dhcp.@dnsmasq[0].domainneeded='0'"
       "uci set dhcp.@dnsmasq[0].rebind_protection='0'"
@@ -145,6 +157,14 @@
       {
         path = "/etc/mu300/wifi-configured";
         content = "";
+        executable = false;
+      }
+      {
+        path = "/etc/sysctl.conf";
+        content = ''
+          net.core.default_qdisc=fq_codel
+          net.ipv4.tcp_congestion_control=bbr
+        '';
         executable = false;
       }
       {
