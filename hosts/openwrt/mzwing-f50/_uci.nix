@@ -14,9 +14,22 @@
             hostname = "mzwing-f50";
             zonename = "Asia/Shanghai";
             timezone = "CST-8";
+            ttylogin = "0";
             log_size = "1024";
+            urandom_seed = "0";
           }
         ];
+        ntp = {
+          _type = "timeserver";
+          enabled = "1";
+          enable_server = "0";
+          server = [
+            "0.openwrt.pool.ntp.org"
+            "1.openwrt.pool.ntp.org"
+            "2.openwrt.pool.ntp.org"
+            "3.openwrt.pool.ntp.org"
+          ];
+        };
         # Keep mu300-linux first-install guards intact across mu300-update runs
         mu300 = {
           _type = "mu300";
@@ -24,27 +37,38 @@
         };
       };
 
-      luci = {
-        mu300 = {
-          _type = "mu300";
-          defaults = "1";
-          lang = "1";
+      dropbear = {
+        main = {
+          _type = "dropbear";
+          enable = "1";
+          PasswordAuth = "off";
+          RootPasswordAuth = "off";
+          Port = "22";
+          Interface = "lan";
         };
       };
 
-      dropbear = {
-        dropbear = [
+      network = {
+        loopback = {
+          _type = "interface";
+          device = "lo";
+          proto = "static";
+          ipaddr = ["127.0.0.1/8"];
+        };
+        globals = {
+          _type = "globals";
+          dhcp_default_duid = "0004f9094301f8f14429b48d0ede132b4211";
+          ula_prefix = "fde1:648c:2fdb::/48";
+        };
+        device = [
           {
-            _type = "dropbear";
-            PasswordAuth = "off";
-            RootPasswordAuth = "off";
-            Port = "22";
-            Interface = "lan";
+            _type = "device";
+            name = "br-lan";
+            type = "bridge";
+            ports = ["usb0"];
+            bridge_empty = "1";
           }
         ];
-      };
-
-      network = {
         lan = {
           _type = "interface";
           device = "br-lan";
@@ -65,10 +89,11 @@
         radio0 = {
           _type = "wifi-device";
           type = "mac80211";
-          phy = "phy0";
+          path = "platform/sprd-marlin3/sprd-marlin3:sprd-wlan";
           band = "5g";
           channel = "149";
           htmode = "VHT80";
+          channels = "36 40 44 48 149 153 157 161 165";
           country = "CN";
           acs_exclude_dfs = "1";
           disabled = "0";
@@ -99,13 +124,21 @@
       };
     };
 
-    # Disable flowtable offloading for sing-box auto_redirect and let dnsmasq forward bare tailnet names and private route IPs
+    # Disable flowtable offloading for sing-box auto_redirect, allow Tailscale/private DNS, configure LuCI and USB host lease, and commit rawUci targets
     rawUci = [
       "uci set firewall.@defaults[0].flow_offloading='0'"
       "uci set firewall.@defaults[0].flow_offloading_hw='0'"
+      "uci commit firewall"
       "uci set dhcp.@dnsmasq[0].domainneeded='0'"
       "uci set dhcp.@dnsmasq[0].rebind_protection='0'"
+      "uci set dhcp.mu300_usb=host"
+      "uci set dhcp.mu300_usb.ip='192.168.0.200'"
+      "uci commit dhcp"
       "uci set luci.main.lang='zh_cn'"
+      "uci set luci.mu300=mu300"
+      "uci set luci.mu300.defaults='1'"
+      "uci set luci.mu300.lang='1'"
+      "uci commit luci"
     ];
 
     files = [

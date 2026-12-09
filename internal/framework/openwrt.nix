@@ -109,16 +109,18 @@ in {
         stage_sing_box_file "$work/sing-box-tailscale.authkey" "/etc/sing-box/tailscale.authkey" 600 700 "$authkey_sha" "$remote_authkey_sha"
       '';
 
-      singBoxPostDeploy =
-        if hasSingBox
-        then ''
-          /etc/init.d/system reload
-          /etc/init.d/sing-box enabled || /etc/init.d/sing-box enable
-          if [ "$1" = "1" ] || ! /etc/init.d/sing-box running; then
-            /etc/init.d/sing-box restart
-          fi
-        ''
-        else "";
+      singBoxPostDeploy = lib.optionalString hasSingBox ''
+        ssh "''${ssh_opts[@]}" "$post_target" sh -s "''${sing_box_changed:-0}" <<'REMOTE_EOF'
+        set -eu
+        /etc/init.d/system reload
+        /etc/init.d/sing-box enabled || /etc/init.d/sing-box enable
+        if [ "$1" = "1" ] || ! /etc/init.d/sing-box running; then
+          /etc/init.d/sing-box restart
+        fi
+        REMOTE_EOF
+      '';
+
+      migrationProbe = lib.escapeShellArg "test -f /tmp/.nuci-deploy-ok || { test ! -e /tmp/.uci-watchdog-pid && [ \"$(uci -q get system.@system[0].hostname)\" = ${lib.escapeShellArg host.hostname} ]; }";
 
       deployer = pkgs.writeShellApplication {
         name = "openwrt-${name}";
@@ -128,6 +130,7 @@ in {
           pkgs.coreutils
           pkgs.gnutar
           pkgs.gzip
+          pkgs.jq
           pkgs.openssh
         ];
         text = ''
@@ -142,7 +145,21 @@ in {
           age_identity="''${AGE_IDENTITY:-$HOME/.ssh/agenix}"
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
-          mkdir -p "$work/secrets"
+          mkdir -p "$work/secrets" "$work/bin"
+          cat > "$work/bin/ssh" <<'EOF'
+          #!/bin/sh
+          exec ${pkgs.openssh}/bin/ssh -o ConnectTimeout=5 "$@"
+          EOF
+          cat > "$work/bin/ssh-add" <<'EOF'
+          #!/bin/sh
+          # Keep nuci's lockout guard from appending unrelated agent keys like agenix when uci.sshKeys is already declared
+          if [ "''${1:-}" = "-L" ] && ${pkgs.jq}/bin/jq -e '.sshKeys | length > 0' "${uciJson}" >/dev/null 2>&1; then
+            exec ${pkgs.jq}/bin/jq -r '.sshKeys[]' "${uciJson}"
+          fi
+          exec ${pkgs.openssh}/bin/ssh-add "$@"
+          EOF
+          chmod +x "$work/bin/ssh" "$work/bin/ssh-add"
+          export PATH="$work/bin:$PATH"
 
           decrypt_secrets() {
             if [ ! -r "$age_identity" ]; then
@@ -164,15 +181,16 @@ in {
               exec nuci compile "${uciJson}" --no-sops --secrets-dir "$work/secrets" "$@"
               ;;
             diff | deploy)
+              default_target=${lib.escapeShellArg host.target}
               if [ "$#" -gt 0 ] && [ "''${1#-}" = "$1" ]; then
                 target="$1"
                 shift
               else
-                target=${lib.escapeShellArg host.target}
+                target="$default_target"
               fi
               decrypt_secrets
 
-              ssh_opts=()
+              ssh_opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
               prev=""
               for arg in "$@"; do
                 case "$prev" in
@@ -209,28 +227,33 @@ in {
               fi
 
               ${singBoxStage}
-              nuci deploy "${uciJson}" --target "$target" --no-sops --secrets-dir "$work/secrets" "$@"
-
-              ssh "''${ssh_opts[@]}" "$target" sh -s "''${sing_box_changed:-0}" <<'REMOTE_EOF'
-          set -eu
-          if [ -n "$(uci -q get dhcp.mu300_usb)" ]; then
-            case "$(uci -q get dhcp.mu300_usb.ip)" in
-              192.168.77.*)
-                if [ -r /lib/mu300/usb-host.sh ]; then
-                  . /lib/mu300/usb-host.sh
-                  mu300_lan "$(uci -q get network.lan.ipaddr)" "$(uci -q get network.lan.netmask)"
-                  usb_host_ip="$(mu300_usb_host_ip "''${mu300_lan_addr:-192.168.0.1}" "''${mu300_lan_mask:-255.255.255.0}")"
-                  uci set dhcp.mu300_usb.ip="$usb_host_ip"
+              nuci_deploy=(nuci deploy "${uciJson}" --target "$target" --no-sops --secrets-dir "$work/secrets" "$@")
+              post_target="$target"
+              if [ "$target" = "$default_target" ]; then
+                "''${nuci_deploy[@]}"
+              else
+                # Poll the configured target during initial subnet migration because nuci keeps waiting on the old IP until rollback
+                "''${nuci_deploy[@]}" &
+                nuci_pid=$!
+                migrated=0
+                while kill -0 "$nuci_pid" 2>/dev/null; do
+                  if ssh -o ConnectTimeout=5 -o BatchMode=yes "''${ssh_opts[@]}" "$default_target" ${migrationProbe} 2>/dev/null; then
+                    migrated=1
+                    kill "$nuci_pid" 2>/dev/null || true
+                    wait "$nuci_pid" 2>/dev/null || true
+                    break
+                  fi
+                  sleep 2
+                done
+                if [ "$migrated" -eq 1 ]; then
+                  post_target="$default_target"
+                  ssh "''${ssh_opts[@]}" "$post_target" 'if [ -f /tmp/.uci-watchdog-pid ]; then kill "$(cat /tmp/.uci-watchdog-pid)" 2>/dev/null || true; fi; rm -rf /etc/.uci-rollback-backup /etc/init.d/nuci_rollback /etc/rc.d/S15nuci_rollback /tmp/.uci-watchdog-pid /tmp/.nuci-deploy-ok /tmp/deploy.sh'
                 else
-                  uci set dhcp.mu300_usb.ip='192.168.0.2'
+                  wait "$nuci_pid"
                 fi
-                uci commit dhcp
-                /etc/init.d/dnsmasq reload
-                ;;
-            esac
-          fi
-          ${singBoxPostDeploy}
-          REMOTE_EOF
+              fi
+
+              ${singBoxPostDeploy}
               ;;
             *)
               echo "unknown action '$action' (expected compile, diff, or deploy)" >&2
