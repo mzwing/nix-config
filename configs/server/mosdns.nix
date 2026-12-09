@@ -46,44 +46,29 @@ in {
         ])
         listenAddresses;
 
-      ruleFiles =
-        pkgs.runCommand "mosdns-rules" {
+      cnDomainsFile =
+        pkgs.runCommand "mosdns-cn-domains.txt" {
           nativeBuildInputs = [
             pkgs.jq
             pkgs.sing-box
           ];
           preferLocalBuild = true;
         } ''
-          mkdir -p "$out"
-
-          extract_domains() {
-            for srs in "$@"; do
-              sing-box rule-set decompile "$srs" -o "$TMPDIR/decompiled.json"
-              jq -r '
-                .. | objects |
-                ((.domain // [])[] | "full:" + .),
-                ((.domain_suffix // [])[] | sub("^\\."; "") | select(length > 0) | "domain:" + .),
-                ((.domain_keyword // [])[] | "keyword:" + .),
-                ((.domain_regex // [])[] | "regexp:" + .)
-              ' "$TMPDIR/decompiled.json"
-            done | sort -u
-          }
-
-          extract_domains \
+          for srs in \
             "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-cn.srs" \
-            "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-bytedance.srs" \
-            > "$out/cn-domains.txt"
+            "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-bytedance.srs"
+          do
+            sing-box rule-set decompile "$srs" -o "$TMPDIR/decompiled.json"
+            jq -r '
+              .. | objects |
+              ((.domain // [])[] | "full:" + .),
+              ((.domain_suffix // [])[] | sub("^\\."; "") | select(length > 0) | "domain:" + .),
+              ((.domain_keyword // [])[] | "keyword:" + .),
+              ((.domain_regex // [])[] | "regexp:" + .)
+            ' "$TMPDIR/decompiled.json"
+          done | sort -u > "$out"
 
-          extract_domains \
-            "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-geolocation-!cn.srs" \
-            > "$out/non-cn-domains.txt"
-
-          sing-box rule-set decompile "${pkgs.sing-geoip}/share/sing-box/rule-set/geoip-cn.srs" -o "$TMPDIR/geoip-cn.json"
-          jq -r '.. | objects | (.ip_cidr // [])[]' "$TMPDIR/geoip-cn.json" | sort -u > "$out/cn-ips.txt"
-
-          test -s "$out/cn-domains.txt"
-          test -s "$out/non-cn-domains.txt"
-          test -s "$out/cn-ips.txt"
+          test -s "$out"
         '';
     in
       lib.mkMerge [
@@ -112,33 +97,8 @@ in {
                     type = "domain_set";
                     args = {
                       exps = map (domain: "domain:${domain}") dns.domesticExtraDomains;
-                      files = ["${ruleFiles}/cn-domains.txt"];
+                      files = ["${cnDomainsFile}"];
                     };
-                  }
-                  {
-                    tag = "non_cn_domains";
-                    type = "domain_set";
-                    args.files = ["${ruleFiles}/non-cn-domains.txt"];
-                  }
-                ]
-                ++ lib.optional (!isOverseas) {
-                  tag = "cn_ips";
-                  type = "ip_set";
-                  args.files = ["${ruleFiles}/cn-ips.txt"];
-                }
-                ++ [
-                  {
-                    tag = "forward_campus";
-                    type = "forward";
-                    args =
-                      if isCampus
-                      then {
-                        concurrent = 3;
-                        upstreams = map (addr: {inherit addr;}) dns.campusUpstreams;
-                      }
-                      else {
-                        upstreams = peerUpstreams campusPeers;
-                      };
                   }
                   {
                     tag = "forward_overseas";
@@ -190,58 +150,56 @@ in {
                 )
                 ++ [
                   {
+                    tag = "forward_campus_upstreams";
+                    type = "forward";
+                    args =
+                      if isCampus
+                      then {
+                        concurrent = 3;
+                        upstreams = map (addr: {inherit addr;}) dns.campusUpstreams;
+                      }
+                      else {
+                        upstreams = peerUpstreams campusPeers;
+                      };
+                  }
+                  {
+                    tag = "forward_campus";
+                    type = "fallback";
+                    args = {
+                      primary = "forward_campus_upstreams";
+                      secondary = "forward_domestic";
+                      threshold = 1000;
+                      always_standby = false;
+                    };
+                  }
+                  {
                     tag = "main_sequence";
                     type = "sequence";
-                    args =
-                      [
-                        {exec = "$cache";}
-                        {
-                          matches = "has_resp";
-                          exec = "accept";
-                        }
-                        {
-                          matches = "qname $campus_domains";
-                          exec = "$forward_campus";
-                        }
-                        {
-                          matches = "has_resp";
-                          exec = "accept";
-                        }
-                        {
-                          matches = "qname $cn_domains";
-                          exec = "$forward_domestic";
-                        }
-                        {
-                          matches = "has_resp";
-                          exec = "accept";
-                        }
-                        {
-                          matches = "qname $non_cn_domains";
-                          exec = "$forward_overseas";
-                        }
-                        {
-                          matches = "has_resp";
-                          exec = "accept";
-                        }
-                      ]
-                      ++ (
-                        # Overseas nodes never forward unknown domains back to China to keep forwarding acyclic
-                        if isOverseas
-                        then [
-                          {exec = "$forward_overseas";}
-                          {exec = "accept";}
-                        ]
-                        else [
-                          {exec = "$forward_domestic";}
-                          {
-                            matches = "resp_ip $cn_ips";
-                            exec = "accept";
-                          }
-                          {exec = "drop_resp";}
-                          {exec = "$forward_overseas";}
-                          {exec = "accept";}
-                        ]
-                      );
+                    args = [
+                      {exec = "$cache";}
+                      {
+                        matches = "has_resp";
+                        exec = "accept";
+                      }
+                      {
+                        matches = "qname $campus_domains";
+                        exec = "$forward_campus";
+                      }
+                      {
+                        matches = "has_resp";
+                        exec = "accept";
+                      }
+                      {
+                        matches = "qname $cn_domains";
+                        exec = "$forward_domestic";
+                      }
+                      {
+                        matches = "has_resp";
+                        exec = "accept";
+                      }
+                      {exec = "$forward_overseas";}
+                      {exec = "accept";}
+                    ];
                   }
                 ]
                 ++ listeners;

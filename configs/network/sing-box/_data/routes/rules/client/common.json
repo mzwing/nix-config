@@ -75,8 +75,7 @@
           ".sysumsc.cn",
           ".sysumsc.com"
         ],
-        "action": "resolve",
-        "server": "dns-matrix"
+        "action": "resolve"
       },
       {
         "type": "logical",

@@ -36,10 +36,14 @@ in {
         # 1.15 runs it as root and dropped the capabilities its sing-box user had, but nixpkgs still runs it as that user.
         User = lib.mkForce "root";
         Group = lib.mkForce "root";
-        # tsnet reads TS_AUTHKEY only while it has no node state; the bare OAuth secret would enroll an ephemeral node, deleted soon after it goes offline.
+        # tsnet exchanges an OAuth secret against api.tailscale.com before checking node state, deadlocking behind tun0; the bare secret would enroll an ephemeral node
         ExecStartPre = lib.mkBefore [
           "+${pkgs.writeShellScript "sing-box-tailscale-auth-key" ''
-            printf 'TS_AUTHKEY=%s?ephemeral=false&preauthorized=true\n' "$(<${secretPath "tailscale/oauth-secret"})" > /run/sing-box/tailscale.env
+            if [ -s /var/lib/sing-box/tailscale/tailscaled.state ]; then
+              rm -f /run/sing-box/tailscale.env
+            else
+              printf 'TS_AUTHKEY=%s?ephemeral=false&preauthorized=true\n' "$(<${secretPath "tailscale/oauth-secret"})" > /run/sing-box/tailscale.env
+            fi
           ''}"
         ];
         EnvironmentFile = "-/run/sing-box/tailscale.env";

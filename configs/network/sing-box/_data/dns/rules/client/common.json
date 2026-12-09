@@ -202,7 +202,7 @@
         "action": "evaluate",
         "server": "dns-matrix",
         "tag": "campus-matrix",
-        "timeout": "2s"
+        "timeout": "1500ms"
       },
       {
         "domain": [
@@ -251,8 +251,60 @@
           ".sysumsc.cn",
           ".sysumsc.com"
         ],
+        "action": "evaluate",
+        "server": "dns-huaweicloud",
+        "tag": "campus-huaweicloud",
+        "timeout": "2s"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "match_response": "campus-huaweicloud",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "match_response": "campus-huaweicloud",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
         "action": "route",
-        "server": "dns-huaweicloud"
+        "server": "dns-bootstrap"
       },
       {
         "domain": [
