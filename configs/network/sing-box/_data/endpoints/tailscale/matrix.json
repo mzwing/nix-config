@@ -3,6 +3,7 @@
     {
       "type": "tailscale",
       "tag": "mzwing-tailscale-endpoint",
+      "domain_resolver": "dns-bootstrap",
       "accept_routes": true,
       "advertise_exit_node": true,
       "advertise_routes": [

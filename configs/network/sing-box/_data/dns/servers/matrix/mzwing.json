@@ -1,0 +1,13 @@
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "dns-matrix",
+        "server": "100.116.24.23",
+        "server_port": 53,
+        "detour": "mzwing-tailscale-endpoint"
+      }
+    ]
+  }
+}

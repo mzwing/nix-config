@@ -70,15 +70,108 @@
         "server": "dns-mzwing-tailscale"
       },
       {
+        "domain_suffix": [
+          ".tailscale.com",
+          ".tailscale.io"
+        ],
+        "action": "route",
+        "server": "dns-bootstrap"
+      },
+      {
+        "clash_mode": "Direct",
+        "action": "evaluate",
+        "server": "dns-matrix",
+        "tag": "direct-matrix",
+        "timeout": "2s"
+      },
+      {
+        "clash_mode": "Direct",
+        "match_response": "direct-matrix",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Direct",
+        "match_response": "direct-matrix",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Direct",
+        "action": "evaluate",
+        "server": "dns-huaweicloud",
+        "tag": "direct-huaweicloud",
+        "speculative": true,
+        "timeout": "2s"
+      },
+      {
+        "clash_mode": "Direct",
+        "match_response": "direct-huaweicloud",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Direct",
+        "match_response": "direct-huaweicloud",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
         "clash_mode": "Direct",
         "action": "route",
-        "server": "dns-direct"
+        "server": "dns-bootstrap"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "evaluate",
+        "server": "dns-azure",
+        "tag": "global-azure",
+        "timeout": "3s"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-azure",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-azure",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "evaluate",
+        "server": "dns-lycheen",
+        "tag": "global-lycheen",
+        "speculative": true,
+        "timeout": "3s"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-lycheen",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-lycheen",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
       },
       {
         "clash_mode": "Global",
         "action": "route",
-        "server": "dns-remote",
-        "client_subnet": "114.114.114.114/24"
+        "server": "dns-azure"
       },
       {
         "rule_set": [
@@ -95,6 +188,159 @@
       },
       {
         "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "action": "evaluate",
+        "server": "dns-matrix",
+        "tag": "campus-matrix",
+        "timeout": "2s"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "match_response": "campus-matrix",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "match_response": "campus-matrix",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "action": "route",
+        "server": "dns-huaweicloud"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "action": "evaluate",
+        "server": "dns-matrix",
+        "tag": "cn-extra-matrix",
+        "timeout": "3s"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "match_response": "cn-extra-matrix",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "match_response": "cn-extra-matrix",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "action": "evaluate",
+        "server": "dns-huaweicloud",
+        "tag": "cn-extra-huaweicloud",
+        "speculative": true,
+        "timeout": "3s"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "match_response": "cn-extra-huaweicloud",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "domain": [
+          "hf-mirror.com",
+          "hybgzs.com"
+        ],
+        "domain_suffix": [
+          ".hf-mirror.com",
+          ".hybgzs.com"
+        ],
+        "match_response": "cn-extra-huaweicloud",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "domain": [
           "hf-mirror.com",
           "hybgzs.com"
         ],
@@ -103,7 +349,68 @@
           ".hybgzs.com"
         ],
         "action": "route",
-        "server": "dns-direct"
+        "server": "dns-bootstrap"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "action": "evaluate",
+        "server": "dns-matrix",
+        "tag": "cn-matrix",
+        "timeout": "3s"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "match_response": "cn-matrix",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "match_response": "cn-matrix",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "action": "evaluate",
+        "server": "dns-huaweicloud",
+        "tag": "cn-huaweicloud",
+        "speculative": true,
+        "timeout": "3s"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "match_response": "cn-huaweicloud",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-bytedance"
+        ],
+        "match_response": "cn-huaweicloud",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
       },
       {
         "rule_set": [
@@ -111,19 +418,7 @@
           "geosite-bytedance"
         ],
         "action": "route",
-        "server": "dns-direct"
-      },
-      {
-        "action": "evaluate",
-        "server": "dns-direct"
-      },
-      {
-        "rule_set": [
-          "geoip-cn"
-        ],
-        "match_response": true,
-        "action": "route",
-        "server": "dns-direct"
+        "server": "dns-bootstrap"
       },
       {
         "query_type": [
@@ -131,7 +426,82 @@
         ],
         "action": "predefined",
         "rcode": "NOERROR"
+      },
+      {
+        "action": "evaluate",
+        "server": "dns-matrix",
+        "tag": "mesh-matrix",
+        "timeout": "3s"
+      },
+      {
+        "match_response": "mesh-matrix",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "match_response": "mesh-matrix",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "action": "evaluate",
+        "server": "dns-huaweicloud",
+        "tag": "mesh-huaweicloud",
+        "speculative": true,
+        "timeout": "3s"
+      },
+      {
+        "match_response": "mesh-huaweicloud",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "match_response": "mesh-huaweicloud",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "action": "evaluate",
+        "server": "dns-azure",
+        "tag": "backup-azure",
+        "timeout": "3s"
+      },
+      {
+        "match_response": "backup-azure",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "match_response": "backup-azure",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "action": "evaluate",
+        "server": "dns-lycheen",
+        "tag": "backup-lycheen",
+        "speculative": true,
+        "timeout": "3s"
+      },
+      {
+        "match_response": "backup-lycheen",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "match_response": "backup-lycheen",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
       }
-    ]
+    ],
+    "final": "dns-azure"
   }
 }

@@ -63,17 +63,37 @@
         "outbound": "proxy"
       },
       {
+        "domain": [
+          "sysu.edu.cn",
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
+        ],
+        "domain_suffix": [
+          ".sysu.edu.cn",
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
+        ],
+        "action": "resolve",
+        "server": "dns-matrix"
+      },
+      {
         "type": "logical",
         "mode": "and",
         "rules": [
           {
             "domain": [
               "sysu.edu.cn",
-              "matrix.moe"
+              "matrix.moe",
+              "sysumsc.cn",
+              "sysumsc.com"
             ],
             "domain_suffix": [
               ".sysu.edu.cn",
-              ".matrix.moe"
+              ".matrix.moe",
+              ".sysumsc.cn",
+              ".sysumsc.com"
             ],
             "ip_cidr": [
               "125.217.164.35/32",
@@ -152,11 +172,15 @@
       {
         "domain": [
           "sysu.edu.cn",
-          "matrix.moe"
+          "matrix.moe",
+          "sysumsc.cn",
+          "sysumsc.com"
         ],
         "domain_suffix": [
           ".sysu.edu.cn",
-          ".matrix.moe"
+          ".matrix.moe",
+          ".sysumsc.cn",
+          ".sysumsc.com"
         ],
         "action": "route",
         "outbound": "mzwing-tailscale-endpoint"
@@ -302,7 +326,7 @@
     ],
     "auto_detect_interface": true,
     "final": "proxy",
-    "default_domain_resolver": "dns-remote",
+    "default_domain_resolver": "dns-bootstrap",
     "default_http_client": "default-http-client"
   }
 }

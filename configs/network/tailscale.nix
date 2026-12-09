@@ -30,7 +30,10 @@ in {
               ephemeral = false;
               preauthorized = true;
             };
-            extraUpFlags = ["--advertise-tags=tag:server"];
+            extraUpFlags = [
+              "--advertise-tags=tag:server"
+              "--accept-dns=false"
+            ];
             extraSetFlags = ["--relay-server-port=${toString relayPort}"];
           };
           systemd.services.tailscaled-autoconnect = {

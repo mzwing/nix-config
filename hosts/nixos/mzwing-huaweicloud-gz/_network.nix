@@ -4,6 +4,7 @@
 
   # tailscaled drops anything from 100.64.0.0/10 that doesn't come in on tailscale0, the VPC's DNS (100.125.1.250) included.
   networking.nameservers = [
+    "127.0.0.1"
     "223.5.5.5"
     "119.29.29.29"
   ];

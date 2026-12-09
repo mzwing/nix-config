@@ -9,6 +9,14 @@
         "server": "dns-mzwing-tailscale"
       },
       {
+        "domain_suffix": [
+          ".tailscale.com",
+          ".tailscale.io"
+        ],
+        "action": "route",
+        "server": "dns-bootstrap"
+      },
+      {
         "inbound": [
           "tun-in"
         ],
@@ -22,6 +30,7 @@
         ],
         "action": "reject"
       }
-    ]
+    ],
+    "final": "dns-remote"
   }
 }

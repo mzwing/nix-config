@@ -1,0 +1,12 @@
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "dns-matrix",
+        "server": "127.0.0.1",
+        "server_port": 53
+      }
+    ]
+  }
+}

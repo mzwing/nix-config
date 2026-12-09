@@ -160,6 +160,13 @@
         executable = false;
       }
       {
+        path = "/etc/mu300/cpu.conf";
+        content = ''
+          LOWLATENCY=1
+        '';
+        executable = false;
+      }
+      {
         path = "/etc/sysctl.conf";
         content = ''
           net.core.default_qdisc=fq_codel

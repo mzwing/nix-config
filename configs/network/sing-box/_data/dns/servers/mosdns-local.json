@@ -2,10 +2,10 @@
   "dns": {
     "servers": [
       {
-        "type": "https",
+        "type": "udp",
         "tag": "dns-remote",
-        "server": "1.0.0.1",
-        "server_port": 443
+        "server": "127.0.0.1",
+        "server_port": 53
       }
     ]
   }

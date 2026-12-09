@@ -2,9 +2,9 @@
 let
   clientWith = endpoint: [
     "log.json"
-    "dns/servers/local.json"
-    "dns/servers/dohna.json"
-    "dns/servers/dnspod.json"
+    "dns/servers/bootstrap-cn.json"
+    "dns/servers/matrix/${endpoint}.json"
+    "dns/servers/tailscale-peers.json"
     "dns/servers/mzwing-tailscale.json"
     "dns/common.json"
     "dns/rules/client/common.json"
@@ -26,7 +26,8 @@ let
   serverWith = exits:
     [
       "log.json"
-      "dns/servers/cloudflare-ipv4.json"
+      "dns/servers/bootstrap-global.json"
+      "dns/servers/mosdns-local.json"
       "dns/servers/mzwing-tailscale.json"
       "dns/common.json"
       "dns/strategy/ipv4.json"

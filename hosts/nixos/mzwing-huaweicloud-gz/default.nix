@@ -25,6 +25,7 @@
       "security/gpg"
       "security/ssh"
       "server/caddy"
+      "server/mosdns"
       "shell/direnv"
       "shell/eza"
       "shell/fd"

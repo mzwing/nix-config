@@ -1,0 +1,12 @@
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "dns-bootstrap",
+        "server": "223.5.5.5",
+        "server_port": 443
+      }
+    ]
+  }
+}

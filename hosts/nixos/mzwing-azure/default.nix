@@ -28,6 +28,7 @@
       "security/gpg"
       "security/ssh"
       "server/caddy"
+      "server/mosdns"
       "server/openlist"
       "server/telegram-relay"
       "shell/direnv"

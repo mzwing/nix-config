@@ -31,6 +31,10 @@ in {
         if target == "openwrt"
         then let
           base = baseProfile "linux";
+          apiCors = {
+            access_control_allow_origin = ["*"];
+            access_control_allow_private_network = true;
+          };
         in
           base
           // {
@@ -45,6 +49,25 @@ in {
                   else endpoint
               )
               base.endpoints;
+            experimental =
+              base.experimental
+              // {
+                clash_api =
+                  base.experimental.clash_api
+                  // apiCors
+                  // {external_controller = "[::]:9090";};
+              };
+            services =
+              map (
+                service:
+                  if service.tag == "sing-box-api"
+                  then
+                    service
+                    // apiCors
+                    // {listen = "::";}
+                  else service
+              )
+              base.services;
           }
         else baseProfile target;
       stateDir = "${config.xdg.stateHome}/sing-box";

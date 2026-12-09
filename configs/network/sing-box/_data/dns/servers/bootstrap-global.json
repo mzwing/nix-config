@@ -3,8 +3,8 @@
     "servers": [
       {
         "type": "https",
-        "tag": "dns-direct",
-        "server": "1.12.12.12",
+        "tag": "dns-bootstrap",
+        "server": "1.0.0.1",
         "server_port": 443
       }
     ]

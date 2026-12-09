@@ -38,6 +38,7 @@
       "network/tailscale"
       "security/gpg"
       "security/ssh"
+      "server/mosdns"
       "shell/direnv"
       "shell/eza"
       "shell/fd"
