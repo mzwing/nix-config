@@ -141,8 +141,8 @@ skills-update:
 [group('nix')]
 browser-extension-add page *name:
   python3 modules/pkgs/browser-extensions/browser_extensions.py \
-    --chromium-extensions configs/browser/chromium/_data/extensions.json \
-    --chromium-lock configs/browser/chromium/_data/extensions.lock.json \
+    --crx configs/browser/chromium/_data/extensions.json configs/browser/chromium/_data/extensions.lock.json \
+    --crx configs/browser/yab/_data/extensions.json configs/browser/yab/_data/extensions.lock.json \
     --zen-extensions configs/browser/zen/_data/extensions.json \
     add '{{page}}' {{name}}
 
@@ -150,8 +150,22 @@ browser-extension-add page *name:
 [group('nix')]
 chromium-extensions-update:
   python3 modules/pkgs/browser-extensions/browser_extensions.py \
-    --chromium-extensions configs/browser/chromium/_data/extensions.json \
-    --chromium-lock configs/browser/chromium/_data/extensions.lock.json \
+    --crx configs/browser/chromium/_data/extensions.json configs/browser/chromium/_data/extensions.lock.json \
+    update
+
+# Re-resolve the pinned Yab extensions; a rebuild never does
+[group('nix')]
+yab-extensions-update:
+  python3 modules/pkgs/browser-extensions/browser_extensions.py \
+    --crx configs/browser/yab/_data/extensions.json configs/browser/yab/_data/extensions.lock.json \
+    update
+
+# Re-resolve all pinned CRX extensions across browsers; a rebuild never does
+[group('nix')]
+browser-extensions-update:
+  python3 modules/pkgs/browser-extensions/browser_extensions.py \
+    --crx configs/browser/chromium/_data/extensions.json configs/browser/chromium/_data/extensions.lock.json \
+    --crx configs/browser/yab/_data/extensions.json configs/browser/yab/_data/extensions.lock.json \
     update
 
 [group('nix')]

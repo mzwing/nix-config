@@ -24,7 +24,6 @@
       "ai/gryph"
       "ai/mcp"
       "ai/omp"
-      "ai/paperclip/server"
       "ai/paseo"
       "ai/pi-coding-agent"
       "ai/skills"

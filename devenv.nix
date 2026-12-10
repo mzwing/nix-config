@@ -9,15 +9,6 @@
 
   languages.python = {
     enable = true;
-    directory = "./internal/_pkgs/paperclip-tools";
-
-    venv.enable = true;
-
-    uv = {
-      enable = true;
-      sync.enable = true;
-    };
-
     lsp.package = pkgs.ty;
   };
 
@@ -55,7 +46,6 @@
     shellcheck --version
     shfmt --version
     python --version
-    uv --version
     ty --version
     tix --version
   '';

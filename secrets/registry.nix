@@ -136,26 +136,6 @@ in {
     recipients = ownedBy "mzwing-matrix";
   };
 
-  "matrix/paperclip/env" = {
-    file = ./matrix/paperclip/env.age;
-    recipients = ownedBy "mzwing-matrix";
-  };
-
-  "matrix/paperclip/github-app-key" = {
-    file = ./matrix/paperclip/github-app-key.age;
-    recipients = ownedBy "mzwing-matrix";
-  };
-
-  "matrix/paperclip/telegram-bot-token" = {
-    file = ./matrix/paperclip/telegram-bot-token.age;
-    recipients = ownedBy "mzwing-matrix";
-  };
-
-  "matrix/paperclip/watch-env" = {
-    file = ./matrix/paperclip/watch-env.age;
-    recipients = ownedBy "mzwing-matrix";
-  };
-
   "matrix/paseo/password" = {
     file = ./matrix/paseo/password.age;
     recipients = ownedBy "mzwing-matrix";

@@ -19,7 +19,6 @@
 
     configs = [
       "ai/magpie"
-      "ai/paperclip/ingress"
       "editor/neovim"
       "network/sing-box"
       "network/sing-box-warp"

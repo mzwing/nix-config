@@ -1,4 +1,4 @@
-"""Manage Chromium and Zen extension lists and Chromium pins."""
+"""Manage Chromium, Yab, and Zen extension lists and CRX pins."""
 
 from __future__ import annotations
 
@@ -11,26 +11,27 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
 
 UPDATE_SERVICE = "https://clients2.google.com/service/update2/crx"
 NAMESPACE = {"gupdate": "http://www.google.com/update2/response"}
 AMO_ADDON_API = "https://addons.mozilla.org/api/v5/addons/addon"
 
-# chromewebstore.google.com/detail/<name>/<id>, or the older chrome.google.com/webstore/detail/<name>/<id>.
+# chromewebstore.google.com/detail/<name>/<id>, or the older chrome.google.com/webstore/detail/<name>/<id>
 WEB_STORE_PAGE = re.compile(r"/detail/(?:([^/]+)/)?([a-p]{32})")
 AMO_PAGE = re.compile(r"addons\.mozilla\.org/(?:[^/]+/)?firefox/addon/([^/?#]+)")
 
 
-def read_json(path: Path) -> dict:
+def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
-def write_json(path: Path, data: dict) -> None:
+def write_json(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
 def pin(extension_ids: list[str]) -> tuple[dict[str, dict[str, str]], list[str]]:
-    # Higher than any real Chromium, so the service answers with each extension's newest release.
+    # Higher than any real Chromium, so the service answers with each extension's newest release
     query = [
         ("response", "updatecheck"),
         ("acceptformat", "crx3"),
@@ -42,8 +43,8 @@ def pin(extension_ids: list[str]) -> tuple[dict[str, dict[str, str]], list[str]]
     ) as response:
         apps = ET.fromstring(response.read()).findall("gupdate:app", NAMESPACE)
 
-    pins = {}
-    unavailable = []
+    pins: dict[str, dict[str, str]] = {}
+    unavailable: list[str] = []
     for app in apps:
         extension_id = app.attrib["appid"]
         release = app.find("gupdate:updatecheck", NAMESPACE)
@@ -59,73 +60,122 @@ def pin(extension_ids: list[str]) -> tuple[dict[str, dict[str, str]], list[str]]
     return pins, unavailable
 
 
-def update(chromium_extensions: Path, chromium_lock: Path) -> int:
+def update(crx_targets: list[tuple[Path, Path]]) -> int:
+    if not crx_targets:
+        print("expected at least one --crx EXTENSIONS LOCK pair", file=sys.stderr)
+        return 2
+
+    loaded = [
+        (ext_path, lock_path, read_json(ext_path))
+        for ext_path, lock_path in crx_targets
+    ]
     names_by_id = {
         extension_id: name
-        for name, extension_id in read_json(chromium_extensions).items()
+        for _, _, ext_map in loaded
+        for name, extension_id in ext_map.items()
     }
-    pins, unavailable = pin(list(names_by_id))
+    pins, unavailable = pin(sorted(names_by_id))
     if unavailable:
         names = ", ".join(sorted(names_by_id[i] for i in unavailable))
         print(f"not served by the Chrome Web Store: {names}", file=sys.stderr)
         return 1
 
-    write_json(chromium_lock, pins)
-    print(f"pinned {len(pins)} extensions in {chromium_lock}")
+    for _, lock_path, ext_map in loaded:
+        target_pins = {ext_id: pins[ext_id] for ext_id in sorted(set(ext_map.values()))}
+        write_json(lock_path, target_pins)
+        print(f"pinned {len(target_pins)} extensions in {lock_path}")
     return 0
+
+
+def _check_target(
+    ext_path: Path,
+    extensions: dict[str, Any],
+    extension_id: str,
+    resolved_name: str,
+) -> str:
+    if extension_id in extensions.values():
+        print(f"{extension_id} is already in {ext_path}")
+        return "present"
+    if resolved_name in extensions:
+        print(
+            f"{resolved_name} already names {extensions[resolved_name]} in {ext_path}",
+            file=sys.stderr,
+        )
+        return "conflict"
+    return "pending"
 
 
 def add(
     page: str,
     name: str | None,
-    chromium_extensions: Path,
-    chromium_lock: Path,
+    crx_targets: list[tuple[Path, Path]],
     zen_extensions: Path,
 ) -> int:
     if web_store := WEB_STORE_PAGE.search(page):
-        listing, extension_id = chromium_extensions, web_store[2]
-        name = name or web_store[1]
-    elif amo := AMO_PAGE.search(page):
-        with urllib.request.urlopen(f"{AMO_ADDON_API}/{amo[1]}/") as response:
-            listing, extension_id = zen_extensions, json.load(response)["guid"]
-        name = name or amo[1]
-    else:
-        print(
-            "expected an extension's Chrome Web Store or addons.mozilla.org page",
-            file=sys.stderr,
-        )
-        return 2
-    if name is None:
-        print("the page's URL carries no name; pass one after it", file=sys.stderr)
-        return 2
-
-    extensions = read_json(listing)
-    if extension_id in extensions.values():
-        print(f"{extension_id} is already in {listing}")
-        return 0
-    if name in extensions:
-        print(f"{name} already names {extensions[name]} in {listing}", file=sys.stderr)
-        return 1
-
-    if web_store:
+        if not crx_targets:
+            print("expected at least one --crx EXTENSIONS LOCK pair", file=sys.stderr)
+            return 2
+        resolved_name = name or web_store[1]
+        if resolved_name is None:
+            print("the page's URL carries no name; pass one after it", file=sys.stderr)
+            return 2
+        extension_id = web_store[2]
+        loaded = [
+            (ext_path, lock_path, read_json(ext_path))
+            for ext_path, lock_path in crx_targets
+        ]
+        pending: list[tuple[Path, Path, dict[str, Any]]] = []
+        for ext_path, lock_path, extensions in loaded:
+            status = _check_target(ext_path, extensions, extension_id, resolved_name)
+            if status == "conflict":
+                return 1
+            if status == "pending":
+                pending.append((ext_path, lock_path, extensions))
+        if not pending:
+            return 0
         pins, unavailable = pin([extension_id])
         if unavailable:
-            print(f"{name} is not served by the Chrome Web Store", file=sys.stderr)
+            print(
+                f"{resolved_name} is not served by the Chrome Web Store",
+                file=sys.stderr,
+            )
             return 1
-        write_json(chromium_lock, read_json(chromium_lock) | pins)
+        for ext_path, lock_path, extensions in pending:
+            write_json(lock_path, read_json(lock_path) | pins)
+            write_json(ext_path, extensions | {resolved_name: extension_id})
+            print(f"added {resolved_name} to {ext_path}")
+        return 0
 
-    write_json(listing, extensions | {name: extension_id})
-    print(f"added {name} to {listing}")
-    return 0
+    if amo := AMO_PAGE.search(page):
+        resolved_name = name or amo[1]
+        with urllib.request.urlopen(f"{AMO_ADDON_API}/{amo[1]}/") as response:
+            extension_id = json.load(response)["guid"]
+        extensions = read_json(zen_extensions)
+        status = _check_target(zen_extensions, extensions, extension_id, resolved_name)
+        if status == "present":
+            return 0
+        if status == "conflict":
+            return 1
+        write_json(zen_extensions, extensions | {resolved_name: extension_id})
+        print(f"added {resolved_name} to {zen_extensions}")
+        return 0
+
+    print(
+        "expected an extension's Chrome Web Store or addons.mozilla.org page",
+        file=sys.stderr,
+    )
+    return 2
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--chromium-extensions", type=Path, default=Path("chromium-extensions.json")
-    )
-    parser.add_argument(
-        "--chromium-lock", type=Path, default=Path("chromium-extensions.lock.json")
+        "--crx",
+        action="append",
+        nargs=2,
+        type=Path,
+        default=[],
+        metavar=("EXTENSIONS", "LOCK"),
     )
     parser.add_argument(
         "--zen-extensions", type=Path, default=Path("zen-extensions.json")
@@ -136,15 +186,15 @@ def main(argv: list[str]) -> int:
     add_parser.add_argument("name", nargs="?")
     commands.add_parser("update")
     args = parser.parse_args(argv[1:])
+    crx_targets = [(ext, lock) for ext, lock in args.crx]
     if args.command == "add":
         return add(
             args.page,
             args.name,
-            args.chromium_extensions,
-            args.chromium_lock,
+            crx_targets,
             args.zen_extensions,
         )
-    return update(args.chromium_extensions, args.chromium_lock)
+    return update(crx_targets)
 
 
 if __name__ == "__main__":

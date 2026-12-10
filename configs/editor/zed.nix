@@ -1,6 +1,4 @@
-let
-  endpoint = import ../../data/magpie.nix;
-in {
+{
   mzwing.configs."editor/zed" = {
     triggers = [
       "editor/zed"
@@ -49,16 +47,6 @@ in {
         "Vue.js"
         "YAML"
       ];
-      magpieModel = lib.recursiveUpdate {
-        reasoning_effort = "high";
-        capabilities = {
-          tools = true;
-          images = true;
-          parallel_tool_calls = false;
-          prompt_cache_key = false;
-          interleaved_reasoning = true;
-        };
-      };
     in
       lib.mkMerge [
         (lib.mkIf (hasSoftware "magpie") {
@@ -74,62 +62,64 @@ in {
           ];
           programs.zed-editor = {
             enable = true;
-            extensions = [
-              "assembly"
-              "bookmark"
-              "caddyfile"
-              "crates-lsp"
-              "dart"
-              "deno"
-              "desktop"
-              "dockerfile"
-              "editorconfig"
-              "emmet"
-              "env"
-              "fish"
-              "flutter-snippets"
-              "git-firefly"
-              "github-actions"
-              "github-actions-snippets"
-              "go-snippets"
-              "gosum"
-              "graphql"
-              "java"
-              "javascript-snippets"
-              "json5"
-              "jsonl"
-              "just"
-              "kotlin"
-              "make"
-              "markdown-snippets"
-              "markdownlint"
-              "mcp-server-context7"
-              "neocmake"
-              "nginx"
-              "nix"
-              "oxc"
-              "path-server-lsp"
-              "powershell"
-              "python-autodoc-lsp"
-              "python-snippets"
-              "rainbow-csv"
-              "rlsp-yaml"
-              "ruby"
-              "scss"
-              "seti-icons"
-              "solid-typescript-snippets"
-              "svelte"
-              "swift"
-              "todo-highlight-language-server"
-              "toml"
-              "tsgo"
-              "typescript-snippets"
-              "typst"
-              "vscode-dark-modern"
-              "vue"
-              "xml"
-              "zig"
-            ];
+            extensions =
+              [
+                "assembly"
+                "bookmark"
+                "caddyfile"
+                "crates-lsp"
+                "dart"
+                "deno"
+                "desktop"
+                "dockerfile"
+                "editorconfig"
+                "emmet"
+                "env"
+                "fish"
+                "flutter-snippets"
+                "git-firefly"
+                "github-actions"
+                "github-actions-snippets"
+                "go-snippets"
+                "gosum"
+                "graphql"
+                "java"
+                "javascript-snippets"
+                "json5"
+                "jsonl"
+                "just"
+                "kotlin"
+                "make"
+                "markdown-snippets"
+                "markdownlint"
+                "mcp-server-context7"
+                "neocmake"
+                "nginx"
+                "nix"
+                "oxc"
+                "path-server-lsp"
+                "powershell"
+                "python-autodoc-lsp"
+                "python-snippets"
+                "rainbow-csv"
+                "rlsp-yaml"
+                "ruby"
+                "scss"
+                "seti-icons"
+                "solid-typescript-snippets"
+                "svelte"
+                "swift"
+                "todo-highlight-language-server"
+                "toml"
+                "tsgo"
+                "typescript-snippets"
+                "typst"
+                "vscode-dark-modern"
+                "vue"
+                "xml"
+                "zig"
+              ]
+              ++ lib.optional (hasSoftware "jujutsu") "jj-lsp";
             userSettings = {
               base_keymap = "VSCode";
               theme = "VSCode Dark Modern";
@@ -151,14 +141,7 @@ in {
               status_bar.active_encoding_button = "enabled";
               project_panel.dock = "left";
               git_panel.dock = "left";
-              agent = {
-                dock = "right";
-                default_model = {
-                  provider = "magpie";
-                  model = "claude-opus-5-5";
-                  enable_thinking = true;
-                };
-              };
+              agent.dock = "right";
               # Zed forwards user settings to SSH remotes, where a local /nix/store path would not exist
               agent_servers =
                 lib.optionalAttrs (hasSoftware "omp") {
@@ -176,37 +159,6 @@ in {
                     default_config_options.mode = "accept-edits";
                   };
                 };
-              language_models.openai_compatible.magpie = {
-                api_url = endpoint.baseUrl;
-                available_models = map magpieModel [
-                  {
-                    name = "claude-opus-5-5";
-                    max_tokens = 1000000;
-                    max_output_tokens = 128000;
-                  }
-                  {
-                    name = "gpt-6.1-sol";
-                    max_tokens = 500000;
-                    max_output_tokens = 128000;
-                  }
-                  {
-                    name = "deepseek-v4-pro";
-                    max_tokens = 1000000;
-                    max_output_tokens = 393216;
-                    capabilities.images = false;
-                  }
-                  {
-                    name = "deepseek-flash";
-                    max_tokens = 1000000;
-                    max_output_tokens = 393216;
-                  }
-                  {
-                    name = "k3";
-                    max_tokens = 1048576;
-                    max_output_tokens = 131072;
-                  }
-                ];
-              };
               telemetry = {
                 diagnostics = false;
                 metrics = false;
@@ -270,13 +222,37 @@ in {
                 Web.settings.languages = lib.genAttrs oxfmtLanguages (_: {formatter.language_server.name = "oxfmt";});
               };
             };
-            userTasks = [
+            userKeymaps = lib.optionals (hasSoftware "jujutsu") [
               {
-                label = "tix: check";
-                command = tix;
-                args = ["check"];
+                context = "Workspace";
+                bindings."ctrl-shift-j" = [
+                  "task::Spawn"
+                  {
+                    task_name = "jjui";
+                    reveal_target = "center";
+                  }
+                ];
               }
             ];
+            userTasks =
+              [
+                {
+                  label = "tix: check";
+                  command = tix;
+                  args = ["check"];
+                }
+              ]
+              ++ lib.optionals (hasSoftware "jujutsu") [
+                {
+                  label = "jjui";
+                  # Bare command so SSH remotes resolve their own jjui
+                  command = "jjui";
+                  use_new_terminal = true;
+                  allow_concurrent_runs = false;
+                  reveal_target = "center";
+                  hide = "on_success";
+                }
+              ];
             installRemoteServer = !pkgs.stdenv.hostPlatform.isDarwin;
           };
         }

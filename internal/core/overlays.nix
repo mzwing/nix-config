@@ -15,15 +15,13 @@ in {
       in
         reusable.packagesFor final
         // {
-          inherit (llm) omp claude-code deja-vu zcode paseo paperclip;
+          inherit (llm) omp claude-code deja-vu zcode paseo;
           pi-coding-agent = llm.pi;
           baton = inputs.baton.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
           git-cow = final.nur.repos.mzwing.git-cow;
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};
-          paperclip-telegram = final.callPackage ../_pkgs/paperclip-telegram {};
-          paperclip-tools = final.callPackage ../_pkgs/paperclip-tools {inherit inputs;};
         })
     ]
     ++ builtins.attrValues config.mzwing.patches;

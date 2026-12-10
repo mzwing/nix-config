@@ -21,6 +21,7 @@
       "ai/colab"
       "ai/deja-vu"
       "ai/devin-search"
+      "ai/gemini"
       "ai/gryph"
       "ai/magpie"
       "ai/mcp"
