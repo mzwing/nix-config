@@ -2,6 +2,13 @@
   "dns": {
     "rules": [
       {
+        "query_type": [
+          "HTTPS"
+        ],
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
         "preferred_by": [
           "dns-mzwing-tailscale"
         ],

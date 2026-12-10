@@ -16,9 +16,14 @@ in {
       isCampus = self.role == "campus";
 
       allServers = builtins.attrValues dns.servers;
+      otherServers = builtins.filter (server: server.address != self.address) allServers;
       campusPeers = builtins.filter (server: server.role == "campus") allServers;
-      domesticPeers = builtins.filter (server: server.role == "domestic" || server.role == "campus") allServers;
       overseasPeers = builtins.filter (server: server.role == "overseas") allServers;
+      dohUpstreamIps = lib.unique (map (upstream: upstream.dial_addr) (
+        if isOverseas
+        then dns.overseasUpstreams
+        else dns.domesticUpstreams
+      ));
       peerUpstreams = map (peer: {
         addr = "tcp://${peer.address}:${toString dns.port}";
         enable_pipeline = true;
@@ -96,6 +101,19 @@ in {
                     args.exps = map (domain: "domain:${domain}") dns.campusDomains;
                   }
                   {
+                    tag = "forward_overseas";
+                    type = "forward";
+                    args = {
+                      concurrent = 2;
+                      upstreams =
+                        if isOverseas
+                        then dns.overseasUpstreams
+                        else peerUpstreams overseasPeers;
+                    };
+                  }
+                ]
+                ++ lib.optionals (!isOverseas) [
+                  {
                     tag = "cn_domains";
                     type = "domain_set";
                     args = {
@@ -104,53 +122,14 @@ in {
                     };
                   }
                   {
-                    tag = "forward_overseas";
+                    tag = "forward_domestic";
                     type = "forward";
-                    args =
-                      if isOverseas
-                      then {
-                        concurrent = 3;
-                        upstreams = dns.overseasUpstreams;
-                      }
-                      else {
-                        concurrent = 2;
-                        upstreams = peerUpstreams overseasPeers;
-                      };
+                    args = {
+                      concurrent = 2;
+                      upstreams = dns.domesticUpstreams;
+                    };
                   }
                 ]
-                ++ (
-                  if isOverseas
-                  then [
-                    {
-                      tag = "forward_domestic_peers";
-                      type = "forward";
-                      args = {
-                        concurrent = 2;
-                        upstreams = peerUpstreams domesticPeers;
-                      };
-                    }
-                    {
-                      tag = "forward_domestic";
-                      type = "fallback";
-                      args = {
-                        primary = "forward_domestic_peers";
-                        secondary = "forward_overseas";
-                        threshold = 1500;
-                        always_standby = false;
-                      };
-                    }
-                  ]
-                  else [
-                    {
-                      tag = "forward_domestic";
-                      type = "forward";
-                      args = {
-                        concurrent = 3;
-                        upstreams = dns.domesticUpstreams;
-                      };
-                    }
-                  ]
-                )
                 ++ [
                   {
                     tag = "forward_campus_upstreams";
@@ -159,7 +138,7 @@ in {
                       if isCampus
                       then {
                         concurrent = 3;
-                        upstreams = map (addr: {inherit addr;}) dns.campusUpstreams;
+                        upstreams = map (ip: {addr = "udp://${ip}:${toString dns.port}";}) dns.campusUpstreams;
                       }
                       else {
                         upstreams = peerUpstreams campusPeers;
@@ -170,7 +149,10 @@ in {
                     type = "fallback";
                     args = {
                       primary = "forward_campus_upstreams";
-                      secondary = "forward_domestic";
+                      secondary =
+                        if isOverseas
+                        then "forward_overseas"
+                        else "forward_domestic";
                       threshold = 1000;
                       always_standby = false;
                     };
@@ -178,31 +160,40 @@ in {
                   {
                     tag = "main_sequence";
                     type = "sequence";
-                    args = [
-                      {exec = "$cache";}
-                      {
-                        matches = "has_resp";
-                        exec = "accept";
-                      }
-                      {
-                        matches = "qname $campus_domains";
-                        exec = "$forward_campus";
-                      }
-                      {
-                        matches = "has_resp";
-                        exec = "accept";
-                      }
-                      {
-                        matches = "qname $cn_domains";
-                        exec = "$forward_domestic";
-                      }
-                      {
-                        matches = "has_resp";
-                        exec = "accept";
-                      }
-                      {exec = "$forward_overseas";}
-                      {exec = "accept";}
-                    ];
+                    args =
+                      [
+                        {
+                          matches = "qtype 65";
+                          exec = "reject 0";
+                        }
+                        {exec = "$cache";}
+                        {
+                          matches = "has_resp";
+                          exec = "accept";
+                        }
+                        {
+                          matches = "qname $campus_domains";
+                          exec = "$forward_campus";
+                        }
+                        {
+                          matches = "qname $campus_domains";
+                          exec = "accept";
+                        }
+                      ]
+                      ++ lib.optionals (!isOverseas) [
+                        {
+                          matches = "qname $cn_domains";
+                          exec = "$forward_domestic";
+                        }
+                        {
+                          matches = "qname $cn_domains";
+                          exec = "accept";
+                        }
+                      ]
+                      ++ [
+                        {exec = "$forward_overseas";}
+                        {exec = "accept";}
+                      ];
                   }
                 ]
                 ++ listeners;
@@ -218,27 +209,52 @@ in {
           };
         }
         (lib.mkIf (hasSoftware "sing-box" && config.services.sing-box.enable) {
-          # Keep mosdns outbound traffic out of sing-box's port-53 DNS hijack and proxy/WARP catch-alls
-          services.sing-box.settings.route.rules = lib.mkBefore [
-            {
-              user = [config.services.mosdns.user];
-              ip_cidr = [
-                "100.64.0.0/10"
-                "fd7a:115c:a1e0::/48"
-              ];
-              action = "route";
-              outbound = "mzwing-tailscale-endpoint";
-            }
-            {
-              user = [config.services.mosdns.user];
-              action = "route";
-              outbound = "direct";
-            }
-          ];
+          # auto_redirect wraps IPv4 flows as ::ffff:tun, skipping router user matching on TCP, so match upstream (ip_cidr, port) instead
+          services.sing-box.settings.route.rules = lib.mkBefore (
+            [
+              {
+                ip_cidr = map (peer: "${peer.address}/32") otherServers;
+                port = dns.port;
+                action = "route";
+                outbound = "mzwing-tailscale-endpoint";
+              }
+            ]
+            ++ lib.optionals (config.mzwing.sing-box.role != "server") (
+              lib.optionals isCampus [
+                {
+                  ip_cidr = map (ip: "${ip}/32") dns.campusUpstreams;
+                  port = dns.port;
+                  action = "route";
+                  outbound = "direct";
+                }
+              ]
+              ++ [
+                {
+                  ip_cidr = map (ip: "${ip}/32") dohUpstreamIps;
+                  port = 443;
+                  action = "route";
+                  outbound = "direct";
+                }
+              ]
+            )
+          );
 
-          systemd.services.sing-box = {
+          systemd.services.sing-box = let
+            isServer = config.mzwing.sing-box.role == "server";
+            jqArgs = lib.optionalString isServer ''--argjson uid "$(${pkgs.coreutils}/bin/id -u ${config.services.mosdns.user})" '';
+            tunPatch = ''.dns_mode = "native"'' + lib.optionalString isServer " | .exclude_uid = [$uid]";
+          in {
             wants = ["mosdns.service"];
             after = ["mosdns.service"];
+            # dns_mode "native" stops auto_redirect nftables from rewriting upstream :53 before route rules match; servers also exclude mosdns UID from tun
+            serviceConfig.ExecStartPre = lib.mkAfter [
+              "+${pkgs.writeShellScript "sing-box-mosdns-tun" ''
+                set -eu
+                ${lib.getExe pkgs.jq} ${jqArgs}'(.inbounds[] | select(.type == "tun")) |= (${tunPatch})' \
+                  /run/sing-box/config.json > /run/sing-box/config.json.tmp
+                ${pkgs.coreutils}/bin/mv /run/sing-box/config.json.tmp /run/sing-box/config.json
+              ''}"
+            ];
           };
         })
       ];
