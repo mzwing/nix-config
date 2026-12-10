@@ -38,6 +38,7 @@
   domesticExtraDomains = [
     "hf-mirror.com"
     "hybgzs.com"
+    "mzwing.eu.org"
   ];
 
   domesticUpstreams = [

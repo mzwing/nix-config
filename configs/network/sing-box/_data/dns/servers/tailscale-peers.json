@@ -2,21 +2,21 @@
   "dns": {
     "servers": [
       {
-        "type": "udp",
+        "type": "tcp",
         "tag": "dns-huaweicloud",
         "server": "100.127.98.96",
         "server_port": 53,
         "detour": "mzwing-tailscale-endpoint"
       },
       {
-        "type": "udp",
+        "type": "tcp",
         "tag": "dns-azure",
         "server": "100.91.123.90",
         "server_port": 53,
         "detour": "mzwing-tailscale-endpoint"
       },
       {
-        "type": "udp",
+        "type": "tcp",
         "tag": "dns-lycheen",
         "server": "100.83.106.100",
         "server_port": 53,

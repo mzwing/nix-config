@@ -2,7 +2,7 @@
   "dns": {
     "servers": [
       {
-        "type": "udp",
+        "type": "tcp",
         "tag": "dns-matrix",
         "server": "100.116.24.23",
         "server_port": 53,

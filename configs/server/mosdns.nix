@@ -19,7 +19,10 @@ in {
       campusPeers = builtins.filter (server: server.role == "campus") allServers;
       domesticPeers = builtins.filter (server: server.role == "domestic" || server.role == "campus") allServers;
       overseasPeers = builtins.filter (server: server.role == "overseas") allServers;
-      peerUpstreams = map (peer: {addr = "udp://${peer.address}:${toString dns.port}";});
+      peerUpstreams = map (peer: {
+        addr = "tcp://${peer.address}:${toString dns.port}";
+        enable_pipeline = true;
+      });
 
       listenAddresses = lib.unique (["127.0.0.1" self.address] ++ (self.extraListenAddresses or []));
       listeners =

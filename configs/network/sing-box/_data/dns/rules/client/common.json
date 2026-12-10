@@ -82,7 +82,7 @@
         "action": "evaluate",
         "server": "dns-matrix",
         "tag": "direct-matrix",
-        "timeout": "2s"
+        "timeout": "1500ms"
       },
       {
         "clash_mode": "Direct",
@@ -104,7 +104,7 @@
         "server": "dns-huaweicloud",
         "tag": "direct-huaweicloud",
         "speculative": true,
-        "timeout": "2s"
+        "timeout": "1500ms"
       },
       {
         "clash_mode": "Direct",
@@ -130,7 +130,7 @@
         "action": "evaluate",
         "server": "dns-azure",
         "tag": "global-azure",
-        "timeout": "3s"
+        "timeout": "2s"
       },
       {
         "clash_mode": "Global",
@@ -152,7 +152,7 @@
         "server": "dns-lycheen",
         "tag": "global-lycheen",
         "speculative": true,
-        "timeout": "3s"
+        "timeout": "2s"
       },
       {
         "clash_mode": "Global",
@@ -309,25 +309,29 @@
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "action": "evaluate",
         "server": "dns-matrix",
         "tag": "cn-extra-matrix",
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "match_response": "cn-extra-matrix",
         "response_rcode": "NOERROR",
@@ -337,11 +341,13 @@
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "match_response": "cn-extra-matrix",
         "response_rcode": "NXDOMAIN",
@@ -351,26 +357,30 @@
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "action": "evaluate",
         "server": "dns-huaweicloud",
         "tag": "cn-extra-huaweicloud",
         "speculative": true,
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "match_response": "cn-extra-huaweicloud",
         "response_rcode": "NOERROR",
@@ -380,11 +390,13 @@
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "match_response": "cn-extra-huaweicloud",
         "response_rcode": "NXDOMAIN",
@@ -394,11 +406,13 @@
       {
         "domain": [
           "hf-mirror.com",
-          "hybgzs.com"
+          "hybgzs.com",
+          "mzwing.eu.org"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com"
+          ".hybgzs.com",
+          ".mzwing.eu.org"
         ],
         "action": "route",
         "server": "dns-bootstrap"
@@ -411,7 +425,7 @@
         "action": "evaluate",
         "server": "dns-matrix",
         "tag": "cn-matrix",
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "rule_set": [
@@ -442,7 +456,7 @@
         "server": "dns-huaweicloud",
         "tag": "cn-huaweicloud",
         "speculative": true,
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "rule_set": [
@@ -483,7 +497,7 @@
         "action": "evaluate",
         "server": "dns-matrix",
         "tag": "mesh-matrix",
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "match_response": "mesh-matrix",
@@ -502,7 +516,7 @@
         "server": "dns-huaweicloud",
         "tag": "mesh-huaweicloud",
         "speculative": true,
-        "timeout": "3s"
+        "timeout": "1500ms"
       },
       {
         "match_response": "mesh-huaweicloud",
@@ -520,7 +534,7 @@
         "action": "evaluate",
         "server": "dns-azure",
         "tag": "backup-azure",
-        "timeout": "3s"
+        "timeout": "2s"
       },
       {
         "match_response": "backup-azure",
@@ -539,7 +553,7 @@
         "server": "dns-lycheen",
         "tag": "backup-lycheen",
         "speculative": true,
-        "timeout": "3s"
+        "timeout": "2s"
       },
       {
         "match_response": "backup-lycheen",
