@@ -6,7 +6,7 @@
   clientProfile,
 }: let
   base = profile clientProfile;
-  campusRule = lib.findFirst (rule: (rule.mode or null) == "and" && (builtins.head rule.rules) ? ip_cidr) null (lib.importJSON (fragmentDir + "/routes/rules/client/common.json")).route.rules;
+  campusRule = lib.findFirst (rule: (rule.mode or null) == "and" && (builtins.head rule.rules) ? ip_cidr) (throw "missing campus route rule") (lib.importJSON (fragmentDir + "/routes/rules/client/common.json")).route.rules;
 in
   base
   // {

@@ -3,6 +3,7 @@
   lib,
   ...
 }: let
+  inherit (lib) attrValues concatMap filter mapAttrsToList;
   variants = {
     darwin = config.flake.darwinConfigurations;
     nixos = config.flake.nixosConfigurations;
@@ -11,9 +12,9 @@
     darwin = cfg: cfg.system;
     nixos = cfg: cfg.config.system.build.toplevel;
   };
-  hostEntries = lib.concatMap (
+  hostEntries = concatMap (
     platform:
-      lib.mapAttrsToList (name: cfg: {
+      mapAttrsToList (name: cfg: {
         name = "${platform}.${name}";
         system = cfg.pkgs.stdenv.hostPlatform.system;
         drv = toplevelOf.${platform} cfg;
@@ -22,9 +23,9 @@
       variants.${platform}
   ) (lib.attrNames variants);
   openwrtEntries =
-    lib.concatMap (
+    concatMap (
       system:
-        lib.mapAttrsToList (name: drv: {
+        mapAttrsToList (name: drv: {
           name = "openwrt.${name}.${system}";
           inherit system drv;
         })
@@ -36,8 +37,8 @@
   unwrap = pkg:
     [pkg]
     ++ lib.optional (pkg ? unwrapped && lib.isDerivation pkg.unwrapped) pkg.unwrapped
-    ++ lib.optionals (pkg ? packages && builtins.isList pkg.packages) (lib.filter lib.isDerivation pkg.packages)
-    ++ lib.optionals (pkg ? paths && builtins.isList pkg.paths) (lib.filter lib.isDerivation pkg.paths);
+    ++ lib.optionals (pkg ? packages && builtins.isList pkg.packages) (filter lib.isDerivation pkg.packages)
+    ++ lib.optionals (pkg ? paths && builtins.isList pkg.paths) (filter lib.isDerivation pkg.paths);
   hasSource = pkg: (pkg ? src && pkg.src != null) || (pkg ? srcs && pkg.srcs != []);
   isSourceProvenance = pkg: lib.all (p: p.isSource or true) (pkg.meta.sourceProvenance or []);
   isRedistributable = pkg:
@@ -67,14 +68,14 @@
       drvPath = pkg.drvPath;
       outputPath = output.outPath;
     })
-    (lib.filter (outputName: outputName != "debug") (pkg.outputs or ["out"]));
+    (filter (outputName: outputName != "debug") (pkg.outputs or ["out"]));
   outputsBySystem = lib.genAttrs hostSystems (system: let
-    hostPackages = lib.concatMap (entry: lib.concatMap unwrap entry.ciPackages) (lib.filter (entry: entry.system == system) hostEntries);
-    openwrtPackages = map (deployer: deployer.nuci) (lib.attrValues (config.allSystems.${system}.legacyPackages.openwrt or {}));
-    cacheable = dedupeByDrv (lib.filter isCacheable (hostPackages ++ openwrtPackages));
+    hostPackages = concatMap (entry: concatMap unwrap entry.ciPackages) (filter (entry: entry.system == system) hostEntries);
+    openwrtPackages = map (deployer: deployer.nuci) (attrValues (config.allSystems.${system}.legacyPackages.openwrt or {}));
+    cacheable = dedupeByDrv (filter isCacheable (hostPackages ++ openwrtPackages));
   in
-    lib.concatMap (outputsOf system) cacheable);
-  outputEntries = lib.concatLists (lib.attrValues outputsBySystem);
+    concatMap (outputsOf system) cacheable);
+  outputEntries = lib.concatLists (attrValues outputsBySystem);
   targets = map (entry: removeAttrs entry ["output"]) outputEntries;
 in {
   perSystem = {pkgs, ...}: {

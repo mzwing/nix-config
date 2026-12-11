@@ -4,9 +4,10 @@
   pkgs,
   ...
 }: let
+  inherit (lib) mapAttrsToList;
   cfg = config.services.qiuchenly;
-  appsFile = pkgs.writeText "qiuchenly-apps" (lib.concatStrings (lib.mapAttrsToList (app: opts: "${app} ${lib.boolToString opts.precracked} ${opts.channel}\n") cfg.apps));
-  channelsFile = pkgs.writeText "qiuchenly-channels" (lib.concatStrings (lib.mapAttrsToList (name: url: "${name} ${url}\n") (lib.filterAttrs (_: url: url != null) cfg.channels)));
+  appsFile = pkgs.writeText "qiuchenly-apps" (lib.concatStrings (mapAttrsToList (app: opts: "${app} ${lib.boolToString opts.precracked} ${opts.channel}\n") cfg.apps));
+  channelsFile = pkgs.writeText "qiuchenly-channels" (lib.concatStrings (mapAttrsToList (name: url: "${name} ${url}\n") (lib.filterAttrs (_: url: url != null) cfg.channels)));
   injectFile = pkgs.writeText "qiuchenly-inject" (lib.concatMapStrings (app: app + "\n") (lib.unique cfg.inject));
 in {
   options.services.qiuchenly = {

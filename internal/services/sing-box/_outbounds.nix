@@ -1,4 +1,5 @@
 {lib}: let
+  inherit (lib) concatMapStrings;
   inherit (import ./_helpers.nix {inherit lib;}) selfNodes clientFragments;
   # One subs-check-pro run over every subscription, then the outbounds sing-box routes through, grouped by region and service. The speed tests pick this machine's Google cache node and WARP peer, and `render` fills them into what a profile merges.
   mkOutboundsCommand = {
@@ -16,7 +17,7 @@
       printf '%s\n' "''${SUCCESS_COUNT:-unknown}" > "$SUBS_CHECK_SENTINEL"
     '';
 
-    serveSelfNodes = lib.concatMapStrings (name: let
+    serveSelfNodes = concatMapStrings (name: let
       file = "${baseNameOf name}.yaml";
     in ''
       cp "${secretPath name}" "$output/more/self/${file}"
@@ -31,7 +32,7 @@
 
     # Everything a profile merges beyond its static fragments.
     renderFragments =
-      lib.concatMapStrings ({
+      concatMapStrings ({
         name,
         source,
       }: ''

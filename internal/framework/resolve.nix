@@ -4,7 +4,7 @@
   lib,
   ...
 }: let
-  inherit (lib) concatMap optional;
+  inherit (lib) any catAttrs concatMap filter optional;
 
   fragmentsOf = kind: entry:
     optional (kind != "home" && entry.system != null) entry.system
@@ -81,7 +81,7 @@
     );
     activeTokens = lib.unique (rawSelected ++ map (cfg: cfg.name) activeConfigs ++ concatMap (cfg: cfg.triggers) activeConfigs);
     hasSoftware = token: builtins.elem token activeTokens;
-    hasAnySoftware = tokens: lib.any hasSoftware tokens;
+    hasAnySoftware = tokens: any hasSoftware tokens;
     checkedPlatforms = map (name:
       if config.mzwing.platforms ? ${name}
       then name
@@ -89,18 +89,18 @@
     host.platforms;
     selectedPlatforms = map (name: config.mzwing.platforms.${name}) checkedPlatforms;
     configs = lib.attrValues config.mzwing.configs;
-    activeConfigs = lib.filter (cfg: builtins.elem cfg.name host.configs || lib.any (token: builtins.elem token rawSelected) cfg.triggers) configs;
+    activeConfigs = filter (cfg: builtins.elem cfg.name host.configs || any (token: builtins.elem token rawSelected) cfg.triggers) configs;
     checkedConfigs = map (name:
-      if config.mzwing.configs ? ${name} || lib.any (cfg: builtins.elem name cfg.triggers) configs
+      if config.mzwing.configs ? ${name} || any (cfg: builtins.elem name cfg.triggers) configs
       then name
       else throw "Host '${host.hostname}': unknown config '${name}'")
     host.configs;
     selectedNixAndHome = systemPkgTokens ++ homePkgTokens;
-    matchedHomeKeys = lib.filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamHomePrograms);
-    matchedNixosKeys = lib.optionals (platform == "nixos") (lib.filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamNixosPrograms));
-    claimedTokens = concatMap (cfg: cfg.triggers) (lib.filter (cfg: cfg.managesNixPackage) activeConfigs) ++ matchedHomeKeys ++ matchedNixosKeys;
-    hasUnclaimedSystem = lib.any (token: !(builtins.elem token claimedTokens)) systemPkgTokens;
-    hasUnclaimedHome = lib.any (token: !(builtins.elem token claimedTokens)) homePkgTokens;
+    matchedHomeKeys = filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamHomePrograms);
+    matchedNixosKeys = lib.optionals (platform == "nixos") (filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamNixosPrograms));
+    claimedTokens = concatMap (cfg: cfg.triggers) (filter (cfg: cfg.managesNixPackage) activeConfigs) ++ matchedHomeKeys ++ matchedNixosKeys;
+    hasUnclaimedSystem = any (token: !(builtins.elem token claimedTokens)) systemPkgTokens;
+    hasUnclaimedHome = any (token: !(builtins.elem token claimedTokens)) homePkgTokens;
     backendSystemModules =
       optional (platform == "darwin" && (host.packages.taps != [] || host.packages.brews != [] || host.packages.casks != [] || host.packages.mas != {})) {
         homebrew = {
@@ -141,8 +141,8 @@
   in
     builtins.deepSeq checkedPlatforms (builtins.deepSeq checkedConfigs {
       inherit hasSoftware hasAnySoftware;
-      systemModules = concatMap (fragmentsOf platform) selectedPlatforms ++ concatMap (fragmentsOf platform) activeConfigs ++ lib.catAttrs "system" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ backendSystemModules ++ optional hasUnclaimedSystem ({pkgs, ...}: {environment.systemPackages = lib.filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.system pkgs);});
-      homeModules = concatMap (fragmentsOf "home") selectedPlatforms ++ concatMap (fragmentsOf "home") activeConfigs ++ map (name: upstreamHomePrograms.${name}) matchedHomeKeys ++ lib.catAttrs "home" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ optional hasUnclaimedHome ({pkgs, ...}: {home.packages = lib.filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.home pkgs);});
+      systemModules = concatMap (fragmentsOf platform) selectedPlatforms ++ concatMap (fragmentsOf platform) activeConfigs ++ catAttrs "system" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ backendSystemModules ++ optional hasUnclaimedSystem ({pkgs, ...}: {environment.systemPackages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.system pkgs);});
+      homeModules = concatMap (fragmentsOf "home") selectedPlatforms ++ concatMap (fragmentsOf "home") activeConfigs ++ map (name: upstreamHomePrograms.${name}) matchedHomeKeys ++ catAttrs "home" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ optional hasUnclaimedHome ({pkgs, ...}: {home.packages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.home pkgs);});
     });
 in {
   config.mzwing.lib = {inherit resolveHost internalModulesFor;};

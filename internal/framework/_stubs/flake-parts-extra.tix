@@ -11,3 +11,19 @@ val inputs :: {
 val self :: { ... };
 val withSystem :: string -> ({ pkgs: Pkgs, system: string, config: { ... }, ... } -> a) -> a;
 val moduleWithSystem :: ({ pkgs: Pkgs, system: string, ... } -> { ... } -> b) -> { ... };
+
+module flakePartsConfig {
+  module mzwing {
+    module lib {
+      val overlaysFor :: { ... } -> [a];
+      val mkHosts :: string -> { _: { ... } };
+      val resolveHost :: string -> { ... } -> {
+        hasSoftware: string -> bool,
+        hasAnySoftware: [string] -> bool,
+        systemModules: [a],
+        homeModules: [b],
+      };
+      val internalModulesFor :: string -> [a];
+    }
+  }
+}
