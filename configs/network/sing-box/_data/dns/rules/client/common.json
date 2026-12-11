@@ -315,14 +315,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "action": "evaluate",
         "server": "dns-matrix",
@@ -331,14 +331,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "match_response": "cn-extra-matrix",
         "response_rcode": "NOERROR",
@@ -347,14 +347,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "match_response": "cn-extra-matrix",
         "response_rcode": "NXDOMAIN",
@@ -363,14 +363,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "action": "evaluate",
         "server": "dns-huaweicloud",
@@ -380,14 +380,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "match_response": "cn-extra-huaweicloud",
         "response_rcode": "NOERROR",
@@ -396,14 +396,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "match_response": "cn-extra-huaweicloud",
         "response_rcode": "NXDOMAIN",
@@ -412,14 +412,14 @@
       },
       {
         "domain": [
+          "ai.service.mzwing.eu.org",
+          "edgeone.nix-cache.service.mzwing.eu.org",
           "hf-mirror.com",
-          "hybgzs.com",
-          "mzwing.eu.org"
+          "hybgzs.com"
         ],
         "domain_suffix": [
           ".hf-mirror.com",
-          ".hybgzs.com",
-          ".mzwing.eu.org"
+          ".hybgzs.com"
         ],
         "action": "route",
         "server": "dns-bootstrap"

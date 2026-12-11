@@ -36,9 +36,10 @@
   ];
 
   domesticExtraDomains = [
+    "ai.service.mzwing.eu.org"
+    "edgeone.nix-cache.service.mzwing.eu.org"
     "hf-mirror.com"
     "hybgzs.com"
-    "mzwing.eu.org"
   ];
 
   domesticUpstreams = [

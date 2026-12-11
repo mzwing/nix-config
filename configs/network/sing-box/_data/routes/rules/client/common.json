@@ -289,7 +289,6 @@
         "domain": [
           "ai.service.mzwing.eu.org",
           "edgeone.nix-cache.service.mzwing.eu.org",
-          "packages.service.mzwing.eu.org",
           "raw.kiko-play-niptan.one",
           "busuu.com",
           "ghfast.top",
@@ -303,7 +302,6 @@
           ".busuu.com",
           ".hf-mirror.com",
           ".hybgzs.com",
-          ".packages.service.mzwing.eu.org",
           ".m.daocloud.io",
           ".mongodb.com"
         ],
