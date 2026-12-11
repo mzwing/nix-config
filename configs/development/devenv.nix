@@ -7,13 +7,14 @@
     home = {
       hasSoftware,
       lib,
+      pkgs,
       ...
     }:
       lib.mkMerge [
         (lib.mkIf (hasSoftware "fish") {
-          # nixpkgs's devenv package ships completions without vendor_conf.d
+          home.packages = [pkgs.devenv-async];
           programs.fish.interactiveShellInit = lib.mkAfter ''
-            devenv hook fish | source
+            ${lib.getExe pkgs.devenv-async} hook fish | source
           '';
         })
         (lib.mkIf (hasSoftware "starship") {
@@ -22,6 +23,23 @@
             shell:
               prompt_prefix: false
           '';
+          programs.starship.settings.env_var = {
+            devenv_building = {
+              variable = "_DEVENV_STATUS_BUILDING";
+              format = "[$env_value]($style) ";
+              style = "bold yellow";
+            };
+            devenv_ready = {
+              variable = "_DEVENV_STATUS_READY";
+              format = "[$env_value]($style) ";
+              style = "bold green";
+            };
+            devenv_failed = {
+              variable = "_DEVENV_STATUS_FAILED";
+              format = "[$env_value]($style) ";
+              style = "bold red";
+            };
+          };
         })
       ];
   };

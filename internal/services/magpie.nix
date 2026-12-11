@@ -72,7 +72,7 @@ in {
         ...
       }: {
         imports = [inputs.nur.repos.mzwing.modules.darwin.magpie];
-        services.magpie.package = lib.mkDefault inputs.magpie.packages.${system}.magpie;
+        services.magpie.package = lib.mkDefault pkgs.magpie;
         services.magpie.logFile = lib.mkDefault "${config.users.users.${username}.home}/Library/Logs/magpie.log";
         launchd.user.agents.magpie.path =
           cliAgents {inherit inputs pkgs system;}
@@ -128,10 +128,11 @@ in {
         config = lib.mkMerge [
           {
             services.magpie = {
-              package = lib.mkDefault (with inputs.magpie.packages.${system};
+              package = lib.mkDefault (
                 if type == "desktop"
-                then magpie
-                else magpie-cli);
+                then pkgs.magpie
+                else pkgs.magpie-cli
+              );
               user = lib.mkDefault username;
               env.MAGPIE_BUN = lib.getExe pkgs.bun;
             };

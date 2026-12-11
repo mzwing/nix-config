@@ -17,6 +17,7 @@ in {
         // {
           inherit (llm) omp claude-code deja-vu zcode paseo;
           pi-coding-agent = llm.pi;
+          inherit (inputs.magpie.packages.${sys}) magpie magpie-cli;
           baton = inputs.baton.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
           git-cow = final.nur.repos.mzwing.git-cow;
