@@ -176,12 +176,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-+BBM9IXWjxJ8W/tGP6B8WyNxau0m1JtPlvpPM5sFc9o=",
+        "hash": "sha256-ZvHWCY96JjRPnhrbHCv41Fm3tAYFVpXmGoQ2rbYFK44=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "e4b9dcd61c924310bab6932e9a18e72c1a36fb06",
+        "revision": "109139795181a4b7f71aa9e33f86aa91a27bc968",
         "submodules": false,
         "type": "Git",
         "url": null
@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-/yfAj0vRDW8OQrvtHrmcMqgd0bwVY4pG+M5aJ5OUDGY=",
+        "hash": "sha256-tmBR7dP/WoWqtmyR4DBDo3jN3AoYCR/xh/CzgAQ7Ok8=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "2ad03e0eebac2570adb96ca46a0ebddad383d10c",
+        "revision": "f188f51f4db53097a1847c86b1ca4548217521ba",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/2ad03e0eebac2570adb96ca46a0ebddad383d10c.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/f188f51f4db53097a1847c86b1ca4548217521ba.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -269,29 +269,29 @@
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-AFAQ4eUIzgmK9YmRpo7QYg/uvJFMlI2PScLFoSKCXfk=",
+        "hash": "sha256-Q+kWjZMBUB36pO8BhfvzKYjmZedUPZVfVP9XOieSOjw=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "8ece6c1d51b0585d402a8bf926ba112d2b4859a0",
+        "revision": "907b0a26a40d33b3091fc8b3dca947c52e8439fc",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/8ece6c1d51b0585d402a8bf926ba112d2b4859a0.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/907b0a26a40d33b3091fc8b3dca947c52e8439fc.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
-        "hash": "sha256-dfDLEc6s6rA2GN6CJAV7eO/DE4wZXOQ27ziRPCtK8W0=",
+        "hash": "sha256-wYpU2Zk6IgJ+a7ZYc0GnFGZOj0oaPOsUgJqEZKKdRME=",
         "repository": {
           "owner": "vercel-labs",
           "repo": "skills",
           "type": "GitHub"
         },
-        "revision": "b8bd9835b665fc434c9ed54247a5f320a4208707",
+        "revision": "ebec9a7ada4686f13e322e5874f8754070adb0e6",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vercel-labs/skills/archive/b8bd9835b665fc434c9ed54247a5f320a4208707.tar.gz"
+        "url": "https://github.com/vercel-labs/skills/archive/ebec9a7ada4686f13e322e5874f8754070adb0e6.tar.gz"
       }
     },
     "version": 8
