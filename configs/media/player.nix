@@ -15,10 +15,10 @@
     };
     darwin.homebrew.casks = [
       "kid3"
-      "mac-music-player"
       "piliplus"
       "vlc"
       "xld"
+      "unimusic"
     ];
   };
 }
