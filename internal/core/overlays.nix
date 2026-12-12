@@ -12,12 +12,38 @@ in {
       (final: prev: let
         sys = final.stdenv.hostPlatform.system;
         llm = inputs.llm-agents.packages.${sys};
+        isDarwin = final.stdenv.hostPlatform.isDarwin;
+        xyenonMagpie = final.nur.repos.xyenon.magpie;
+        sharedMagpieAttrs = old: {
+          # Pin base goModules so overlay and patch overrides share the same vendored FOD
+          inherit (xyenonMagpie) goModules;
+          tags = (old.tags or []) ++ ["grpcnotrace"];
+        };
       in
         reusable.packagesFor final
         // {
           inherit (llm) omp claude-code deja-vu zcode paseo;
           pi-coding-agent = llm.pi;
-          inherit (inputs.magpie.packages.${sys}) magpie magpie-cli;
+          magpie = xyenonMagpie.overrideAttrs (old:
+            sharedMagpieAttrs old
+            // {
+              buildInputs = (old.buildInputs or []) ++ final.lib.optionals final.stdenv.hostPlatform.isLinux [final.glib-networking];
+              postInstall =
+                (old.postInstall or "")
+                + final.lib.optionalString isDarwin ''
+                  cp THIRD_PARTY_NOTICES "$out/Applications/magpie.app/Contents/Resources/"
+                '';
+              postFixup =
+                (old.postFixup or "")
+                + final.lib.optionalString isDarwin ''
+                  ${final.lib.getExe final.rcodesign} sign --entitlements-xml-file ${old.src}/build/darwin/magpie.entitlements "$out/Applications/magpie.app"
+                '';
+            });
+          magpie-cli = (xyenonMagpie.override {guiSupport = false;}).overrideAttrs (old:
+            sharedMagpieAttrs old
+            // {
+              pname = "magpie-cli";
+            });
           baton = inputs.baton.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
           git-cow = final.nur.repos.mzwing.git-cow;

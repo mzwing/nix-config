@@ -577,26 +577,6 @@
         "type": "github"
       }
     },
-    "magpie": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797086102,
-        "narHash": "sha256-G1CmPalLKk/8in9X/zZHl940QW8q5ovReNFCc+4nbTg=",
-        "owner": "yetone",
-        "repo": "magpie-releases",
-        "rev": "d43dc901f92a437cbd402dc88d7b71b6975e80a3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "yetone",
-        "repo": "magpie-releases",
-        "type": "github"
-      }
-    },
     "nargs": {
       "inputs": {
         "crane": [
@@ -1097,7 +1077,6 @@
         "incipit": "incipit",
         "js-toolchain-overlay": "js-toolchain-overlay_2",
         "llm-agents": "llm-agents",
-        "magpie": "magpie",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixos-anywhere": "nixos-anywhere",
         "nixpkgs": "nixpkgs_4",

@@ -70,11 +70,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    magpie = {
-      url = "github:yetone/magpie-releases";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     incipit = {
       url = "github:caelyreth/incipit";
       inputs.nixpkgs.follows = "nixpkgs";
