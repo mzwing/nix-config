@@ -49,11 +49,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797040472,
-        "narHash": "sha256-/HzgaI3MGbumz5YlcTjsScrZ0Qa2Wkb+UrhRqLpNFIw=",
+        "lastModified": 1797087855,
+        "narHash": "sha256-UnI2+w7i5GNW3oxbqSBD3orNTaRd7hdrZ3RSj6pCcVo=",
         "owner": "MZWNET",
         "repo": "Alpha-Persei-Cluster",
-        "rev": "3c2bc4eafb9aa4dcdfafaef37926a851a7a6eeff",
+        "rev": "7268e4a0c36f6f9fb97be5cf0ff1cea81d009455",
         "type": "github"
       },
       "original": {
@@ -885,11 +885,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797086357,
-        "narHash": "sha256-+GM/ITFNHj5MF20G7kgDbdbpMmItKtx/qCPGZMx66D4=",
+        "lastModified": 1797086998,
+        "narHash": "sha256-q3d87D1AUPtnu8VDBId83GirdkVmuw2v51UUEhV/3QM=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "49a2f4c44bf15fe536c1a1f4f10dbc54063a8be3",
+        "rev": "e4a9b5ff95dd1c6c835c5ee3aff1b552323a2337",
         "type": "github"
       },
       "original": {
