@@ -4,19 +4,16 @@
       environment.systemPackages = with pkgs; [
         nur.repos.mzwing.autocli
         nur.repos.mzwing.hfd
+        nur.repos.mzwing.stable-diffusion-cpp
         defuddle
+        llama-cpp
       ];
     };
-    nixos = {pkgs, ...}: {
-      environment.systemPackages = [pkgs.llama-cpp];
-    };
     darwin.homebrew.brews = [
-      "llama.cpp"
       {
         name = "manboster@rc";
         link = true;
       }
-      "stable-diffusion.cpp"
     ];
   };
 }

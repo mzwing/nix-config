@@ -556,6 +556,30 @@
         "type": "github"
       }
     },
+    "llama-cpp": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797183262,
+        "narHash": "sha256-gHdpaPL33hEWx9iLDhDDoAOTUhgFoJCJ48/CrYLx/eU=",
+        "owner": "MZWNET",
+        "repo": "llama.cpp",
+        "rev": "1029f39a64cda1b76b813b5d59ee022d363e5dbb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MZWNET",
+        "ref": "qwen4-apple-opt",
+        "repo": "llama.cpp",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -1076,6 +1100,7 @@
         "import-tree": "import-tree",
         "incipit": "incipit",
         "js-toolchain-overlay": "js-toolchain-overlay_2",
+        "llama-cpp": "llama-cpp",
         "llm-agents": "llm-agents",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixos-anywhere": "nixos-anywhere",

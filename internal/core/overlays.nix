@@ -8,6 +8,7 @@ in {
       inputs.js-toolchain-overlay.overlays.default
       inputs.qiuchenly-cli.overlays.default
       inputs.incipit.overlays.default
+      inputs.llama-cpp.overlays.default
       reusable.overlays.default
       (final: prev: let
         sys = final.stdenv.hostPlatform.system;
@@ -46,6 +47,14 @@ in {
             });
           baton = inputs.baton.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
+          llama-cpp =
+            if isDarwin
+            then
+              prev.llama-cpp.overrideAttrs {
+                # package.nix forces GGML_NATIVE=OFF (M1 baseline), skipping ARMv8.6 BFDOT/i8mm and M4 SME
+                env.NIX_CFLAGS_COMPILE = "-mcpu=apple-m4";
+              }
+            else prev.llama-cpp;
           git-cow = final.nur.repos.mzwing.git-cow;
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};
