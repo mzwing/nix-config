@@ -294,11 +294,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797174798,
-        "narHash": "sha256-lNoICKAHEGq9Bte+uPDJt/pzsUYWwEqh8v/yDi1pcks=",
+        "lastModified": 1797206789,
+        "narHash": "sha256-mB1s31PjDXuoasYM8imzBKGzmbQPCP6BNV5bSB0uyw8=",
         "owner": "mzwing",
         "repo": "nur-packages",
-        "rev": "fc6f1acbfd4e1ce784a59507d63e22a1cc8868d1",
+        "rev": "389ae3130d7a2310a3276f5fd92a84bd2aea158d",
         "type": "github"
       },
       "original": {
@@ -387,11 +387,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797110172,
-        "narHash": "sha256-hLCDO4Wboi2GxZS1bEhd1jEVcN1qHRF7XdhvmmH7/vo=",
+        "lastModified": 1797189408,
+        "narHash": "sha256-2y7qAYWmuzTmqDPpJfBGYqikGUZJ++zX+eHkRhBZBZo=",
         "owner": "JRMurr",
         "repo": "tix",
-        "rev": "ab3d71dad9e35f5274584c3ed38432d6a5618641",
+        "rev": "a675476c18d409fbe851aed7ad208a52b83d535c",
         "type": "github"
       },
       "original": {
