@@ -14,6 +14,7 @@ rec {
     # Checking trusted providers would spend their quota
     excludeProviders = [
       "agy-cli"
+      "awaae-newapi"
       "claude"
       "cline"
       "codearts"
