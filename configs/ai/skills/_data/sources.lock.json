@@ -176,12 +176,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-EnuP3WmZs+xZNDNgXBgDPJ8USxv2lLIypF1quCT5tr0=",
+        "hash": "sha256-XDimUUk7RT5MJiIaIwuf9ztgqh01IP6uHwIoSFuBy0k=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "7700314a54673a3be4d1e0900b31d09a7de05ecf",
+        "revision": "9799a81bfe93140213ba12a247a271662ff2f97b",
         "submodules": false,
         "type": "Git",
         "url": null
@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-ydXaDJ3EseZE6VzevBZJQbTjJ75I661cSWshmHtfJ1M=",
+        "hash": "sha256-YeO6bLpD/CFWmcr1tpbleq3m14hev99FHTzFPKBWGx8=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "00c1b1379b6daeb4d70813d5166f580faea7dd9a",
+        "revision": "273f65b1e87642420af400a061b692eb05a03fd4",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/00c1b1379b6daeb4d70813d5166f580faea7dd9a.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/273f65b1e87642420af400a061b692eb05a03fd4.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -282,16 +282,16 @@
       },
       "vercel-skills": {
         "branch": "main",
-        "hash": "sha256-47CkmTmZz4y48XY4RCTQylELMxalOEHh9jiK1UDfI70=",
+        "hash": "sha256-UCIG0m8Bfa6399RZ64uhC+Q/EMe37D7p7ihG6uZ1XzU=",
         "repository": {
           "owner": "vercel-labs",
           "repo": "skills",
           "type": "GitHub"
         },
-        "revision": "5a6667828c196eb777dd1dc55189464b6f08a333",
+        "revision": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vercel-labs/skills/archive/5a6667828c196eb777dd1dc55189464b6f08a333.tar.gz"
+        "url": "https://github.com/vercel-labs/skills/archive/589a5553fa12fdb489a2b551c3a289f4db7ad4c4.tar.gz"
       }
     },
     "version": 8
