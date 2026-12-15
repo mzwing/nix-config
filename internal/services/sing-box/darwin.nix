@@ -11,8 +11,8 @@ in {
       ...
     }: {
       config = lib.mkIf (hasSoftware "sing-box" && config.mzwing.sing-box.profileDir != null) {
-        environment.systemPackages = [pkgs.nur.repos.mzwing.sing-box-alpha];
-        mzwing.ci.packages = [pkgs.nur.repos.mzwing.sing-box-alpha];
+        environment.systemPackages = [pkgs.nur.repos.mzwing.hiddify-sing-box-alpha];
+        mzwing.ci.packages = [pkgs.nur.repos.mzwing.hiddify-sing-box-alpha];
       };
     };
     home = {
@@ -97,7 +97,7 @@ in {
           outboundsCommand
           pkgs.caddy
           pkgs.jq
-          pkgs.nur.repos.mzwing.sing-box-alpha
+          pkgs.nur.repos.mzwing.hiddify-sing-box-alpha
         ];
         text = ''
           umask 077
@@ -139,6 +139,12 @@ in {
 
           jq ${rawfileArgs} '${secretTable} as $secrets | walk(if type == "object" and has("_secret") then $secrets[._secret] | rtrimstr("\n") else . end)' "$static" > "${stateDir}/$target.json"
           sing-box merge "$serve/config.json" -c "${stateDir}/$target.json" -C "$rendered"
+
+          if [ "$target" = "openwrt" ]; then
+            # Default naive's 128 MiB HTTP/2 stream receive window to 8 MiB for low-RAM routers
+            jq '(.outbounds[]? | select(.type? == "naive")).stream_receive_window //= 8388608' "$serve/config.json" > "$serve/config.json.tmp"
+            mv "$serve/config.json.tmp" "$serve/config.json"
+          fi
 
           # `override_android_vpn` is Android-only and `auto_redirect` is Linux-only, so `sing-box check` refuses them on macOS
           jq 'del(.route.override_android_vpn, .inbounds[].auto_redirect)' "$serve/config.json" | sing-box check -c stdin

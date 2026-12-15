@@ -26,7 +26,7 @@ in {
     config = lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null) {
       services.sing-box = {
         enable = true;
-        package = pkgs.nur.repos.mzwing.sing-box-alpha;
+        package = pkgs.nur.repos.mzwing.hiddify-sing-box-alpha;
         # Merged with every JSON file placed in /run/sing-box before it starts.
         settings = mapSecretRefs secretPath settings;
       };

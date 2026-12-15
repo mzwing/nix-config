@@ -3,7 +3,7 @@
     packageManager = "apk";
     sshKeys = [identities.users.mzwing];
 
-    # Kernel modules and sing-box come from mu300-linux and the prebuilt musl release instead of the OpenWrt feed
+    # Kernel modules and sing-box come from mu300-linux and NUR instead of the OpenWrt feed
     packages = [];
 
     settings = {

@@ -6,14 +6,11 @@
 }: let
   identities = import ../../data/identities.nix;
   secretPaths = lib.mapAttrs (_: entry: entry.file) (import ../../secrets/registry.nix);
-  singBoxVersion = "1.15.0-alpha.16";
+  singBoxPackage = (inputs.nixpkgs.legacyPackages.aarch64-linux.extend inputs.nur.overlays.default).nur.repos.mzwing.hiddify-sing-box-alpha-musl;
+  singBoxBin = "${singBoxPackage}/bin/sing-box";
 in {
   perSystem = {pkgs, ...}: let
     uciLib = pkgs.callPackage "${inputs.openwrt-nix}/nix" {};
-    singBoxTarball = pkgs.fetchurl {
-      url = "https://github.com/SagerNet/sing-box/releases/download/v${singBoxVersion}/sing-box-${singBoxVersion}-linux-arm64-musl.tar.gz";
-      hash = "sha256-7bX/uqJPOBHsWIxC6N4mVDhK4qP11BHwP/0SUCdFUlg=";
-    };
 
     mkDeployer = name: host: let
       uciJson =
@@ -77,10 +74,9 @@ in {
           exit 1
         fi
         sing-box-profile ${lib.escapeShellArg singBoxProfileName} "$work/sing-box-config.json"
-        tar -xzf "${singBoxTarball}" --strip-components=1 -C "$work" "sing-box-${singBoxVersion}-linux-arm64-musl/sing-box"
         oauth_secret="$(age -d -i "$age_identity" "${secretPaths."tailscale/oauth-secret"}")"
         printf '%s?ephemeral=false&preauthorized=true\n' "$oauth_secret" > "$work/sing-box-tailscale.authkey"
-        bin_sha="$(sha256sum "$work/sing-box" | cut -d' ' -f1)"
+        bin_sha="$(sha256sum "${singBoxBin}" | cut -d' ' -f1)"
         cfg_sha="$(sha256sum "$work/sing-box-config.json" | cut -d' ' -f1)"
         authkey_sha="$(sha256sum "$work/sing-box-tailscale.authkey" | cut -d' ' -f1)"
         remote_hashes="$(ssh "''${ssh_opts[@]}" "$target" "sha256sum /usr/bin/sing-box /etc/sing-box/config.json /etc/sing-box/tailscale.authkey 2>/dev/null || true")"
@@ -97,14 +93,14 @@ in {
       '';
 
       singBoxDiff = lib.optionalString hasSingBox ''
-        report_sync_status "sing-box binary (${singBoxVersion})" "$bin_sha" "$remote_bin_sha"
+        report_sync_status "sing-box binary (${singBoxPackage.version})" "$bin_sha" "$remote_bin_sha"
         report_sync_status "sing-box config" "$cfg_sha" "$remote_cfg_sha"
         report_sync_status "sing-box tailscale auth key" "$authkey_sha" "$remote_authkey_sha"
       '';
 
       singBoxStage = lib.optionalString hasSingBox ''
         sing_box_changed=0
-        stage_sing_box_file "$work/sing-box" "/usr/bin/sing-box" 755 "" "$bin_sha" "$remote_bin_sha"
+        stage_sing_box_file "${singBoxBin}" "/usr/bin/sing-box" 755 "" "$bin_sha" "$remote_bin_sha"
         stage_sing_box_file "$work/sing-box-config.json" "/etc/sing-box/config.json" 600 700 "$cfg_sha" "$remote_cfg_sha"
         stage_sing_box_file "$work/sing-box-tailscale.authkey" "/etc/sing-box/tailscale.authkey" 600 700 "$authkey_sha" "$remote_authkey_sha"
       '';
@@ -128,8 +124,6 @@ in {
           uciLib.nuci
           pkgs.age
           pkgs.coreutils
-          pkgs.gnutar
-          pkgs.gzip
           pkgs.jq
           pkgs.openssh
         ];
