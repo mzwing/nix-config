@@ -320,7 +320,7 @@ maxmind-db-path: ""
 # 例如: "/path/to/your/script.sh" 或 'C:\path\to\your\script.bat'
 # Linux请在脚本开头添加对应的：#!/bin/bash、#!/bin/sh、#!/usr/bin/env bash 等，编写标准的脚本
 # 注意如果使用docker，目前docker使用的alpine，只有sh，不支持bash
-# sing-box-outbounds points this at its own completion hook.
+# sing-box-ctl points this at its own completion hook
 callback-script: ""
 
 # -----------通知设置-----------
@@ -354,7 +354,7 @@ notify-title: "🔔 节点状态更新"
 # -----------存储参数-----------
 # 输出目录
 # 如果为空，则为程序所在目录的config目录
-# sing-box-outbounds points this at its state directory.
+# sing-box-ctl points this at its state directory
 output-dir: ""
 
 # 保存方法
@@ -463,5 +463,5 @@ sub-urls-remote: []
 # 如果用户想区分节点来源，可在订阅链接结尾加上 #备注 ，备注字段会自动加到节点命名结尾
 # 支持日期占位符，例如包含 {Ymd}、{ymd}、{y-m-d}、{y_m_d} 指定日期格式 “20060102”...
 # {mm}/{dd} 指定日期格式 "01/02"，{m}/{d} 指定日期格式 "1/2"
-# The subscriptions are in secrets/subs-check/config; sing-box-outbounds appends one entry per secrets/subs-check/self/* list, which subs-check-pro serves itself from output/more/self/ since sub-urls is HTTP-only.
+# The subscriptions are in secrets/subs-check/config; sing-box-ctl appends one entry per secrets/subs-check/self/* list, which subs-check-pro serves itself from output/more/self/ since sub-urls is HTTP-only
 sub-urls: []

@@ -1,6 +1,6 @@
 {lib, ...}: let
   inherit (import ./_helpers.nix {inherit lib;}) ageName ageSecrets subsCheckSecrets clientFragments;
-  mkOutboundsCommand = import ./_outbounds.nix {inherit lib;};
+  mkCtlCommand = import ./_ctl.nix {inherit lib;};
 in {
   config.mzwing.internal."services/sing-box/client".nixos = {
     config,
@@ -15,9 +15,10 @@ in {
     secretPath = name: config.age.secrets.${ageName name}.path;
     stateDir = "/var/lib/sing-box-outbounds";
     checker = "subs-check";
-    outboundsCommand = mkOutboundsCommand {
+    ctlCommand = mkCtlCommand {
       inherit pkgs secrets secretPath stateDir fragmentDir;
       inherit (cfg) subsCheckConfig;
+      usage = "usage: sing-box-ctl check|subs-check|convert|google-speed-test|warp-speed-test|render <directory>";
     };
   in {
     config = lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && cfg.role == "client") {
@@ -45,11 +46,11 @@ in {
           User = checker;
           StateDirectory = "sing-box-outbounds";
           ExecStart = [
-            "${lib.getExe outboundsCommand} check"
-            "${lib.getExe outboundsCommand} convert"
+            "${lib.getExe ctlCommand} check"
+            "${lib.getExe ctlCommand} convert"
             # A speed test that finds nothing keeps its last result
-            "-${lib.getExe outboundsCommand} google-speed-test"
-            "-${lib.getExe outboundsCommand} warp-speed-test"
+            "-${lib.getExe ctlCommand} google-speed-test"
+            "-${lib.getExe ctlCommand} warp-speed-test"
           ];
           # A reload would keep what sing-box rendered at its last start.
           ExecStartPost = "+${config.systemd.package}/bin/systemctl restart sing-box.service";
@@ -57,8 +58,8 @@ in {
       };
 
       # Manual runs go through `sudo -u subs-check`, whose traffic goes direct
-      environment.systemPackages = [outboundsCommand];
-      mzwing.ci.packages = outboundsCommand.ciPackages;
+      environment.systemPackages = [ctlCommand];
+      mzwing.ci.packages = ctlCommand.ciPackages;
 
       systemd.timers.sing-box-outbounds = {
         wantedBy = ["timers.target"];
@@ -69,7 +70,7 @@ in {
         };
       };
 
-      systemd.services.sing-box.serviceConfig.ExecStartPre = ["+${lib.getExe outboundsCommand} render /run/sing-box"];
+      systemd.services.sing-box.serviceConfig.ExecStartPre = ["+${lib.getExe ctlCommand} render /run/sing-box"];
     };
   };
 }

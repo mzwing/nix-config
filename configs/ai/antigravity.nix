@@ -3,6 +3,7 @@ let
 in {
   mzwing.configs."ai/antigravity" = {
     managesNixPackage = true;
+    darwin.homebrew.casks = ["antigravity"];
     home = {
       config,
       hostname,
@@ -73,7 +74,7 @@ in {
         };
         packages =
           [pkgs.rtk]
-          ++ lib.optional (type == "desktop") inputs.llm-agents.packages.${system}.antigravity-hub;
+          ++ lib.optional (pkgs.stdenv.hostPlatform.isLinux && type == "desktop") inputs.llm-agents.packages.${system}.antigravity-hub;
       };
       programs.antigravity-cli = {
         enable = true;

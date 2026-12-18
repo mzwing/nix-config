@@ -69,11 +69,11 @@ in {
       '';
 
       singBoxPrep = lib.optionalString hasSingBox ''
-        if ! command -v sing-box-profile >/dev/null 2>&1; then
-          echo "sing-box-profile not found in PATH; run 'just darwin' first" >&2
+        if ! command -v sing-box-ctl >/dev/null 2>&1; then
+          echo "sing-box-ctl not found in PATH; run 'just darwin' first" >&2
           exit 1
         fi
-        sing-box-profile ${lib.escapeShellArg singBoxProfileName} "$work/sing-box-config.json"
+        sing-box-ctl ${lib.escapeShellArg singBoxProfileName} "$work/sing-box-config.json"
         oauth_secret="$(age -d -i "$age_identity" "${secretPaths."tailscale/oauth-secret"}")"
         printf '%s?ephemeral=false&preauthorized=true\n' "$oauth_secret" > "$work/sing-box-tailscale.authkey"
         bin_sha="$(sha256sum "${singBoxBin}" | cut -d' ' -f1)"

@@ -5,6 +5,5 @@
       profileDir = ./_data;
       subsCheckConfig = ./_data/subs-check.yaml;
     };
-    darwin.homebrew.casks = ["sfm@alpha"];
   };
 }

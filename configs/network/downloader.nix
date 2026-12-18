@@ -5,6 +5,7 @@
         aria2
         curl
         wget
+        yt-dlp
       ];
     };
     nixos = {pkgs, ...}: {

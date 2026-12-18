@@ -2,8 +2,10 @@
   seeds,
   speedTestResults,
   secretPath,
+  preDirectAction ? "",
 }: ''
   google-speed-test)
+    ${preDirectAction}
     work="$(mktemp -d)"
     trap 'rm -rf "$work"' EXIT
 
@@ -26,6 +28,7 @@
     ;;
 
   warp-speed-test)
+    ${preDirectAction}
     work="$(mktemp -d)"
     trap 'rm -rf "$work"' EXIT
 
