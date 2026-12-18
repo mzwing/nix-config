@@ -10,18 +10,19 @@
 in
   base
   // {
-    endpoints = map (endpoint:
-      if endpoint.tag == "mzwing-tailscale-endpoint"
-      then
-        endpoint
-        # The OAuth secret only enrolls tagged nodes
-        // {advertise_tags = ["tag:server"];}
-        # The exit node also routes every network the campus rule sends direct
-        // lib.optionalAttrs (endpoint.advertise_exit_node or false) {
-          advertise_routes = (builtins.head campusRule.rules).ip_cidr ++ endpoint.advertise_routes or [];
-        }
-      else endpoint)
-    base.endpoints;
+    endpoints =
+      map (endpoint:
+        if endpoint.tag == "mzwing-tailscale-endpoint"
+        then
+          endpoint
+          # The OAuth secret only enrolls tagged nodes
+          // {advertise_tags = ["tag:server"];}
+          # The exit node also routes every network the campus rule sends direct
+          // lib.optionalAttrs (endpoint.advertise_exit_node or false) {
+            advertise_routes = (builtins.head campusRule.rules).ip_cidr ++ endpoint.advertise_routes or [];
+          }
+        else endpoint)
+      base.endpoints;
     route =
       base.route
       // {

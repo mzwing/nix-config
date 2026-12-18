@@ -52,14 +52,15 @@
     darwin = inputs.nixpkgs-darwin;
     nixos = inputs.nixpkgs;
   };
-  pkgsFor = lib.mapAttrs (_: nixpkgsInput:
-    lib.genAttrs config.systems (system:
-      import nixpkgsInput {
-        inherit system;
-        config.allowUnfree = true;
-        overlays = config.mzwing.lib.overlaysFor inputs;
-      }))
-  pkgsInputs;
+  pkgsFor =
+    lib.mapAttrs (_: nixpkgsInput:
+      lib.genAttrs config.systems (system:
+        import nixpkgsInput {
+          inherit system;
+          config.allowUnfree = true;
+          overlays = config.mzwing.lib.overlaysFor inputs;
+        }))
+    pkgsInputs;
 
   resolveHost = platform: host: let
     probePkgs = pkgsFor.${platform}.${host.system};
@@ -82,19 +83,21 @@
     activeTokens = lib.unique (rawSelected ++ map (cfg: cfg.name) activeConfigs ++ concatMap (cfg: cfg.triggers) activeConfigs);
     hasSoftware = token: builtins.elem token activeTokens;
     hasAnySoftware = tokens: any hasSoftware tokens;
-    checkedPlatforms = map (name:
-      if config.mzwing.platforms ? ${name}
-      then name
-      else throw "Host '${host.hostname}': unknown platform '${name}'")
-    host.platforms;
+    checkedPlatforms =
+      map (name:
+        if config.mzwing.platforms ? ${name}
+        then name
+        else throw "Host '${host.hostname}': unknown platform '${name}'")
+      host.platforms;
     selectedPlatforms = map (name: config.mzwing.platforms.${name}) checkedPlatforms;
     configs = lib.attrValues config.mzwing.configs;
     activeConfigs = filter (cfg: builtins.elem cfg.name host.configs || any (token: builtins.elem token rawSelected) cfg.triggers) configs;
-    checkedConfigs = map (name:
-      if config.mzwing.configs ? ${name} || any (cfg: builtins.elem name cfg.triggers) configs
-      then name
-      else throw "Host '${host.hostname}': unknown config '${name}'")
-    host.configs;
+    checkedConfigs =
+      map (name:
+        if config.mzwing.configs ? ${name} || any (cfg: builtins.elem name cfg.triggers) configs
+        then name
+        else throw "Host '${host.hostname}': unknown config '${name}'")
+      host.configs;
     selectedNixAndHome = systemPkgTokens ++ homePkgTokens;
     matchedHomeKeys = filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamHomePrograms);
     matchedNixosKeys = lib.optionals (platform == "nixos") (filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamNixosPrograms));
@@ -110,14 +113,15 @@
             upgrade = lib.mkDefault true;
             cleanup = lib.mkDefault "zap";
           };
-          taps = map (tap:
-            if builtins.isString tap
-            then {
-              name = tap;
-              trusted = true;
-            }
-            else tap)
-          host.packages.taps;
+          taps =
+            map (tap:
+              if builtins.isString tap
+              then {
+                name = tap;
+                trusted = true;
+              }
+              else tap)
+            host.packages.taps;
           brews = host.packages.brews;
           casks = host.packages.casks;
           masApps = host.packages.mas;

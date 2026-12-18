@@ -57,12 +57,12 @@ in {
     home.file =
       (lib.mapAttrs' (name: value: lib.nameValuePair ".omp/agent/plugins/${name}/config.json" {source = jsonFormat.generate "omp-plugin-${name}-config.json" value;}) cfg.pluginSettings)
       // (lib.mapAttrs' (name: value:
-        lib.nameValuePair ".omp/agent/rules/${name}.md" (
-          if builtins.isPath value || lib.isDerivation value || (builtins.isString value && builtins.hasContext value && lib.hasPrefix builtins.storeDir value)
-          then {source = value;}
-          else {text = value;}
-        ))
-      cfg.rules)
+          lib.nameValuePair ".omp/agent/rules/${name}.md" (
+            if builtins.isPath value || lib.isDerivation value || (builtins.isString value && builtins.hasContext value && lib.hasPrefix builtins.storeDir value)
+            then {source = value;}
+            else {text = value;}
+          ))
+        cfg.rules)
       // lib.optionalAttrs (cfg.context != "") {".omp/agent/AGENTS.md".text = cfg.context;}
       // lib.optionalAttrs (cfg.agentsDir != null) {
         ".omp/agent/agents" = {
