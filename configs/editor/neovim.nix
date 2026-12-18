@@ -16,14 +16,32 @@
         viAlias = true;
         vimAlias = true;
         vimdiffAlias = true;
-        extraPackages = with pkgs; [
-          alejandra
-          ast-grep
-          luarocks
-          nur.repos.mzwing.narra
-          nixd
-          tix
+        cleanJetbrainsServer = {
+          enable = true;
+          pluginPackage = pkgs.vimPlugins.intellij-lsp-nvim;
+        };
+        plugins = with pkgs.vimPlugins; [
+          intellij-lsp-nvim
+          nvim-dap
         ];
+        extraPackages =
+          (with pkgs; [
+            alejandra
+            ast-grep
+            curl
+            luarocks
+            nur.repos.mzwing.narra
+            nixd
+            tix
+          ])
+          ++ (
+            if pkgs.stdenv.hostPlatform.isDarwin
+            then [pkgs.unzip]
+            else [
+              pkgs.gnutar
+              pkgs.gzip
+            ]
+          );
         initLua = ''
           vim.filetype.add({
             extension = {
@@ -33,6 +51,51 @@
 
           if vim.lsp and vim.lsp.enable then
             vim.lsp.enable({ "narra", "nixd", "tix" })
+          end
+
+          local intellij_lsp = require("intellij-lsp")
+          local intellij_opts = {
+            accept_eula = true,
+            region = "apac",
+            data_sharing = "none",
+            default_sdk = vim.env.JAVA_HOME,
+            colorscheme = false,
+          }
+
+          if require("intellij-lsp.server_download").status({}) == "cached" then
+            intellij_lsp.setup(intellij_opts)
+          else
+            -- setup() downloads the ~400 MB server bundle immediately even outside Java/Kotlin projects
+            local group = vim.api.nvim_create_augroup("IntellijLspBootstrap", { clear = true })
+            local function bootstrap()
+              vim.api.nvim_del_augroup_by_id(group)
+              intellij_lsp.setup(intellij_opts)
+            end
+            vim.api.nvim_create_autocmd("FileType", {
+              group = group,
+              pattern = { "java", "kotlin" },
+              callback = bootstrap,
+            })
+            vim.api.nvim_create_autocmd("VimEnter", {
+              group = group,
+              once = true,
+              callback = function()
+                local cwd = vim.fs.normalize(vim.uv.cwd() or "")
+                local home = vim.fs.normalize(vim.uv.os_homedir() or "")
+                if
+                  vim.fn.argc() == 0
+                  and not vim.bo.modified
+                  and cwd ~= ""
+                  and cwd ~= home
+                  and vim.fs.find(
+                    require("intellij-lsp.client").BUILD_FILE_MARKERS,
+                    { path = cwd, upward = true, type = "file", stop = home }
+                  )[1]
+                then
+                  bootstrap()
+                end
+              end,
+            })
           end
         '';
       };
