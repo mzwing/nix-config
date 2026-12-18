@@ -176,12 +176,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-N53+E/swULsTF9U7LRVAqhzS7SDb9FfPh+9nTLF6N4g=",
+        "hash": "sha256-vc7SbjXSNLZSHooMJq0KzqH8dXQIA9BR6lJh0pQdTSM=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "25d4b3fb6413b898f5092ae73a60b682db2f9ca1",
+        "revision": "6751ea5f04267e99985f1828d29566ebbcdad0e2",
         "submodules": false,
         "type": "Git",
         "url": null
