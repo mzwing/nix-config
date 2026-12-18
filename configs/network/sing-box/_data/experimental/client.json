@@ -1,0 +1,36 @@
+{
+  "experimental": {
+    "unified_delay": {
+      "enabled": true
+    },
+    "debug": {
+      "procs": {
+        "enabled": true
+      }
+    },
+    "monitoring": {
+      "interval": "10m",
+      "idle_timeout": "30m",
+      "urls": [
+        "https://www.gstatic.com/generate_204",
+        "https://cp.cloudflare.com",
+        "http://captive.apple.com/generate_204"
+      ],
+      "measure_jitter": true,
+      "transfer_check": {
+        "endpoints": [
+          "https://speed.cloudflare.com"
+        ],
+        "upload_bytes": 65536,
+        "download_bytes": 131072,
+        "candidates": 4,
+        "timeout": "10s"
+      },
+      "failure_check": {
+        "failures": 5,
+        "window": "30s",
+        "min_interval": "30s"
+      }
+    }
+  }
+}

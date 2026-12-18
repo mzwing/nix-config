@@ -1,7 +1,7 @@
 {lib}: let
   inherit (lib) concatMapStrings;
   inherit (import ./_helpers.nix {inherit lib;}) selfNodes clientFragments;
-  # One subs-check-pro run over every subscription, then the outbounds sing-box routes through, grouped by region and service. The speed tests pick this machine's Google cache node and WARP peer, and `render` fills them into what a profile merges
+  # One subs-check-pro run over every subscription, then the outbounds sing-box routes through, grouped into Hiddify balancers by region and service. The speed test picks this machine's Google cache node, and `render` fills it into what a profile merges
   mkCtlCommand = {
     pkgs,
     secrets,
@@ -16,7 +16,7 @@
     usage,
   }: let
     profileFragments = import (fragmentDir + "/profiles.nix");
-    speedTests = import ./_speed-tests.nix {inherit seeds speedTestResults secretPath preDirectAction;};
+    speedTests = import ./_speed-tests.nix {inherit seeds speedTestResults preDirectAction;};
     # subs-check-pro hands its callback its own environment
     onComplete = pkgs.writeShellScript "subs-check-on-complete" ''
       printf '%s\n' "''${SUCCESS_COUNT:-unknown}" > "$SUBS_CHECK_SENTINEL"
@@ -56,7 +56,6 @@
     ciPackages = [
       pkgs.nur.repos.mzwing.clash2sing-box
       pkgs.nur.repos.mzwing.cloudflarespeedtest
-      pkgs.nur.repos.mzwing.cloudflarewarpspeedtest
       pkgs.nur.repos.mzwing.subs-check-pro
     ];
   in
@@ -130,6 +129,7 @@
           # `(?<!-)` keeps a region group off the hyphenated qualifiers that sit elsewhere in a name: the CDN-side location in `HK¹-US⁰`, TikTok's `TK-US`, and the `|IN-XX` entry tag. Client fragment tags carry no exit region, so each region group names its own naive nodes; WARP would win every race it entered
           clash2sing-box convert \
             "$output/sub/all.yaml" \
+            "${fragmentDir}/endpoints/warp.json" \
             ${lib.concatMapStringsSep " " (name: ''"${secretPath name}"'') (clientFragments secrets)} \
             "$@" \
             --variant hiddify \
@@ -148,8 +148,41 @@
             --outbound-group 'tiktok=\bTK\b' \
             -o "$work/outbounds.json"
 
-          # The legacy VMess nodes drop all UDP except DNS, so QUIC through them hangs; TCP-only, each urltest group sends UDP through its fastest member that relays it
-          jq '(.outbounds[] | select(.type == "vmess" and .alter_id > 0)).network = "tcp"' "$work/outbounds.json" > "${stateDir}/outbounds.json.new"
+          # Upgrade urltest groups to Hiddify goal-based balancers (Most stable for AI, Streaming for media, Fastest for region/default) and pin legacy VMess nodes to TCP since they drop UDP except DNS
+          jq '
+            def balancer_goal($group):
+              if ($group | IN("openai", "gemini", "copilot")) then
+                { tolerance_ratio: 1 }
+              elif ($group | IN("youtube", "netflix", "disney", "tiktok")) then
+                { tolerance_ratio: 0.3, jitter_weight: 1 }
+              else
+                { delay_acceptable_ratio: 2, tolerance_ratio: 0.2 }
+              end;
+            def to_auto($urltests):
+              if IN($urltests[]) then sub("^urltest-"; "auto-") else . end;
+            [.outbounds[] | select(.type == "urltest") | .tag] as $urltests |
+            .outbounds |= map(
+              if .type == "selector" then
+                .outbounds |= map(to_auto($urltests))
+                | if has("default") then .default |= to_auto($urltests) else . end
+                | .interrupt_exist_connections = true
+              elif .type == "urltest" then
+                (.tag | ltrimstr("urltest-")) as $group
+                | {
+                    type: "balancer",
+                    tag: ("auto-" + $group),
+                    outbounds,
+                    strategy: "lowest-delay",
+                    tolerance: 30,
+                    interrupt_exist_connections: true
+                  } + balancer_goal($group)
+              elif .type == "vmess" and .alter_id > 0 then
+                .network = "tcp"
+              else
+                .
+              end
+            )
+          ' "$work/outbounds.json" > "${stateDir}/outbounds.json.new"
           mv "${stateDir}/outbounds.json.new" "${stateDir}/outbounds.json"
           rm -rf "$work"
           trap - EXIT
@@ -157,6 +190,7 @@
 
         run_render() {
           local out_dir="$1" results
+          rm -f "${speedTestResults}/warp.json"
           results="$(jq -s add "${speedTestResults}"/*.json)"
           ${renderFragments}
         }

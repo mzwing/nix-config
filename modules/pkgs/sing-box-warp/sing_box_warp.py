@@ -1,4 +1,3 @@
-import configparser
 import json
 import re
 import socket
@@ -19,35 +18,34 @@ def log(message: str) -> None:
     print(message, flush=True)
 
 
-def endpoint(profile_path: Path) -> dict[str, Any]:
-    profile = configparser.ConfigParser()
-    profile.read(profile_path)
-    interface, peer = profile["Interface"], profile["Peer"]
-    host, port = peer["Endpoint"].rsplit(":", 1)
+def outbound(profile_path: Path) -> dict[str, Any]:
+    profile = json.loads(profile_path.read_text())
     return {
-        "type": "wireguard",
+        "type": "masque",
         "tag": "warp",
-        "mtu": interface.getint("MTU"),
-        "address": [address.strip() for address in interface["Address"].split(",")],
-        "private_key": interface["PrivateKey"],
-        "peers": [
-            {
-                "address": host,
-                "port": int(port),
-                "public_key": peer["PublicKey"],
-                "allowed_ips": [ip.strip() for ip in peer["AllowedIPs"].split(",")],
-            }
-        ],
+        "vhttp": "auto",
+        "device": {
+            "private_key": profile["private_key"],
+            "endpoint_public_key": profile["endpoint_pub_key"],
+            "ipv4": profile["ipv4"],
+            "ipv6": profile["ipv6"],
+            "endpoint_v4": profile["endpoint_v4"],
+            "endpoint_v6": profile["endpoint_v6"],
+            "endpoint_h2_v4": profile["endpoint_h2_v4"],
+            "endpoint_h2_v6": profile["endpoint_h2_v6"],
+            "id": profile["id"],
+        },
     }
 
 
 @contextmanager
 def new_account(config: dict[str, Any]) -> Generator[Path]:
-    """The WireGuard profile of a new WARP account, written beside the deployed one so it can replace it in place."""
+    """The MASQUE profile of a new WARP account, written beside the deployed one so it can replace it in place."""
     with tempfile.TemporaryDirectory(dir=Path(config["profile"]).parent) as directory:
-        for command in (["register", "--accept-tos"], ["generate"]):
-            subprocess.run([config["wgcf"], *command], cwd=directory, check=True)
-        yield Path(directory) / "wgcf-profile.conf"
+        subprocess.run(
+            [config["usque"], "register", "--accept-tos"], cwd=directory, check=True
+        )
+        yield Path(directory) / "config.json"
 
 
 def ipv6_result(output: str) -> str:
@@ -94,7 +92,7 @@ def proxy_through(config: dict[str, Any], candidate: Path) -> Generator[str]:
             {"type": "mixed", "tag": listen, "listen": listen, "listen_port": port}
             for listen in ("127.0.0.1", "::1")
         ],
-        "endpoints": [endpoint(candidate)],
+        "outbounds": [outbound(candidate)],
         "route": {"final": "warp", "default_domain_resolver": "local"},
     }
     path = candidate.parent / "sing-box.json"
@@ -122,7 +120,7 @@ def render(config: dict[str, Any]) -> None:
     if not profile.exists():
         with new_account(config) as candidate:
             candidate.replace(profile)
-    Path(config["fragment"]).write_text(json.dumps({"endpoints": [endpoint(profile)]}))
+    Path(config["fragment"]).write_text(json.dumps({"outbounds": [outbound(profile)]}))
 
 
 def unlock(config: dict[str, Any]) -> None:

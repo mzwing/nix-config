@@ -6,7 +6,7 @@
 }: let
   cfg = config.services.sing-box.warp;
   warpConfig = (pkgs.formats.json {}).generate "sing-box-warp.json" {
-    wgcf = lib.getExe cfg.wgcfPackage;
+    usque = lib.getExe cfg.usquePackage;
     singBox = lib.getExe config.services.sing-box.package;
     regionRestrictionCheck = lib.getExe cfg.regionCheckPackage;
     systemctl = "${config.systemd.package}/bin/systemctl";
@@ -22,11 +22,11 @@ in {
       type = lib.types.package;
       default = pkgs.callPackage ../pkgs/sing-box-warp {};
     };
-    wgcfPackage = lib.mkPackageOption pkgs "wgcf" {};
+    usquePackage = lib.mkPackageOption pkgs "usque" {};
     regionCheckPackage = lib.mkOption {type = lib.types.package;};
     stateFile = lib.mkOption {
       type = lib.types.str;
-      default = "/var/lib/sing-box/warp.conf";
+      default = "/var/lib/sing-box/warp-masque.json";
     };
     outputFile = lib.mkOption {
       type = lib.types.str;

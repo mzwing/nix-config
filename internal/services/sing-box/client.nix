@@ -18,7 +18,7 @@ in {
     ctlCommand = mkCtlCommand {
       inherit pkgs secrets secretPath stateDir fragmentDir;
       inherit (cfg) subsCheckConfig;
-      usage = "usage: sing-box-ctl check|subs-check|convert|google-speed-test|warp-speed-test|render <directory>";
+      usage = "usage: sing-box-ctl check|subs-check|convert|google-speed-test|render <directory>";
     };
   in {
     config = lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && cfg.role == "client") {
@@ -34,7 +34,7 @@ in {
       # Without a system interface the tailscale endpoint delivers tailnet connections through the TUN
       networking.firewall.interfaces.tun0 = lib.mkMerge (map (def: def.tailscale0 or {}) options.networking.firewall.interfaces.definitions);
 
-      # The checker also reads the client fragments: convert groups them with the subscription nodes, and the WARP one holds the identity its speed test probes with
+      # The checker also reads the client fragments so convert groups them with the subscription nodes
       age.secrets = ageSecrets secrets {owner = checker;} (subsCheckSecrets secrets ++ clientFragments secrets);
 
       systemd.services.sing-box-outbounds = {
@@ -50,7 +50,6 @@ in {
             "${lib.getExe ctlCommand} convert"
             # A speed test that finds nothing keeps its last result
             "-${lib.getExe ctlCommand} google-speed-test"
-            "-${lib.getExe ctlCommand} warp-speed-test"
           ];
           # A reload would keep what sing-box rendered at its last start.
           ExecStartPost = "+${config.systemd.package}/bin/systemctl restart sing-box.service";

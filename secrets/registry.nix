@@ -194,11 +194,6 @@ in {
     recipients = [mzwing hosts.mzwing-matrix];
   };
 
-  "sing-box/client/warp" = {
-    file = ./sing-box/client/warp.age;
-    recipients = [mzwing hosts.mzwing-matrix];
-  };
-
   # sing-box/<server>/inbounds: that server's proxy inbounds as a whole sing-box fragment, ports included.
   "sing-box/mzwing-azure/inbounds" = {
     file = ./sing-box/mzwing-azure/inbounds.age;

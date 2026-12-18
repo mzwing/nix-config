@@ -1,0 +1,17 @@
+{
+  "endpoints": [
+    {
+      "type": "warp",
+      "tag": "warp",
+      "mode": "masque",
+      "masque": {
+        "enabled": true,
+        "vhttp": "auto"
+      },
+      "scanner": {
+        "enabled": true,
+        "search_noise": true
+      }
+    }
+  ]
+}

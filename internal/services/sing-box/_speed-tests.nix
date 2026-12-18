@@ -1,7 +1,6 @@
 {
   seeds,
   speedTestResults,
-  secretPath,
   preDirectAction ? "",
 }: ''
   google-speed-test)
@@ -25,38 +24,6 @@
     mkdir -p "${speedTestResults}"
     jq -n --arg ip "$best" '{"google-pin": $ip}' > "${speedTestResults}/google.json"
     echo "google cache node -> $best"
-    ;;
-
-  warp-speed-test)
-    ${preDirectAction}
-    work="$(mktemp -d)"
-    trap 'rm -rf "$work"' EXIT
-
-    endpoint="${secretPath "sing-box/client/warp"}"
-    private_key="$(jq -r '.endpoints[0].private_key' "$endpoint")"
-    public_key="$(jq -r '.endpoints[0].peers[0].public_key' "$endpoint")"
-    reserved="$(jq -r '.endpoints[0].peers[0].reserved | "[\(join(", "))]"' "$endpoint")"
-
-    # A scan that finds nothing writes no CSV. Rows read `IP:Port,Loss,Latency`, IPv6 ones `[2606:...]:port`
-    touch "$work/candidates"
-    for family in ipv4 ipv6; do
-      CloudflareWarpSpeedTest -all -pri "$private_key" -pub "$public_key" -reserved "$reserved" -f "${seeds}/warp-$family" -o "$work/$family.csv"
-      if [ -f "$work/$family.csv" ]; then
-        tail -n +2 "$work/$family.csv" >> "$work/candidates"
-      fi
-    done
-
-    best="$(sort -t, -k2,2n -k3,3n "$work/candidates" | awk -F, 'NR == 1 { print $1 }')"
-    if [ -z "$best" ]; then
-      echo 'scan found no endpoint under the latency/loss limits' >&2
-      exit 1
-    fi
-    address="$(printf '%s' "''${best%:*}" | tr -d '[]')"
-    port="''${best##*:}"
-
-    mkdir -p "${speedTestResults}"
-    jq -n --arg address "$address" --argjson port "$port" '{"warp-address": $address, "warp-port": $port}' > "${speedTestResults}/warp.json"
-    echo "warp peer -> $address:$port"
     ;;
 
 ''

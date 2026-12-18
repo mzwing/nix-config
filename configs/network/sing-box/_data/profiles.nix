@@ -13,6 +13,7 @@ let
     "endpoints/tailscale/${endpoint}.json"
     "http_clients.json"
     "experimental/common.json"
+    "experimental/client.json"
     "experimental/clash-api.json"
     "services/sing-box-api.json"
     "routes/rules/client/common.json"

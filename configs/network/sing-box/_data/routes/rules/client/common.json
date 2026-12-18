@@ -49,6 +49,16 @@
         "inbound": [
           "mixed-in-proxy"
         ],
+        "protocol": [
+          "quic"
+        ],
+        "action": "reject",
+        "no_drop": true
+      },
+      {
+        "inbound": [
+          "mixed-in-proxy"
+        ],
         "action": "route",
         "outbound": "proxy"
       },
@@ -56,6 +66,14 @@
         "clash_mode": "Direct",
         "action": "route",
         "outbound": "direct"
+      },
+      {
+        "clash_mode": "Global",
+        "protocol": [
+          "quic"
+        ],
+        "action": "reject",
+        "no_drop": true
       },
       {
         "clash_mode": "Global",
@@ -204,6 +222,19 @@
         "outbound": "direct"
       },
       {
+        "protocol": [
+          "quic"
+        ],
+        "domain": [
+          "gstatic.com"
+        ],
+        "domain_suffix": [
+          ".gstatic.com"
+        ],
+        "action": "reject",
+        "no_drop": true
+      },
+      {
         "domain": [
           "gstatic.com"
         ],
@@ -218,6 +249,25 @@
           "geosite-category-ads-all"
         ],
         "action": "reject"
+      },
+      {
+        "protocol": [
+          "quic"
+        ],
+        "rule_set": [
+          "geosite-openai",
+          "geosite-anthropic",
+          "claude",
+          "geosite-bing",
+          "geosite-netflix",
+          "geosite-disney",
+          "geosite-youtube",
+          "geosite-bytedance",
+          "geosite-bahamut",
+          "geosite-spotify"
+        ],
+        "action": "reject",
+        "no_drop": true
       },
       {
         "rule_set": [
@@ -313,6 +363,13 @@
         ],
         "action": "route",
         "outbound": "direct"
+      },
+      {
+        "protocol": [
+          "quic"
+        ],
+        "action": "reject",
+        "no_drop": true
       },
       {
         "rule_set": [
