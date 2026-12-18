@@ -19,7 +19,7 @@ in {
     (
       shopt -s nullglob
       root=${lib.escapeShellArg cfg.rootDir}
-      current=$(${lib.getExe pkgs.luajit} -e 'local v = dofile(arg[1]).version; assert(type(v) == "string" and v ~= ""); io.write(v)' ${cfg.pluginPackage}/lua/intellij-lsp/server_bundles.lua)
+      current=$(${lib.getExe pkgs.luajit} -e 'local v = dofile("${cfg.pluginPackage}/lua/intellij-lsp/server_bundles.lua").version; assert(type(v) == "string" and v ~= ""); io.write(v)')
       for entry in "$root"/* "$root"/downloads/*; do
         case ''${entry##*/} in
           "$current" | "$current.lock" | "$current.partial" | downloads | "intellij-server-$current."* | "intellij-server-$current-"*) ;;
