@@ -16,15 +16,7 @@ in {
         environment.systemPackages = [package];
         mzwing.ci.packages = [package];
         launchd.daemons.sing-box = {
-          script = ''
-            if [ -s /var/lib/sing-box/tailscale/tailscaled.state ]; then
-              rm -f /var/lib/sing-box/tailscale.authkey
-            elif [ -r /var/lib/sing-box/tailscale.authkey ]; then
-              IFS= read -r TS_AUTHKEY < /var/lib/sing-box/tailscale.authkey
-              export TS_AUTHKEY
-            fi
-            exec ${lib.getExe package} run --disable-color -c /var/lib/sing-box/config.json -D /var/lib/sing-box
-          '';
+          command = "${lib.getExe package} run --disable-color -c /var/lib/sing-box/config.json -D /var/lib/sing-box";
           serviceConfig = {
             RunAtLoad = false;
             # Only restart after crashes so manual stops and boot stay off
@@ -49,27 +41,10 @@ in {
       cfg = osConfig.mzwing.sing-box;
       fragmentDir = cfg.profileDir;
       baseProfile = profileFor fragmentDir;
-      withTailscaleTags = base:
-        base
-        // {
-          endpoints =
-            map (
-              endpoint:
-                if endpoint.tag == "mzwing-tailscale-endpoint"
-                then
-                  endpoint
-                  # The OAuth secret only enrolls tagged nodes
-                  // {advertise_tags = ["tag:server"];}
-                else endpoint
-            )
-            base.endpoints;
-        };
       profile = target:
-        if target == "macos"
-        then withTailscaleTags (baseProfile "macos")
-        else if target == "openwrt"
+        if target == "openwrt"
         then let
-          base = withTailscaleTags (baseProfile "linux");
+          base = baseProfile "linux";
           apiCors = {
             access_control_allow_origin = ["*"];
             access_control_allow_private_network = true;
@@ -77,6 +52,17 @@ in {
         in
           base
           // {
+            endpoints =
+              map (
+                endpoint:
+                  if endpoint.tag == "mzwing-tailscale-endpoint"
+                  then
+                    endpoint
+                    # The OAuth secret only enrolls tagged nodes
+                    // {advertise_tags = ["tag:server"];}
+                  else endpoint
+              )
+              base.endpoints;
             experimental =
               base.experimental
               // {
@@ -119,11 +105,6 @@ in {
           up)
             install -d -m 0700 /var/lib/sing-box
             install -m 0600 "$2" /var/lib/sing-box/config.json
-            if [ -s /var/lib/sing-box/tailscale/tailscaled.state ]; then
-              rm -f /var/lib/sing-box/tailscale.authkey
-            else
-              install -m 0600 "$3" /var/lib/sing-box/tailscale.authkey
-            fi
             /bin/launchctl kickstart -k system/org.nixos.sing-box
             ;;
           down)
@@ -202,12 +183,7 @@ in {
         extraCases = ''
           up | start)
             render_profile macos
-            authkey_tmp="$(mktemp)"
-            trap 'rm -f "$authkey_tmp"' EXIT
-            printf '%s?ephemeral=false&preauthorized=true\n' "$(<"${secretPath "tailscale/oauth-secret"}")" > "$authkey_tmp"
-            /usr/bin/sudo ${daemonHelper} up "${stateDir}/serve/macos/config.json" "$authkey_tmp"
-            rm -f "$authkey_tmp"
-            trap - EXIT
+            /usr/bin/sudo ${daemonHelper} up "${stateDir}/serve/macos/config.json"
             ;;
 
           down | stop)
@@ -257,7 +233,7 @@ in {
       };
     in
       lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && pkgs.stdenv.hostPlatform.isDarwin) {
-        age.secrets = ageSecrets secrets {} (profileSecrets ++ subsCheckSecrets secrets ++ clientFragments secrets ++ ["tailscale/oauth-secret"]);
+        age.secrets = ageSecrets secrets {} (profileSecrets ++ subsCheckSecrets secrets ++ clientFragments secrets);
 
         home.packages = [ctlCommand];
         mzwing.ci.packages = ctlCommand.ciPackages;

@@ -6,12 +6,21 @@
       hasSoftware,
       lib,
       pkgs,
+      type,
       ...
     }: let
       inherit (import ../../modules/lib/text-edits.nix) applyEdits;
       skillSource = config.programs.agent-skills.sources.google-colab-cli-skills;
+      googleColabCli =
+        if pkgs.stdenv.hostPlatform.isLinux && type != "desktop"
+        then
+          pkgs.nur.repos.mzwing.google-colab-cli.overridePythonAttrs (old: {
+            # Headless Linux lacks a D-Bus Secret Service, so fall back to PlaintextKeyring (priority 0.5)
+            dependencies = (old.dependencies or []) ++ [pkgs.python3Packages.keyrings-alt];
+          })
+        else pkgs.nur.repos.mzwing.google-colab-cli;
     in {
-      home.packages = [pkgs.nur.repos.mzwing.google-colab-cli];
+      home.packages = [googleColabCli];
       programs.agent-skills.skills.explicit.colab-operator = lib.mkIf (hasSoftware "skills") {
         from = "google-colab-cli-skills";
         transform = _:
