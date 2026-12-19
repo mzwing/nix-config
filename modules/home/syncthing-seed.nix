@@ -4,24 +4,19 @@
   pkgs,
   ...
 }: let
-  safeDefaults = {
-    globalAnnounceEnabled = false;
-    localAnnounceEnabled = false;
-    relaysEnabled = false;
-    natEnabled = false;
-    urAccepted = -1;
-    crashReportingEnabled = false;
-    listenAddresses = ["tcp://0.0.0.0:22000"];
-  };
-  initialConfig = lib.concatStrings (
-    ["<configuration>\n  <options>\n"]
-    ++ lib.mapAttrsToList (name: value:
-      if name == "listenAddresses"
-      then lib.concatMapStrings (address: "    <listenAddress>${address}</listenAddress>\n") value
-      else "    <${name}>${lib.generators.mkValueStringDefault {} value}</${name}>\n")
-    safeDefaults
-    ++ ["  </options>\n</configuration>\n"]
-  );
+  initialConfig = ''
+    <configuration>
+      <options>
+        <crashReportingEnabled>false</crashReportingEnabled>
+        <globalAnnounceEnabled>false</globalAnnounceEnabled>
+        <listenAddress>tcp://0.0.0.0:22000</listenAddress>
+        <localAnnounceEnabled>false</localAnnounceEnabled>
+        <natEnabled>false</natEnabled>
+        <relaysEnabled>false</relaysEnabled>
+        <urAccepted>-1</urAccepted>
+      </options>
+    </configuration>
+  '';
 in {
   options.services.syncthing.seedSafeDefaults.enable = lib.mkEnableOption "seed initial Syncthing config.xml with relays, NAT, and discovery disabled before first start";
 

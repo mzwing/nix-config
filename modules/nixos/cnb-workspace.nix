@@ -13,7 +13,7 @@
       name =
         if name == "default"
         then "extensions/extensions.json"
-        else lib.concatStringsSep "/" ["data" "User" "profiles" name "extensions.json"];
+        else lib.concatStringsSep "/" ["data" "User" "profiles" "${name}" "extensions.json"];
       path = pkgs.writeText "${name}-extensions.json" (builtins.toJSON (map (ext: removeAttrs (pkgs.vscode-utils.toExtensionJsonEntry ext) ["relativeLocation"]) extensions));
     })
     cfg.vscodeServer.profiles);

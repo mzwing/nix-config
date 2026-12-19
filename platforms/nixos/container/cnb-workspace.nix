@@ -43,7 +43,7 @@ in {
             ".stfolder"
             ".stignore"
           ]
-          ++ syncthing.devices.${hostname}.repos);
+          ++ (syncthing.devices.${hostname}.repos or []));
         recipients = [
           identities.hosts.${hostname}
           identities.age.mzwing

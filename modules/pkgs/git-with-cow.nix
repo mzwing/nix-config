@@ -1,5 +1,4 @@
 {
-  lib,
   symlinkJoin,
   writeShellScript,
   git,

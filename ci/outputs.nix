@@ -5,8 +5,9 @@ let
   inherit (flake.legacyPackages."x86_64-linux".ci) byOutputPath bySystem;
 
   scheduled = builtins.getEnv "TARGETS";
+  targets = builtins.fromJSON scheduled;
   systems = builtins.fromJSON (builtins.getEnv "BUILD_SYSTEMS");
 in
   if scheduled != ""
-  then map (target: byOutputPath.${target.outputPath}) (builtins.fromJSON scheduled)
+  then map (target: byOutputPath.${target.outputPath}) targets
   else builtins.concatMap (system: bySystem.${system} or []) systems
