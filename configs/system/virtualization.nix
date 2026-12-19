@@ -5,7 +5,6 @@
       homebrew = {
         brews = ["container-compose"];
         casks = ["orbstack"];
-        masApps."Windows App" = 1295203466;
       };
     };
     # TODO: complete podman configuration

@@ -55,6 +55,8 @@
       "office/communication"
       "office/document"
       "office/email"
+      "remote/sunshine"
+      "remote/windows-app"
       "security/bitwarden"
       "security/gpg"
       "security/ssh"
