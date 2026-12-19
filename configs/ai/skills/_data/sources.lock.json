@@ -188,16 +188,16 @@
       },
       "conventional-changelog-skills": {
         "branch": "master",
-        "hash": "sha256-v+1UDpLHiZap2m6zhyx7+8T1aF49g/2HX8PHE/MuMyI=",
+        "hash": "sha256-JJYuI2qJ3325yiDni+/q+I68jiiNM0PWYoRR2dGrFVg=",
         "repository": {
           "owner": "conventional-changelog",
           "repo": "conventional-changelog",
           "type": "GitHub"
         },
-        "revision": "ee5e3a7c1bb5932c70b545912472c679737691bd",
+        "revision": "beff21a86f1642bf7e21aa24b620d02d59cda0c8",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/conventional-changelog/conventional-changelog/archive/ee5e3a7c1bb5932c70b545912472c679737691bd.tar.gz"
+        "url": "https://github.com/conventional-changelog/conventional-changelog/archive/beff21a86f1642bf7e21aa24b620d02d59cda0c8.tar.gz"
       },
       "dcspirit-skills": {
         "branch": "main",
@@ -252,7 +252,7 @@
         "url": "https://github.com/GoogleChrome/modern-web-guidance/archive/f86bda736bdb4cf7391e097b74adb0c2c8b700d0.tar.gz"
       },
       "oh-my-webbridge-skills": {
-        "hash": "sha256-d8Gsgz186V7OGINrmOI28G0cPrchihuqRF4FLCAtRHk=",
+        "hash": "sha256-lfaet/wxR3mwUhwpDvOd/sKYvxEZ/ZyhzZbT+7z9Pj4=",
         "pre_releases": false,
         "release_prefix": "v",
         "repository": {
@@ -260,11 +260,11 @@
           "repo": "oh-my-webbridge",
           "type": "GitHub"
         },
-        "revision": "9f5d549207a57559c035a0f566f5ec25d1be356e",
+        "revision": "e3af2d0595154c0e756067aff199dd3aa34496c2",
         "submodules": false,
         "type": "GitRelease",
-        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.6.2",
-        "version": "v0.6.2",
+        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.7.0",
+        "version": "v0.7.0",
         "version_upper_bound": null
       },
       "so1ve-skills": {
