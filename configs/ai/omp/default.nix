@@ -5,6 +5,7 @@ in {
     managesNixPackage = true;
     home = {
       config,
+      hasSoftware,
       lib,
       pkgs,
       ...
@@ -117,6 +118,8 @@ in {
           '';
           director = ./_data/rules/director.md;
           worker = ./_data/rules/worker.md;
+          vibe-jj-director = lib.mkIf (hasSoftware "jujutsu") ./_data/rules/vibe-jj-director.md;
+          vibe-jj-worker = lib.mkIf (hasSoftware "jujutsu") ./_data/rules/vibe-jj-worker.md;
         };
         agentsDir = ./_data/agents;
         providers.magpie = {

@@ -1,11 +1,12 @@
 let
-  agentContext = import ../../data/agent-context.nix;
+  agentContext = import ../../../data/agent-context.nix;
 in {
   mzwing.configs."ai/antigravity" = {
     managesNixPackage = true;
     darwin.homebrew.casks = ["antigravity"];
     home = {
       config,
+      hasSoftware,
       hostname,
       inputs,
       lib,
@@ -134,12 +135,15 @@ in {
               '';
           };
         mutableSettings = true;
-        context.AGENTS = ''
-          ${agentContext.rules}
-          When possible, ALWAYS use the builtin tools (like read_file, edit_file, etc.) instead of shell commands!
+        context.AGENTS = lib.mkMerge [
+          ''
+            ${agentContext.rules}
+            When possible, ALWAYS use the builtin tools (like read_file, edit_file, etc.) instead of shell commands!
 
-          ${agentContext.delegation}
-        '';
+            ${agentContext.delegation}
+          ''
+          (lib.mkIf (hasSoftware "jujutsu") (builtins.readFile ./_data/swarm-jj.md))
+        ];
         # agy checks permissions after rtk's hook has rewritten `git push` to `rtk git push`
         permissions.deny =
           lib.concatMap (cmd: [

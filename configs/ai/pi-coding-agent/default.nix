@@ -1,5 +1,5 @@
 let
-  agentContext = import ../../data/agent-context.nix;
+  agentContext = import ../../../data/agent-context.nix;
 in {
   mzwing.configs."ai/pi-coding-agent" = {
     managesNixPackage = true;
@@ -41,7 +41,7 @@ in {
             ];
             allow = [
               "$defaults"
-              "Coordinator Commits: committing in a pi-task-governor coordinator session, recognizable by coordinator tool calls such as `task_declare` and `task_approve`. The context files' ban on `git commit` does not apply there."
+              "Governor Staging Bookmarks: creating `gov/*` staging bookmarks (`jj --no-pager bookmark create gov/<slug> -r <base>`) and running read-only `jj` queries (`status`, `log`, `diff`, `file show`) in a pi-task-governor coordinator session, or running `jj --no-pager git init` after the user explicitly agrees to initialize Jujutsu. `git commit`, `jj commit`, `jj squash`, and modifying user bookmarks are not covered."
             ];
           };
         };
@@ -99,7 +99,7 @@ in {
         pi-task-governor = {
           "$schema" = "https://raw.githubusercontent.com/mzwing/pi-packages/master/packages/pi-task-governor/schemas/config.schema.json";
           roles = {
-            coordinator.instructions = "Never rebuild the whole system, and never ask a task to. A Rust project is built only with the user's explicit authorization: put a check or instruction that compiles Rust code into a brief only after the user authorizes it for that task, and then say in the brief that the user authorized it. In other projects, tasks may run checks, tests and builds on their own. Write every commit message, the ones you give task_approve included, with the conventional-commit-message and semver skills. You may commit wherever it is reasonable, which overrides the general rule for `git commit` only: never push with `git push`, `jj git push` or anything else that sends commits, bookmarks or tags to a remote.";
+            coordinator.instructions = lib.removeSuffix "\n" (builtins.readFile ./_data/governor-coordinator.md);
             executor = {
               model = "magpie/auto/gpt-6.1-terra";
               thinking = "xhigh";
@@ -157,17 +157,20 @@ in {
             pnpm-bin.latest
             rtk
           ];
-          context = ''
-            DO NOT use absolute paths when editing (except /tmp or /dev/null), since it will break the permission-system's auto review ability and fall back to let user decide. Use relative paths or workspace-relative paths instead.
+          context = lib.mkMerge [
+            ''
+              DO NOT use absolute paths when editing (except /tmp or /dev/null), since it will break the permission-system's auto review ability and fall back to let user decide. Use relative paths or workspace-relative paths instead.
 
-            ${agentContext.rules}
+              ${agentContext.rules}
 
-            When possible, ALWAYS use the builtin tools (like read, edit, etc.) instead of shell commands! And when possible, ALWAYS use fffind / ffgrep instead of find / grep, since fffind / ffgrep is much faster and more efficient, but NOTICE: fffind / ffgrep is git-aware, and cannot search files not tracked by git.
+              When possible, ALWAYS use the builtin tools (like read, edit, etc.) instead of shell commands! And when possible, ALWAYS use fffind / ffgrep instead of find / grep, since fffind / ffgrep is much faster and more efficient, but NOTICE: fffind / ffgrep is git-aware, and cannot search files not tracked by git.
 
-            NEVER overthinking!
+              NEVER overthinking!
 
-            ${agentContext.delegation}
-          '';
+              ${agentContext.delegation}
+            ''
+            (lib.mkIf (hasSoftware "jujutsu") (builtins.readFile ./_data/governor-context.md))
+          ];
           extensionSettings = piExtensionSettings;
           models.providers = {
             magpie = {
