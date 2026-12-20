@@ -51,11 +51,11 @@
     "devenv": {
       "locked": {
         "dir": "src/modules",
-        "lastModified": 1797768789,
-        "narHash": "sha256-GvDYfy73o9DQfIUkZ0hNwqPv4r+bpEtzc6/Y/3IIwPQ=",
+        "lastModified": 1797789313,
+        "narHash": "sha256-fF2sBDn9twosvV3O+x+3DPx2D8o2iIx3dL3NMfWnMMA=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "fc9f9623d34c6fa3d7ec3a342c4a90e875298404",
+        "rev": "16e9fae1ebbb34c5a8d5a80722a89ad012d45ce5",
         "type": "github"
       },
       "original": {
@@ -294,11 +294,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797778416,
-        "narHash": "sha256-DTumlsho/mwN11UxajgUBljw1bSe7cVfKeM4avZ4Wos=",
+        "lastModified": 1797800585,
+        "narHash": "sha256-n31vmo7x++pfnIqQWwnFW73HsPMx6IoPmawYCcRXcrY=",
         "owner": "mzwing",
         "repo": "nur-packages",
-        "rev": "38432ff5bb707ed7ee04db9d61cf6f89bd3ff4ed",
+        "rev": "9fd8a31def168dea7567fe1e15ce2f3f83c89d92",
         "type": "github"
       },
       "original": {
@@ -387,11 +387,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797741583,
-        "narHash": "sha256-MljBgd7PhSzCEa90wiNJt+5kmUK5ydo/OSt/qpRi2Ck=",
+        "lastModified": 1797793586,
+        "narHash": "sha256-tWbjcbKYzFrQFZUg3PZa3429LCzQf78ZfCaf4ojK1nk=",
         "owner": "JRMurr",
         "repo": "tix",
-        "rev": "e6ff4a2bf235ff05b0861ea7a4d2276fc8798305",
+        "rev": "85ff22290ab4b3008705eb5f5ce2b2892171ac56",
         "type": "github"
       },
       "original": {
