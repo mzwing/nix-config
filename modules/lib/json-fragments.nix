@@ -1,12 +1,13 @@
 let
-  mergeValue = values:
-    if builtins.all builtins.isAttrs values
-    then mergeFragments values
-    else if builtins.all builtins.isList values
-    then builtins.concatLists values
-    else builtins.head values;
-
-  mergeFragments = builtins.zipAttrsWith (_: mergeValue);
+  # type: mergeFragments :: [{ ... }] -> { ... }
+  mergeFragments = builtins.zipAttrsWith (
+    _: values:
+      if builtins.all builtins.isAttrs values
+      then mergeFragments values
+      else if builtins.all builtins.isList values
+      then builtins.concatLists values
+      else builtins.head values
+  );
 
   collectSecretRefs = value:
     if builtins.isAttrs value
