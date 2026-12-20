@@ -24,7 +24,7 @@ sudo install -d "$root"
 
 # Built with the host's own caches rather than flake.nix's China-first bootstrap list
 docker run --rm -v "$src:/src:ro" -v "$root:/out" nixos/nix bash -euo pipefail -c '
-  nix() { command nix --extra-experimental-features "nix-command flakes" "$@"; }
+  nix() { command nix --extra-experimental-features "nix-command flakes ca-derivations" "$@"; }
   config="/src#nixosConfigurations.$1.config"
   setting() { nix eval --raw "$config.nix.settings.$1" --apply "builtins.concatStringsSep \" \""; }
   nix build --out-link /system --option substituters "$(setting substituters)" --option trusted-public-keys "$(setting trusted-public-keys)" "$config.system.build.toplevel"

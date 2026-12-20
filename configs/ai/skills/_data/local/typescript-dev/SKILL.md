@@ -1,6 +1,6 @@
 ---
 name: typescript-dev
-description: Write, restructure, and review TypeScript. Covers naming identifiers the way Google's TypeScript style guide does, except that nothing is CONSTANT_CASE, and grouping source and test files into folders by responsibility instead of one flat directory. Use when writing, reviewing, or reorganizing TypeScript, including naming variables, constants, functions, parameters, properties, classes, interfaces, types, enums, type parameters, and import aliases, adding a module, and moving files between folders.
+description: Write, restructure, and review TypeScript. Covers naming identifiers the way Google's TypeScript style guide does, except that nothing is CONSTANT_CASE, grouping source and test files into folders by responsibility instead of one flat directory, and choosing Valibot, Zod, or built-in string methods over regular expressions. Use when writing, reviewing, or reorganizing TypeScript, including naming variables, constants, functions, parameters, properties, classes, interfaces, types, enums, type parameters, and import aliases, validating data or matching strings, adding a module, and moving files between folders.
 ---
 
 # TypeScript dev
@@ -26,8 +26,13 @@ Group modules into folders by what they are responsible for, the way a frontend 
 - Tests follow their modules. A separate test tree mirrors the source folders and keeps shared helpers at its root; a test beside its module moves with it.
 - When moving a file, update every reference to its path, including the ones the type checker does not see: path strings in scripts, CI workflows, and docs.
 
+## Validation and string matching
+
+- Avoid regular expressions when `valibot`, `zod`, or composed built-in JavaScript string methods (such as `startsWith`, `endsWith`, `includes`, and `split`) can handle the check with comparable performance, preferring `valibot` > `zod` > built-in string methods in that order.
+- Prefer `valibot` over `zod` when `valibot` can be used and ecosystem support is comparable, especially when bundle size benefits from tree-shaking.
+
 ## Where it applies
 
-- A project's own naming and layout conventions, documented or consistently followed, take precedence; use this skill where the project leaves them open, or when the user asks to move code to it. One flat directory of modules is not a layout convention: a new module still goes in a folder, and the existing ones move when the user asks.
+- A project's own naming, layout, and validation library conventions, documented or consistently followed, take precedence; use this skill where the project leaves them open, or when the user asks to move code to it. One flat directory of modules is not a layout convention: a new module still goes in a folder, and the existing ones move when the user asks.
 - Names fixed outside the code keep their spelling: environment variables, JSON, wire, and config fields, exports a framework looks up by name, third-party APIs, and generated code.
 - Files whose paths are fixed outside the code stay where they are: entry points a bundler config or package manifest names, since moving one can change a published path, and files a framework or tool finds by location.

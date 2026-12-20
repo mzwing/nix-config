@@ -34,6 +34,7 @@ in {
             experimental-features = [
               "nix-command"
               "flakes"
+              "ca-derivations"
             ];
             substituters = let
               reachable = lib.subtractLists config.mzwing.nix.unreachableSubstituters;

@@ -143,6 +143,7 @@ in {
             ${agentContext.delegation}
           ''
           (lib.mkIf (hasSoftware "jujutsu") (builtins.readFile ./_data/swarm-jj.md))
+          (lib.mkIf (hasSoftware "omp") (builtins.readFile ./_data/security-perf-review.md))
         ];
         # agy checks permissions after rtk's hook has rewritten `git push` to `rtk git push`
         permissions.deny =
@@ -160,6 +161,10 @@ in {
           toolPermission = "always-proceed";
           allowNonWorkspaceAccess = true;
           enableTerminalSandbox = false;
+          orchestrator = {
+            planner = "gemini-4-carbon-medium";
+            executor = "gemini-helium-xhigh";
+          };
           statusLine = {
             type = "command";
             command = lib.getExe pkgs.nur.repos.mzwing.agy-hud;
