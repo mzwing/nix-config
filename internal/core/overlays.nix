@@ -20,6 +20,10 @@ in {
           inherit (xyenonMagpie) goModules;
           tags = (old.tags or []) ++ ["grpcnotrace"];
         };
+        tree-sitter-narra = inputs.tree-sitter-narra.packages.${sys}.default;
+        grammarsScope = prev.tree-sitter.grammarsScope.overrideScope (_: _: {
+          inherit tree-sitter-narra;
+        });
       in
         reusable.packagesFor final
         // {
@@ -46,7 +50,18 @@ in {
               pname = "magpie-cli";
             });
           baton = inputs.baton.packages.${sys}.default;
+          nox = inputs.nox.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
+          inherit tree-sitter-narra;
+          tree-sitter = prev.tree-sitter.overrideAttrs (old: {
+            passthru =
+              old.passthru
+              // {
+                inherit grammarsScope;
+                inherit (grammarsScope) allGrammars withPlugins;
+              };
+          });
+          zed-narra = inputs.zed-narra.packages.${sys}.default;
           llama-cpp =
             if isDarwin
             then

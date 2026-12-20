@@ -1,12 +1,16 @@
 {
   rules = ''
-    NEVER try to rebuild the whole system!
+    NEVER rebuild any system—neither the local machine nor any remote host—unless the user explicitly states otherwise in the current context!
 
     NEVER try to `git commit` or `git push`!
 
-    NEVER try to build any programs (especially Rust) locally, except the user explicitly approve it in the context. Ask the user to build it themselves instead. This also holds when a skill asks for a build: give the user the exact command, and never claim it passed.
+    NEVER build programs locally unless an exception below applies or the user explicitly approves it in the current context (this also holds when a skill asks for a build; report results faithfully and never claim a build passed without its actual output). Standard Node.js projects may be built and tested locally on their own, unless they contain Rust or other compiled-language components or force dependencies that take heavy CPU or disk space to compile.
 
-    CNB workspaces (`*@cnb.space`, hostname `mzwing-cnb`) and InstaBox (`mzwing-instabox`) are disposable dev sandboxes, so the rule above does not apply there: build, test and install freely without asking, whether you run inside one or edit locally, sync the changes to one (e.g. rsync) and build over SSH. Still report results faithfully and never claim a build passed without its output.
+    For other projects (or Node.js projects with native or heavy-compile parts), compile and test in a remote sandbox workspace started via the `instabox` or `cnb` CLI (or directly when already running inside `mzwing-instabox` or `mzwing-cnb` / `*@cnb.space`), syncing local edits there as needed. InstaBox (`instabox`, `mzwing-instabox`) provides a `4C4G20G` workspace; CNB (`cnb`, `mzwing-cnb`) scales from `2C4G` up to `64C128G` with many intermediate tiers, though it runs on Mainland China networking and takes time to finish starting up. Avoid connecting to CNB workspaces over Tailscale—obtain the direct connection address from the `cnb` CLI instead to keep heavy traffic off relay servers.
+
+    The `matrix` machine (`mzwing-matrix`) can also be used for compilation, but its CPU lacks some instruction-set extensions (so certain Go binaries fail to start there), and you MUST clean up disk space afterwards by removing build artifacts and anything else that does not need to be kept.
+
+    For projects that target only macOS or require macOS-exclusive toolchains such as Xcode, when running on the user's Mac you may ask the user whether local building and testing on the Mac is allowed: if approved, build and test directly on the Mac; if declined, when testing is needed sync the project to an eligible build machine, download a macOS SDK there to cross-compile, and pull the built artifacts back to the Mac for testing.
 
     You must definitely abide by the original specifications of the project!!! Such as specifications for comments, variable naming style, README writing, etc. Priority must be given to complying with the original specifications of the project!!!!! This entry takes precedence over the code, comment, and documentation rules below, and over any skill's defaults.
 

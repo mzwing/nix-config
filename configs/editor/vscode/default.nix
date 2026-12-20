@@ -67,8 +67,8 @@
       mzwing.ci.packages = [
         pkgs.alejandra
         pkgs.nixd
+        pkgs.nox
         pkgs.tix
-        pkgs.nur.repos.mzwing.narra
         pkgs.vscode-extensions.vadimcn.vscode-lldb
       ];
       programs = lib.mkMerge [

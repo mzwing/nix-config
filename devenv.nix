@@ -21,7 +21,6 @@
     ruff
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.tix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system}.cnb-cli-rust
   ];
 
   files = let

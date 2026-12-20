@@ -58,8 +58,19 @@
             pkgs.alejandra
             pkgs.nginx-language-server
             pkgs.nixd
+            pkgs.nox
             pkgs.tix
+            pkgs.zed-narra
           ];
+          # Zed indexes every directory under installed/, so a .bak sibling would collide on extension id
+          home.file."Library/Application Support/Zed/extensions/installed/narra" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+            source = pkgs.zed-narra;
+            force = true;
+          };
+          xdg.dataFile."zed/extensions/installed/narra" = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
+            source = pkgs.zed-narra;
+            force = true;
+          };
           programs.zed-editor = {
             enable = true;
             extensions =
@@ -177,6 +188,7 @@
                   initialization_options = nixLsp.tixInitOptions;
                 };
                 nginx.binary.path = lib.getExe pkgs.nginx-language-server;
+                nox.binary.path = lib.getExe pkgs.nox;
               };
               prettier.allowed = true;
               languages =

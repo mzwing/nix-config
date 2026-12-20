@@ -103,12 +103,12 @@ in {
             executor = {
               model = "magpie/auto/gpt-6.1-terra";
               thinking = "xhigh";
-              instructions = "In a Rust project, never ask the developer to compile Rust code unless the brief says the user explicitly authorized it through the coordinator.";
+              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never ask the developer to rebuild the local or any remote system or run a local build that requires user approval unless the brief (or a coordinator answer) states that the user explicitly authorized it; use task_ask when running on the user's Mac for a macOS-only or Xcode project whose brief has not yet recorded whether to build locally or cross-compile remotely with a macOS SDK.";
             };
             developer = {
               model = "magpie/auto/gpt-6.1-terra";
               thinking = "xhigh";
-              instructions = "Never rebuild the whole system. In a Rust project, never compile Rust code, whether with cargo build, check, clippy, test, run or anything like them, unless the brief says the user explicitly authorized it through the coordinator. In other projects, run checks, tests and builds on your own. These rules override the general rule on building.";
+              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild the local or any remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise offload compilation to instabox, cnb (via direct CLI address rather than Tailscale), or mzwing-matrix (cleaning up temporary artifacts and disk space afterwards) as AGENTS.md specifies.";
             };
             reviewer = {
               model = "magpie/auto/gpt-6.2-sol";

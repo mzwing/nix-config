@@ -49,6 +49,11 @@ nixos-anywhere host target *flags:
 nspawn-install host target machines_dir='/var/lib/machines':
   bash scripts/nspawn-install.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{machines_dir}}'
 
+# Wake or start the InstaBox sandbox if needed, rebuild mzwing-instabox once SSH stabilizes, and re-suspend if it was sleeping
+[group('nixos')]
+instabox action='switch' debug='' sandbox='':
+  bash scripts/instabox-rebuild.sh '{{flake_ref}}' '{{action}}' '{{debug}}' '{{sandbox}}'
+
 [group('openwrt')]
 openwrt-hosts:
   @nix --accept-flake-config --quiet eval --raw {{flake_ref}}#lib.openwrtHosts \

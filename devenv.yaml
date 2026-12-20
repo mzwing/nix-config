@@ -4,8 +4,6 @@ inputs:
     url: github:cachix/devenv-nixpkgs/rolling
   agenix:
     url: github:ryantm/agenix
-  nur-packages:
-    url: github:mzwing/nur-packages
   tix:
     url: github:JRMurr/tix
     inputs:

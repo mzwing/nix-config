@@ -3,6 +3,8 @@
     system = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
         devbox
+        nur.repos.mzwing.cnb-cli-rust
+        nur.repos.mzwing.instabox
         tokei
       ];
     };

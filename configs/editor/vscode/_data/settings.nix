@@ -157,7 +157,7 @@ in {
 
   narra = {
     "[narra]"."editor.defaultFormatter" = "zsol.vscode-glspc";
-    "glspc.server.command" = lib.getExe pkgs.nur.repos.mzwing.narra;
+    "glspc.server.command" = lib.getExe pkgs.nox;
     "glspc.server.commandArguments" = ["lsp"];
     "glspc.server.languageId" = ["narra"];
   };

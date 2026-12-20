@@ -25,11 +25,16 @@ case "${debug}" in
     ;;
 esac
 
+ssh_opts=()
+if [[ -n "${NIX_SSHOPTS:-}" ]]; then
+  read -r -a ssh_opts <<<"${NIX_SSHOPTS}"
+fi
+
 flake_path="$(nix flake prefetch --json "${flake_ref}" | jq -r .storePath)"
 nix copy --to "ssh-ng://${target}" "$flake_path"
 # No --accept-flake-config: flake.nix's China-first bootstrap list would replace the host's own substituters.
 # -t so Ctrl-C or a dropped connection also stops the rebuild on the host; TERM=dumb keeps nix from asking about the flake's nixConfig on that terminal.
-ssh -t -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "${target}" TERM=dumb nixos-rebuild \
+ssh "${ssh_opts[@]}" -t -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "${target}" TERM=dumb nixos-rebuild \
   --flake "path:$flake_path#${host}" \
   --show-trace \
   "${flags[@]}" \
