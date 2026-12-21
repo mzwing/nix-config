@@ -43,6 +43,7 @@
       "development/wakatime"
       "editor/neovim"
       "editor/vscode"
+      "editor/winc"
       "editor/zed"
       "games/heroic"
       "games/pvz"
