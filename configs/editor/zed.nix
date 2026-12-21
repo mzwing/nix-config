@@ -236,8 +236,8 @@
             };
             userKeymaps = lib.optionals (hasSoftware "jujutsu") [
               {
-                context = "Workspace";
-                bindings."ctrl-shift-j" = [
+                use_key_equivalents = true;
+                bindings."alt-shift-j" = [
                   "task::Spawn"
                   {
                     task_name = "jjui";
@@ -263,6 +263,8 @@
                   allow_concurrent_runs = false;
                   reveal_target = "center";
                   hide = "on_success";
+                  show_summary = false;
+                  show_command = false;
                 }
               ];
             installRemoteServer = !pkgs.stdenv.hostPlatform.isDarwin;
