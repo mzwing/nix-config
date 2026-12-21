@@ -4,10 +4,10 @@ let
   flake = builtins.getFlake "git+file://${toString ../.}";
   inherit (flake.legacyPackages."x86_64-linux".ci) byOutputPath bySystem;
 
-  scheduled = builtins.getEnv "TARGETS";
-  targets = builtins.fromJSON scheduled;
+  targetsFile = builtins.getEnv "TARGETS_FILE";
+  targets = builtins.fromJSON (builtins.readFile targetsFile);
   systems = builtins.fromJSON (builtins.getEnv "BUILD_SYSTEMS");
 in
-  if scheduled != ""
+  if targetsFile != ""
   then map (target: byOutputPath.${target.outputPath}) targets
   else builtins.concatMap (system: bySystem.${system} or []) systems

@@ -2,7 +2,5 @@
 # Every source-built package this repository caches, for mzwing/nix-actions' distributed-build workflow
 set -euo pipefail
 
-# Same contents whichever system you read it from; this job runs on x86_64-linux.
-# Assign before printing: inside `printf ... "$(nix eval)"` a failed eval still exits 0, so the step goes green with an empty output and the failure only surfaces later as a JSON parse error in plan-builds.
-targets="$(nix eval --json '.#legacyPackages.x86_64-linux.ci.targets')"
-printf 'targets=%s\n' "${targets}" >>"${GITHUB_OUTPUT}"
+# Same contents whichever system you read it from; this job runs on x86_64-linux
+nix eval --json '.#legacyPackages.x86_64-linux.ci.targets' >"$1"
