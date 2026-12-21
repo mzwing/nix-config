@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-QhCMht37LtG1EdUqUo7s4/eRik9xMhMqnQ+bXvpvcMY=",
+        "hash": "sha256-W42OjX2NDFh1vtBZnC1tGPCUchQ27LOsKGlVBvW5+ic=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "e81fa767f5e88850d882cca96a945b82c8c2d3e4",
+        "revision": "306a4ddd9f3711ad28d3707208ce1066ba45b353",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/e81fa767f5e88850d882cca96a945b82c8c2d3e4.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/306a4ddd9f3711ad28d3707208ce1066ba45b353.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
