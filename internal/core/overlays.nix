@@ -8,7 +8,6 @@ in {
       inputs.js-toolchain-overlay.overlays.default
       inputs.qiuchenly-cli.overlays.default
       inputs.incipit.overlays.default
-      inputs.llama-cpp.overlays.default
       reusable.overlays.default
       (final: prev: let
         sys = final.stdenv.hostPlatform.system;
@@ -62,14 +61,16 @@ in {
               };
           });
           zed-narra = inputs.zed-narra.packages.${sys}.default;
-          llama-cpp =
+          llama-cpp-mzwing = let
+            pkg = inputs.llama-cpp.packages.${sys}.default;
+          in
             if isDarwin
             then
-              prev.llama-cpp.overrideAttrs {
+              pkg.overrideAttrs {
                 # package.nix forces GGML_NATIVE=OFF (M1 baseline), skipping ARMv8.6 BFDOT/i8mm and M4 SME
                 env.NIX_CFLAGS_COMPILE = "-mcpu=apple-m4";
               }
-            else prev.llama-cpp;
+            else pkg;
           git-cow = final.nur.repos.mzwing.git-cow;
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};

@@ -2,8 +2,6 @@
 
 My nix config for macOS and NixOS.
 
-The NixOS Desktop part is under construction.
-
 Reference welcome, but my config is not intended to be used as a template for your own config. It is highly opinionated and tailored to my personal preferences and workflow.
 
 ## Structure

@@ -24,6 +24,7 @@ in {
       mzwing
       hosts.mzwing-cnb
       hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-matrix
     ];
   };
@@ -56,6 +57,7 @@ in {
       mzwing
       hosts.mzwing-cnb
       hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-matrix
     ];
   };
@@ -85,6 +87,7 @@ in {
       mzwing
       hosts.mzwing-cnb
       hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-matrix
     ];
   };
@@ -131,6 +134,16 @@ in {
     recipients = ownedBy "mzwing-instabox";
   };
 
+  "lenovo-legion/paseo/password" = {
+    file = ./lenovo-legion/paseo/password.age;
+    recipients = ownedBy "mzwing-lenovo-legion";
+  };
+
+  "lenovo-legion/uptarn/token" = {
+    file = ./lenovo-legion/uptarn/token.age;
+    recipients = ownedBy "mzwing-lenovo-legion";
+  };
+
   "matrix/magpie/mzwing-azure" = {
     file = ./matrix/magpie/mzwing-azure.age;
     recipients = ownedBy "mzwing-matrix";
@@ -175,23 +188,23 @@ in {
   # The sing-box client's, like subs-check/* below. The Mac reads them with the mzwing key, and every NixOS host whose mzwing.sing-box.role is client belongs on these lists.
   "sing-box/api-secret" = {
     file = ./sing-box/api-secret.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "sing-box/clash-api-secret" = {
     file = ./sing-box/clash-api-secret.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   # sing-box/client/<name>: a whole sing-box fragment merged into every client profile, whose outbounds and endpoints join `proxy`.
   "sing-box/client/mzwing-azure-naive" = {
     file = ./sing-box/client/mzwing-azure-naive.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "sing-box/client/mzwing-lycheen-us-naive" = {
     file = ./sing-box/client/mzwing-lycheen-us-naive.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   # sing-box/<server>/inbounds: that server's proxy inbounds as a whole sing-box fragment, ports included.
@@ -208,23 +221,23 @@ in {
   # YAML merged over data/subs-check/config.yaml: the subscriptions and sub-store-path.
   "subs-check/config" = {
     file = ./subs-check/config.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   # subs-check/self/<name>: a Clash node list checked alongside the subscriptions
   "subs-check/self/mzwing-azure" = {
     file = ./subs-check/self/mzwing-azure.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "subs-check/self/mzwing-lycheen-us" = {
     file = ./subs-check/self/mzwing-lycheen-us.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "subs-check/self/sci" = {
     file = ./subs-check/self/sci.age;
-    recipients = [mzwing hosts.mzwing-matrix];
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "syncthing/mzwing-MacBook-Pro" = {
@@ -252,6 +265,11 @@ in {
     recipients = ownedBy "mzwing-instabox";
   };
 
+  "syncthing/mzwing-lenovo-legion" = {
+    file = ./syncthing/mzwing-lenovo-legion.age;
+    recipients = ownedBy "mzwing-lenovo-legion";
+  };
+
   "syncthing/mzwing-lycheen-us" = {
     file = ./syncthing/mzwing-lycheen-us.age;
     recipients = ownedBy "mzwing-lycheen-us";
@@ -271,6 +289,7 @@ in {
       hosts.mzwing-cnb
       hosts.mzwing-huaweicloud-gz
       hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-lycheen-us
       hosts.mzwing-matrix
     ];
@@ -304,6 +323,7 @@ in {
       mzwing
       hosts.mzwing-azure
       hosts.mzwing-huaweicloud-gz
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-lycheen-us
       hosts.mzwing-matrix
     ];
@@ -315,6 +335,7 @@ in {
       mzwing
       hosts.mzwing-cnb
       hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
       hosts.mzwing-matrix
     ];
   };

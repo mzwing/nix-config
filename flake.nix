@@ -90,6 +90,11 @@
     # No `follows`, so uptarn-agent matches cache.so1ve.dev's build
     uptarn.url = "github:so1ve/uptarn";
 
+    # No `follows` either, so these match cache.so1ve.dev's builds
+    latchshot.url = "github:so1ve/latchshot";
+    relvi.url = "github:so1ve/relvi";
+    xwayclip.url = "github:so1ve/xwayclip";
+
     # No `follows`, so the server matches nix-cache.service.mzwing.eu.org's build
     alpha-persei-cluster.url = "github:MZWNET/Alpha-Persei-Cluster";
 

@@ -1,0 +1,5 @@
+workspace "main"
+workspace "dev"
+workspace "browser"
+workspace "game"
+workspace "music"

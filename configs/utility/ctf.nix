@@ -1,7 +1,7 @@
 {
   mzwing.configs."utility/ctf" = {
     nixos = {pkgs, ...}: {
-      environment.systemPackages = with pkgs.nur.repos.mzwing.packages; [
+      environment.systemPackages = with pkgs.nur.repos.mzwing; [
         wsrx
         wsrx-desktop
       ];

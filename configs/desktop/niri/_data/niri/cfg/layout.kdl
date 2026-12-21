@@ -1,0 +1,27 @@
+layout {
+    gaps 10
+    background-color "transparent"
+    always-center-single-column
+    center-focused-column "on-overflow"
+
+    default-column-width {
+        proportion 0.75
+    }
+
+    preset-column-widths {
+        proportion 0.38
+        proportion 0.5
+        proportion 0.75
+        proportion 0.92
+    }
+
+    focus-ring {
+        width 2
+        active-color "#4c9aff"
+        inactive-color "#3a3d45"
+    }
+
+    border {
+        off
+    }
+}

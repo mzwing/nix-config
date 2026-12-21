@@ -10,7 +10,7 @@
     };
     nixos = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
-        motrix-next
+        rayburst
         nur.repos.so1ve.baidunetdisk
       ];
     };

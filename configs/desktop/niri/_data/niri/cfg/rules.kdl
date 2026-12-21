@@ -1,0 +1,81 @@
+window-rule {
+    match is-window-cast-target=true
+
+    focus-ring {
+        active-color "#e01b24"
+        inactive-color "#7d0d2d"
+    }
+}
+
+window-rule {
+    match app-id=r#"^QQ$"#
+    match app-id=r#"^wechat$"#
+    match app-id=r#"^wemeet$"#
+    match app-id=r#"^com\.alibabainc\.dingtalk$"#
+
+    open-on-workspace "main"
+}
+
+window-rule {
+    match app-id=r#"^QQ$"# title=r#"聊天记录$"#
+
+    open-floating true
+}
+
+window-rule {
+    // QQ's untitled screenshot overlay assumes it covers the full output
+    match app-id=r#"^QQ$"# title=r#"^$"#
+
+    open-fullscreen true
+}
+
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    match app-id=r#"^dev\.zed\.Zed$"#
+
+    draw-border-with-background false
+    open-on-workspace "dev"
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"^code$"#
+    match app-id=r#"^VSCodium$"#
+    match app-id=r#"^antigravity$"#
+
+    open-on-workspace "dev"
+    open-maximized-to-edges true
+}
+
+window-rule {
+    match app-id=r#"^(zen|zen-beta)$"#
+    match app-id=r#"^chromium-browser$"#
+
+    open-on-workspace "browser"
+    open-focused true
+    open-maximized-to-edges true
+}
+
+window-rule {
+    match app-id=r#"^Bitwarden$"#
+    match app-id=r#"^winboat$"#
+    match app-id=r#"(?i)^xfreerdp$"#
+
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^steam$"#
+    exclude app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    match app-id=r#"^gamescope$"#
+
+    open-on-workspace "game"
+}
+
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+
+    open-floating true
+    open-focused false
+    default-floating-position x=16 y=16 relative-to="bottom-right"
+}

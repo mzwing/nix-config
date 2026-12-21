@@ -25,6 +25,10 @@
       address = "tcp://mzwing-instabox:22000";
       repos = ["MZWNET/baton" "mzwing/nix-config" "mzwing/nox" "mzwing/tree-sitter-narra" "mzwing/zed-narra"];
     };
+    mzwing-lenovo-legion = {
+      id = "ZV4BQ3N-RCIWZ2S-F2DXONR-YSZI2BH-U7646IA-57CPBXC-KJUBK3V-CWK6JA2";
+      address = "tcp://mzwing-lenovo-legion:22000";
+    };
     mzwing-lycheen-us = {
       id = "SL7WS7Y-RTGHYVU-MRX6HP2-UPWPRXQ-DTJSG4L-ZVERR64-SWRQFLG-K45AJQB";
       address = "tcp://mzwing-lycheen-us:22000";

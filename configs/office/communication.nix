@@ -9,7 +9,7 @@
         qq
         wechat
         wemeet
-        nur.repos.xddxdd.dingtalk
+        nur.repos.so1ve.dingtalk
       ];
     };
     darwin.homebrew = {

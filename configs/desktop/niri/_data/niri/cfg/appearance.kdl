@@ -1,0 +1,24 @@
+blur {
+    passes 2
+    offset 2.5
+    noise 0.02
+    saturation 1.05
+}
+
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Keep wallpapers stationary in the overview and during workspace switches
+layer-rule {
+    match namespace="^noctalia-wallpaper"
+    place-within-backdrop true
+}
+
+// Avoid a second shadow over the shell wallpaper in overview
+overview {
+    workspace-shadow {
+        off
+    }
+}

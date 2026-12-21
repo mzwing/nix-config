@@ -1,0 +1,5 @@
+output "eDP-1" {
+    scale 1.0
+    position x=0 y=0
+    // Change scale to 1.25 if 1080p at 15.6" feels too small
+}

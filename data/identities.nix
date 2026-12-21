@@ -19,6 +19,8 @@
     mzwing-huaweicloud-gz = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINFsTKkd54S65FTuvtE/NFDCCJFvN1h/OvWk5WJsjHSW root@hcss-ecs-ec93";
     # Not its sshd key either: made once at ~/.ssh/agenix inside the container, and it never leaves there
     mzwing-instabox = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFDSJYX9nf1Sbhr/U61a3XQjvp0HpojqcFd/JIIn8RC root@mzwing-instabox";
+    # Not its sshd key: pre-generated at /home/mzwing/.ssh/agenix for install-time injection
+    mzwing-lenovo-legion = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGMA8PKVeC2pyb6CcJj97HijTkIle3cS7ZUE0TdEaXrR root@mzwing-lenovo-legion";
     mzwing-lycheen-us = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBeVV5WX9pgH5iUCUtTggM3ufxOm1sblo8eoYGJJpsHU root@lycheen.server.mzwing.eu.org";
     # Not its sshd key: made with nixos-anywhere's install at /home/mzwing/.ssh/agenix, which both agenixes decrypt with
     mzwing-matrix = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILA12//xGompHlok00537uLWGn1+GQKdMquIWW9lpv3c root@mzwing-matrix";

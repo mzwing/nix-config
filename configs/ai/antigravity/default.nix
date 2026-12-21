@@ -75,7 +75,10 @@ in {
         };
         packages =
           [pkgs.rtk]
-          ++ lib.optional (pkgs.stdenv.hostPlatform.isLinux && type == "desktop") inputs.llm-agents.packages.${system}.antigravity-hub;
+          ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && type == "desktop") [
+            inputs.llm-agents.packages.${system}.antigravity-hub
+            pkgs.antigravity-ide
+          ];
       };
       programs.antigravity-cli = {
         enable = true;

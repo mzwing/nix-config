@@ -1,0 +1,23 @@
+input {
+    keyboard {
+        xkb {
+        }
+
+        repeat-delay 350
+        repeat-rate 40
+
+        numlock
+    }
+
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+    }
+
+    mouse {
+    }
+
+    focus-follows-mouse max-scroll-amount="0%"
+    workspace-auto-back-and-forth
+}

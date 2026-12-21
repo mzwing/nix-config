@@ -1,0 +1,11 @@
+binds {
+    F9 {
+        spawn "sh" "-c" r#"mkdir -p "$HOME/Pictures/Screenshots" && latchshot --prefer-crop -o "$HOME/Pictures/Screenshots/capture-$(date +%Y-%m-%d_%H-%M-%S).png" -c"#
+    }
+    Print {
+        spawn "sh" "-c" r#"mkdir -p "$HOME/Pictures/Screenshots" && latchshot --prefer-crop -o "$HOME/Pictures/Screenshots/capture-$(date +%Y-%m-%d_%H-%M-%S).png" -c"#
+    }
+    Mod+Shift+S {
+        spawn "sh" "-c" r#"mkdir -p "$HOME/Pictures/Screenshots" && latchshot --prefer-crop -o "$HOME/Pictures/Screenshots/capture-$(date +%Y-%m-%d_%H-%M-%S).png" -c"#
+    }
+}

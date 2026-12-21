@@ -1,0 +1,134 @@
+[shell]
+# Niri has no desktop environment authentication agent of its own
+polkit_agent = true
+
+[shell.greeter_sync]
+auto_sync = true
+
+[shell.launcher]
+categories = true
+compact = true
+auto_paste = true
+
+[brightness]
+enable_ddcutil = true
+
+[lockscreen]
+enabled = true
+
+[idle]
+pre_action_fade_seconds = 2
+
+[idle.behavior.lock]
+timeout = 600
+action = "lock"
+enabled = true
+
+[idle.behavior.screen-off]
+timeout = 660
+action = "screen_off"
+enabled = true
+
+[idle.behavior.suspend]
+timeout = 1800
+action = "command"
+command = "if ! systemd-ac-power; then noctalia msg session lock-and-suspend; fi"
+enabled = true
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "top"
+thickness = 32
+margin_edge = 4
+background_opacity = 0.72
+compositor_blur = true
+padding = 10
+capsule = true
+capsule_fill = "#302D33CC"
+capsule_opacity = 1.0
+capsule_padding = 6
+capsule_thickness = 0.80
+
+start = ["group:system-monitor"]
+center = ["workspaces"]
+end = [
+  "tray",
+  "privacy",
+  "media",
+  "network",
+  "volume",
+  "battery",
+  "clock",
+  "notifications",
+  "session",
+]
+
+[[bar.default.capsule_group]]
+id = "system-monitor"
+members = ["cpu", "temp", "ram", "net-up", "net-down"]
+fill = "#302D33CC"
+
+[dock]
+enabled = true
+position = "bottom"
+margin_edge = 6
+radius = 18
+icon_size = 46
+background_opacity = 0.78
+compositor_blur = true
+magnification = true
+magnification_scale = 1.4
+show_running = true
+smart_auto_hide = false
+reserve_space = true
+pinned = [
+  "zen-beta",
+  "chromium-browser",
+  "com.mitchellh.ghostty",
+  "codium",
+  "dev.zed.Zed",
+  "org.gnome.Nautilus",
+]
+
+[widget.workspaces]
+style = "focus_hint"
+labels_only_when_occupied = true
+focused_output_only = true
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.net-up]
+type = "sysmon"
+stat = "net_tx"
+
+[widget.net-down]
+type = "sysmon"
+stat = "net_rx"
+
+[widget.clock]
+tooltip_format = "{:%A, %Y-%m-%d}"
+
+[widget.media]
+hide_when_no_media = true
+hide_artist = false
+max_length = 180
+art_size = 18
+title_scroll = "always"
+
+[widget.privacy]
+hide_inactive = true
+
+[widget.network]
+show_label = false
+
+[widget.volume]
+show_label = false
+
+[control_center]
+sidebar = "full"
+sidebar_section = "full"
+hidden_tabs = ["weather", "screen-time"]

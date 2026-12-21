@@ -1,0 +1,13 @@
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+debug {
+    // Allow tray icons and notifications to activate target windows
+    honor-xdg-activation-with-invalid-serial
+
+    // Work around focus tracking bugs in Chromium/Electron apps
+    deactivate-unfocused-windows
+}

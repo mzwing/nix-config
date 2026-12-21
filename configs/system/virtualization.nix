@@ -7,11 +7,18 @@
         casks = ["orbstack"];
       };
     };
-    # TODO: complete podman configuration
     nixos = {pkgs, ...}: {
-      virtualisation.vmware.host = {
-        enable = true;
-        extraPackages = [pkgs.ntfs3g];
+      virtualisation = {
+        podman = {
+          enable = true;
+          dockerCompat = true;
+          defaultNetwork.settings.dns_enabled = true;
+          extraPackages = [pkgs.docker-compose];
+        };
+        containers = {
+          containersConf.settings.engine.compose_warning_logs = false;
+          registries.settings.unqualified-search-registries = ["docker.io"];
+        };
       };
     };
     home = {

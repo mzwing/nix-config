@@ -6,7 +6,7 @@
         nur.repos.mzwing.hfd
         nur.repos.mzwing.stable-diffusion-cpp
         defuddle
-        llama-cpp
+        llama-cpp-mzwing
       ];
     };
     darwin.homebrew.brews = [
