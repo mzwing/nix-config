@@ -76,12 +76,6 @@
         "url": "https://cdn.jsdelivr.net/gh/lyc8503/sing-box-rules@rule-set-geosite/geosite-google.srs"
       },
       {
-        "tag": "geosite-bytedance",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://cdn.jsdelivr.net/gh/lyc8503/sing-box-rules@rule-set-geosite/geosite-bytedance.srs"
-      },
-      {
         "tag": "geosite-tencent",
         "type": "remote",
         "format": "binary",

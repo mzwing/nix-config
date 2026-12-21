@@ -62,19 +62,14 @@ in {
           ];
           preferLocalBuild = true;
         } ''
-          for srs in \
-            "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-cn.srs" \
-            "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-bytedance.srs"
-          do
-            sing-box rule-set decompile "$srs" -o "$TMPDIR/decompiled.json"
-            jq -r '
-              .. | objects |
-              ((.domain // [])[] | "full:" + .),
-              ((.domain_suffix // [])[] | sub("^\\."; "") | select(length > 0) | "domain:" + .),
-              ((.domain_keyword // [])[] | "keyword:" + .),
-              ((.domain_regex // [])[] | "regexp:" + .)
-            ' "$TMPDIR/decompiled.json"
-          done | sort -u > "$out"
+          sing-box rule-set decompile "${pkgs.sing-geosite}/share/sing-box/rule-set/geosite-cn.srs" -o "$TMPDIR/decompiled.json"
+          jq -r '
+            .. | objects |
+            ((.domain // [])[] | "full:" + .),
+            ((.domain_suffix // [])[] | sub("^\\."; "") | select(length > 0) | "domain:" + .),
+            ((.domain_keyword // [])[] | "keyword:" + .),
+            ((.domain_regex // [])[] | "regexp:" + .)
+          ' "$TMPDIR/decompiled.json" | sort -u > "$out"
 
           test -s "$out"
         '';

@@ -266,7 +266,6 @@
           "geosite-netflix",
           "geosite-disney",
           "geosite-youtube",
-          "geosite-bytedance",
           "geosite-bahamut",
           "geosite-spotify"
         ],
@@ -317,13 +316,6 @@
         ],
         "action": "route",
         "outbound": "youtube"
-      },
-      {
-        "rule_set": [
-          "geosite-bytedance"
-        ],
-        "action": "route",
-        "outbound": "tiktok"
       },
       {
         "rule_set": [

@@ -145,7 +145,6 @@
             --outbound-group 'youtube=\bYT\b' \
             --outbound-group 'netflix=\bNF\b' \
             --outbound-group 'disney=D\+' \
-            --outbound-group 'tiktok=\bTK\b' \
             -o "$work/outbounds.json"
 
           # Upgrade urltest groups to Hiddify goal-based balancers (Most stable for AI, Streaming for media, Fastest for region/default) and pin legacy VMess nodes to TCP since they drop UDP except DNS
@@ -153,7 +152,7 @@
             def balancer_goal($group):
               if ($group | IN("openai", "gemini", "copilot")) then
                 { tolerance_ratio: 1 }
-              elif ($group | IN("youtube", "netflix", "disney", "tiktok")) then
+              elif ($group | IN("youtube", "netflix", "disney")) then
                 { tolerance_ratio: 0.3, jitter_weight: 1 }
               else
                 { delay_acceptable_ratio: 2, tolerance_ratio: 0.2 }
