@@ -50,7 +50,10 @@ in {
       };
 
       # Replies to the TUN arrive on an interface the main table doesn't route their source through.
-      networking.firewall.checkReversePath = "loose";
+      networking.firewall = {
+        checkReversePath = "loose";
+        allowedUDPPorts = lib.catAttrs "listen_port" (settings.endpoints or []) ++ lib.catAttrs "relay_server_port" (settings.endpoints or []);
+      };
 
       # networkd otherwise deletes the routes and ip rules auto_route and the tailscale endpoint add whenever it starts or reconfigures a link
       systemd.network.config.networkConfig = {

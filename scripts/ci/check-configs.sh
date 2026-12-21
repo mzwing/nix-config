@@ -55,7 +55,7 @@ while IFS= read -r file; do
   while IFS= read -r match_line; do
     printf '::error file=%s::forbidden personal/repo path reference in reusable modules/: %s\n' "${file}" "${match_line}"
     status=1
-  done < <(grep -En '(data/|secrets/|internal/|platforms/|configs/|hosts/|mzwing\.eu\.org)' "${file}" || true)
+  done < <(grep -En '(^|[^[:alnum:]_-])(data/|secrets/|internal/|platforms/|configs/|hosts/|mzwing\.eu\.org)' "${file}" || true)
 done < <(git ls-files 'modules/*')
 
 if ((status == 0)); then

@@ -21,6 +21,24 @@
         "server": "100.83.106.100",
         "server_port": 53,
         "detour": "mzwing-tailscale-endpoint"
+      },
+      {
+        "type": "group",
+        "tag": "dns-domestic",
+        "mode": "parallel",
+        "servers": [
+          "dns-matrix",
+          "dns-huaweicloud"
+        ]
+      },
+      {
+        "type": "group",
+        "tag": "dns-overseas",
+        "mode": "parallel",
+        "servers": [
+          "dns-azure",
+          "dns-lycheen"
+        ]
       }
     ]
   }

@@ -5,6 +5,7 @@
       "tag": "mzwing-tailscale-endpoint",
       "domain_resolver": "dns-bootstrap",
       "accept_routes": true,
+      "listen_port": 41641,
       "exit_node": "mzwing-matrix"
     }
   ]

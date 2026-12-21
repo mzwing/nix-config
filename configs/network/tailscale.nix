@@ -1,6 +1,5 @@
 let
-  relayPort = 40000;
-  inherit (import ../../data/tailscale.nix) userspaceProxy;
+  inherit (import ../../data/tailscale.nix) listenPort relayPort userspaceProxy;
 in {
   mzwing.configs."network/tailscale" = {
     managesNixPackage = true;
@@ -9,6 +8,7 @@ in {
       hasSoftware,
       hostname,
       lib,
+      pkgs,
       secrets,
       type,
       username,
@@ -18,6 +18,7 @@ in {
         {
           services.tailscale = {
             enable = true;
+            port = listenPort;
             openFirewall = true;
             disableUpstreamLogging = true;
           };
@@ -34,13 +35,17 @@ in {
               "--advertise-tags=tag:server"
               "--accept-dns=false"
             ];
-            extraSetFlags = ["--relay-server-port=${toString relayPort}"];
+            relayServerPort = relayPort;
           };
           systemd.services.tailscaled-autoconnect = {
             wants = ["network-online.target"];
             after = ["network-online.target"];
           };
-          networking.firewall.allowedUDPPorts = [relayPort];
+          systemd.services.tailscaled-set = {
+            wants = ["network-online.target"];
+            after = ["network-online.target"];
+            script = lib.mkForce "${lib.getExe pkgs.tailscale-relay-endpoints} --ip ${lib.getExe' pkgs.iproute2 "ip"} tailscale-set ${lib.getExe config.services.tailscale.package} ${toString relayPort}";
+          };
         })
         (lib.mkIf (type == "container") {
           services.tailscale.userspaceAutoconnect = {

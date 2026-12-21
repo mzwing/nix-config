@@ -1,5 +1,5 @@
 {lib, ...}: let
-  inherit (import ./_helpers.nix {inherit lib;}) profileFor ageName ageSecrets;
+  inherit (import ./_helpers.nix {inherit lib;}) ageName ageSecrets;
 in {
   config.mzwing.internal."services/sing-box/server".nixos = {
     config,
@@ -10,7 +10,6 @@ in {
     ...
   }: let
     cfg = config.mzwing.sing-box;
-    settings = profileFor cfg.profileDir cfg.serverProfile;
     secretPath = name: config.age.secrets.${ageName name}.path;
     inbounds = "sing-box/${hostname}/inbounds";
     caddySites = "caddy/${hostname}";
@@ -24,7 +23,6 @@ in {
       systemd.services.caddy.reloadTriggers = [secrets.${caddySites}];
 
       networking.firewall = {
-        allowedUDPPorts = lib.catAttrs "listen_port" settings.endpoints ++ lib.catAttrs "relay_server_port" settings.endpoints;
         # The proxy ports are in the inbounds secret; loopback inbounds sit behind Caddy.
         extraCommands = ''
           for port in $(${lib.getExe pkgs.jq} -r '.inbounds[] | select(.listen != "127.0.0.1") | .listen_port' ${secretPath inbounds}); do
@@ -37,7 +35,10 @@ in {
 
       systemd.services.sing-box = {
         serviceConfig = {
-          ExecStartPre = ["+${pkgs.coreutils}/bin/ln -sf ${secretPath inbounds} /run/sing-box/inbounds.json"];
+          ExecStartPre = lib.mkMerge [
+            ["+${pkgs.coreutils}/bin/ln -sf ${secretPath inbounds} /run/sing-box/inbounds.json"]
+            (lib.mkAfter ["+${lib.getExe pkgs.tailscale-relay-endpoints} --ip ${lib.getExe' pkgs.iproute2 "ip"} sing-box-config /run/sing-box/config.json"])
+          ];
         };
         restartTriggers = [secrets.${inbounds}];
       };
