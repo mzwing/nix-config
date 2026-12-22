@@ -361,6 +361,14 @@
         "outbound": "direct"
       },
       {
+        "network": [
+          "tcp"
+        ],
+        "port": 22,
+        "action": "route",
+        "outbound": "ssh"
+      },
+      {
         "protocol": [
           "quic"
         ],

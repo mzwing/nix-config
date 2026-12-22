@@ -66,6 +66,8 @@
           pkgs.curl
           pkgs.gawk
           pkgs.jq
+          pkgs.nur.repos.mzwing.hiddify-sing-box-alpha
+          pkgs.sing-box-ssh-probe
           pkgs.yq-go
         ]
         ++ ciPackages
@@ -110,6 +112,34 @@
           kill "$pid" 2>/dev/null || true
           wait "$pid" 2>/dev/null || true
           trap - EXIT
+          run_ssh_check
+        }
+
+        run_ssh_check() {
+          local sub_file work
+          sub_file="$output/sub/all.yaml"
+          if [ ! -f "$sub_file" ]; then
+            echo "missing $sub_file; run check first" >&2
+            exit 1
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work" "$sub_file.new"' EXIT
+
+          yq '(.proxies[]?.name) |= sub("(\|SSH)+(\||$)", "$2")' "$sub_file" > "$work/sub.yaml"
+          if [ "$(yq '.proxies | length' "$work/sub.yaml")" -eq 0 ]; then
+            echo 'ssh check: 0/0 nodes passed' >&2
+            cp "$work/sub.yaml" "$sub_file.new"
+          else
+            clash2sing-box convert "$work/sub.yaml" --variant hiddify -o "$work/candidates.json"
+            sing-box-ssh-probe "$work/candidates.json" > "$work/passed.json"
+            PASSED="$work/passed.json" yq '
+              load(strenv(PASSED)) as $ok
+              | (.proxies[]? | select(.name as $n | $ok | any_c(. == $n)).name) += "|SSH"
+            ' "$work/sub.yaml" > "$sub_file.new"
+          fi
+          mv "$sub_file.new" "$sub_file"
+          rm -rf "$work"
+          trap - EXIT
         }
 
         run_convert() {
@@ -145,12 +175,13 @@
             --outbound-group 'youtube=\bYT\b' \
             --outbound-group 'netflix=\bNF\b' \
             --outbound-group 'disney=D\+' \
+            --outbound-group 'ssh=\bSSH\b|^azure-naive$|^lycheen-us-naive$' \
             -o "$work/outbounds.json"
 
-          # Upgrade urltest groups to Hiddify goal-based balancers (Most stable for AI, Streaming for media, Fastest for region/default) and pin legacy VMess nodes to TCP since they drop UDP except DNS
+          # Upgrade urltest groups to Hiddify goal-based balancers (Most stable for AI and SSH, Streaming for media, Fastest for region/default) and pin legacy VMess nodes to TCP since they drop UDP except DNS
           jq '
             def balancer_goal($group):
-              if ($group | IN("openai", "gemini", "copilot")) then
+              if ($group | IN("openai", "gemini", "copilot", "ssh")) then
                 { tolerance_ratio: 1 }
               elif ($group | IN("youtube", "netflix", "disney")) then
                 { tolerance_ratio: 0.3, jitter_weight: 1 }
@@ -164,7 +195,7 @@
               if .type == "selector" then
                 .outbounds |= map(to_auto($urltests))
                 | if has("default") then .default |= to_auto($urltests) else . end
-                | .interrupt_exist_connections = true
+                | .interrupt_exist_connections = (.tag != "ssh")
               elif .type == "urltest" then
                 (.tag | ltrimstr("urltest-")) as $group
                 | {
@@ -173,7 +204,7 @@
                     outbounds,
                     strategy: "lowest-delay",
                     tolerance: 30,
-                    interrupt_exist_connections: true
+                    interrupt_exist_connections: ($group != "ssh")
                   } + balancer_goal($group)
               elif .type == "vmess" and .alter_id > 0 then
                 .network = "tcp"
@@ -197,6 +228,11 @@
         case "''${1:-}" in
           check | subs-check)
             run_check
+            ;;
+
+          ssh-check)
+            ${preDirectAction}
+            run_ssh_check
             ;;
 
           convert)

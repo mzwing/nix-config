@@ -74,6 +74,7 @@ in {
           git-cow = final.nur.repos.mzwing.git-cow;
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};
+          sing-box-ssh-probe = final.callPackage ../_pkgs/sing-box-ssh-probe {};
         })
     ]
     ++ builtins.attrValues config.mzwing.patches;
