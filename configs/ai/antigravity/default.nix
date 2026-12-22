@@ -15,6 +15,7 @@ in {
       type,
       ...
     }: let
+      enableRemoteControl = hostname == "mzwing-matrix";
       jsonFormat = pkgs.formats.json {};
       rtkPlugin = pkgs.runCommand "agy-rtk-plugin" {nativeBuildInputs = [pkgs.rtk];} ''
         HOME=$TMPDIR rtk init -g --agent antigravity
@@ -62,15 +63,19 @@ in {
             };
           };
         };
-        mutableJson.antigravityConfig = lib.mkIf (type == "desktop") {
+        mutableJson.antigravityConfig = lib.mkIf (type == "desktop" || enableRemoteControl) {
           target = "${config.home.homeDirectory}/.gemini/config/config.json";
-          settings.userSettings = {
-            permissionGrantsV2Migrated = true;
-            permissionPreset = "AGENT_PERMISSION_PRESET_TURBO";
-            autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER";
-            enableTerminalSandbox = false;
-            nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW";
-          };
+          settings.userSettings =
+            lib.optionalAttrs (type == "desktop") {
+              permissionGrantsV2Migrated = true;
+              permissionPreset = "AGENT_PERMISSION_PRESET_TURBO";
+              autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER";
+              enableTerminalSandbox = false;
+              nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW";
+            }
+            // lib.optionalAttrs enableRemoteControl {
+              cliRemoteControlHostname = hostname;
+            };
           createIfMissing = true;
         };
         packages =
@@ -174,6 +179,24 @@ in {
             stack_with_default = false;
           };
         };
+      };
+      systemd.user.services.antigravity-cli-daemon = lib.mkIf enableRemoteControl {
+        Unit = {
+          Description = "Antigravity CLI remote-control daemon";
+          After = ["network.target"];
+          StartLimitIntervalSec = 0;
+        };
+        Service = {
+          Type = "simple";
+          ExecStart = "${lib.getExe' config.programs.antigravity-cli.package "agy"} remote-control serve";
+          # systemd starts outside SSH, while agy on a headless server is signed in over SSH
+          Environment = ["SSH_CONNECTION=systemd"];
+          Restart = "on-failure";
+          RestartSec = "10s";
+          RestartPreventExitStatus = 78;
+          TimeoutStopSec = "30s";
+        };
+        Install.WantedBy = ["default.target"];
       };
     };
   };
