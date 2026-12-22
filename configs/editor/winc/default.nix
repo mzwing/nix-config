@@ -16,8 +16,47 @@
       inherit (nixLsp) alejandra nixd tix nixdSettings;
       wincPlugin = import ./_data/plugin.nix {
         inherit pkgs tix;
+        nox = lib.getExe pkgs.nox;
         hasJujutsu = hasSoftware "jujutsu";
       };
+      wincEnv = pkgs.writeShellScript "winc-env" ''
+        exec "${pkgs.python3}/bin/python3" "${./_data/winc_env.py}" "$@"
+      '';
+      wincLsp = args: {
+        command = "${wincEnv}";
+        args = ["lsp"] ++ args;
+      };
+      jsLsp = [
+        (wincLsp [
+          "tsgo --lsp --stdio"
+          "vtsls --stdio"
+          "typescript-language-server --stdio"
+          "tsc --lsp --stdio"
+        ])
+        (wincLsp [
+          "oxlint --lsp"
+          "oxc_language_server"
+        ])
+      ];
+      oxcFormatLanguages = [
+        "astro"
+        "css"
+        "graphql"
+        "handlebars"
+        "html"
+        "javascript"
+        "json"
+        "less"
+        "markdown"
+        "mdx"
+        "scss"
+        "svelte"
+        "toml"
+        "tsx"
+        "typescript"
+        "vue"
+        "yaml"
+      ];
     in
       lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         mzwing.ci.packages = [
@@ -69,6 +108,13 @@
               enabled = true;
               inlayHints = true;
               commands = {
+                c = wincLsp ["clangd"];
+                cpp = wincLsp ["clangd"];
+                go = wincLsp ["gopls"];
+                javascript = jsLsp;
+                latex = wincLsp ["texlab"];
+                lua = wincLsp ["lua-language-server"];
+                nginx = lib.getExe pkgs.nginx-language-server;
                 nix = [
                   nixd
                   {
@@ -76,18 +122,33 @@
                     args = ["lsp"];
                   }
                 ];
-                nginx = lib.getExe pkgs.nginx-language-server;
-                narra = {
-                  command = lib.getExe pkgs.nox;
-                  args = ["lsp"];
-                };
+                python = [
+                  (wincLsp [
+                    "ty server"
+                    "basedpyright-langserver --stdio"
+                    "pyright-langserver --stdio"
+                    "pylsp"
+                  ])
+                  (wincLsp ["ruff server"])
+                ];
+                rust = wincLsp [
+                  "rust-analyzer"
+                  "rust-glancer lsp"
+                ];
+                tsx = jsLsp;
+                typescript = jsLsp;
+                vue = wincLsp ["vue-language-server --stdio"];
               };
               servers = {
                 nixd.settings.nixd = nixdSettings;
                 tix.initializationOptions = nixLsp.tixInitOptions;
               };
             };
-            format.commands.nix = "${alejandra} --quiet";
+            format.commands =
+              lib.genAttrs oxcFormatLanguages (_: "${wincEnv} format --file {file} -- oxfmt --stdin-filepath {file}")
+              // {
+                nix = "${alejandra} --quiet";
+              };
             plugins = {
               enabled = true;
               dev = ["${wincPlugin}"];

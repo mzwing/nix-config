@@ -1,6 +1,7 @@
 {
   pkgs,
   tix,
+  nox,
   hasJujutsu,
 }: let
   inherit (pkgs) lib;
@@ -43,6 +44,13 @@
             "scgi_params"
             "uwsgi_params"
           ];
+        }
+      ];
+      languageServers = [
+        {
+          language = "narra";
+          command = nox;
+          args = ["lsp"];
         }
       ];
       commands =
