@@ -27,7 +27,7 @@
         type = lib.types.nullOr lib.types.path;
         default = null;
       };
-      subsCheckConfig = lib.mkOption {
+      checkConfig = lib.mkOption {
         type = lib.types.nullOr lib.types.path;
         default = null;
       };

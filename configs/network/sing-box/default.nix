@@ -3,7 +3,7 @@
     managesNixPackage = true;
     system.mzwing.sing-box = {
       profileDir = ./_data;
-      subsCheckConfig = ./_data/subs-check.yaml;
+      checkConfig = ./_data/check.yaml;
     };
   };
 }

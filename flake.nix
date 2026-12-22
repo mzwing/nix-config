@@ -84,8 +84,9 @@
     # Deliberately no `follows`: upstream only builds against its own nixpkgs pin, and overriding it means cache.numtide.com misses and everything rebuilds.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
-    # No `follows` either, so the build matches nix-cache.service.mzwing.eu.org's
+    # No `follows` either, so the builds match nix-cache.service.mzwing.eu.org's
     baton.url = "github:MZWNET/baton";
+    sing-box-check.url = "github:MZWNET/sing-box-check";
 
     # No `follows`, so uptarn-agent matches cache.so1ve.dev's build
     uptarn.url = "github:so1ve/uptarn";

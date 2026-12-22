@@ -120,7 +120,7 @@ in {
 
       ctlCommand = mkCtlCommand {
         inherit pkgs secrets secretPath stateDir fragmentDir;
-        inherit (cfg) subsCheckConfig;
+        inherit (cfg) checkConfig;
         extraRuntimeInputs = [
           pkgs.caddy
         ];
@@ -228,7 +228,7 @@ in {
             exec caddy file-server --browse --listen 0.0.0.0:5858 -r "$serve"
             ;;
         '';
-        usage = "usage: sing-box-ctl up|down|status|check|subs-check|ssh-check|convert|google-speed-test|render <directory>|macos [output-file]|android [output-file]|openwrt [output-file]";
+        usage = "usage: sing-box-ctl up|down|status|check|subs-check|convert|google-speed-test|render <directory>|macos [output-file]|android [output-file]|openwrt [output-file]";
       };
     in
       lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && pkgs.stdenv.hostPlatform.isDarwin) {

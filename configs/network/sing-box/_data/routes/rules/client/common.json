@@ -282,12 +282,18 @@
       },
       {
         "rule_set": [
-          "geosite-openai",
+          "geosite-openai"
+        ],
+        "action": "route",
+        "outbound": "openai"
+      },
+      {
+        "rule_set": [
           "geosite-anthropic",
           "claude"
         ],
         "action": "route",
-        "outbound": "openai"
+        "outbound": "claude"
       },
       {
         "rule_set": [

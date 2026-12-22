@@ -17,8 +17,8 @@ in {
     checker = "subs-check";
     ctlCommand = mkCtlCommand {
       inherit pkgs secrets secretPath stateDir fragmentDir;
-      inherit (cfg) subsCheckConfig;
-      usage = "usage: sing-box-ctl check|subs-check|ssh-check|convert|google-speed-test|render <directory>";
+      inherit (cfg) checkConfig;
+      usage = "usage: sing-box-ctl check|subs-check|convert|google-speed-test|render <directory>";
     };
   in {
     config = lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && cfg.role == "client") {
