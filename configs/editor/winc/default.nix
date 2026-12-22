@@ -20,6 +20,7 @@
         nox = lib.getExe pkgs.nox;
         hasJujutsu = hasSoftware "jujutsu";
       };
+      devPluginDir = "${config.home.homeDirectory}/Library/Application Support/winc/dev-plugins/mzwing.nix-config";
       wincEnv = pkgs.writeShellScript "winc-env" ''
         exec "${pkgs.python3}/bin/python3" "${./_data/winc_env.py}" "$@"
       '';
@@ -68,6 +69,38 @@
           pkgs.tix
         ];
         home.file."Library/Application Support/winc/commit-prompt.md".source = ./_data/commit-prompt.md;
+        # Winc keys developmentPlugins permission grants by exact path, so copy out of /nix/store
+        home.activation.wincDevPlugin = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          run bash -euo pipefail -c '
+            src=$1
+            target=$2
+            parent=$(dirname "$target")
+            mkdir -p "$parent"
+            tmp=$(mktemp -d "$parent/.$(basename "$target").tmp.XXXXXX")
+            old=""
+            cleanup() {
+              if [[ -n $tmp ]]; then
+                rm -rf "$tmp"
+              fi
+              if [[ -n $old ]]; then
+                if [[ ! -e $target && ! -L $target ]]; then
+                  mv "$old" "$target"
+                else
+                  rm -rf "$old"
+                fi
+              fi
+            }
+            trap cleanup EXIT
+            cp -RL "$src"/. "$tmp"/
+            chmod -R u+w "$tmp"
+            if [[ -e $target || -L $target ]]; then
+              mv "$target" "$tmp.old"
+              old="$tmp.old"
+            fi
+            mv "$tmp" "$target"
+            tmp=""
+          ' _ ${lib.escapeShellArg "${wincPlugin}"} ${lib.escapeShellArg devPluginDir}
+        '';
         # Winc follows symlinks on save (failing against /nix/store) and writes 0600 whenever lsp.servers is present
         home.mutableJson.wincConfig = {
           target = "${config.home.homeDirectory}/Library/Application Support/winc/config.json";
@@ -189,7 +222,7 @@
             };
             plugins = {
               enabled = true;
-              dev = ["${wincPlugin}"];
+              dev = [devPluginDir];
               active."mzwing.nix-config" = true;
             };
           };
