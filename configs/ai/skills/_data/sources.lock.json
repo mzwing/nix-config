@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-2XHC/os4E4xE1SPDksozSUO2TA1Q6lg3qi63r6er6Ts=",
+        "hash": "sha256-caob/H75dZuSfgAwlLI3CK3eRbh9vau611ErAeyPhdk=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "211d5957d3e56db26960f1207bb410962b7ec518",
+        "revision": "2577345e4a1869daf5f428466c27c2f80fcaa1e5",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/211d5957d3e56db26960f1207bb410962b7ec518.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/2577345e4a1869daf5f428466c27c2f80fcaa1e5.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -269,29 +269,29 @@
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-h3ElclbwX2FR2qX6RF9d6rtnteaJv71cnyVDzMbMyCk=",
+        "hash": "sha256-6ViJZU1hf+im5f8UIPYFVOdcl9iAcITV6SpgltBGpoQ=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "0c8b41c18ff6dc59a7bebaaba2d4405d76a7840d",
+        "revision": "a2fe68b90491d7a25b8966e2755a9db6342196c3",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/0c8b41c18ff6dc59a7bebaaba2d4405d76a7840d.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/a2fe68b90491d7a25b8966e2755a9db6342196c3.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
-        "hash": "sha256-FE0Quw96DeIviQW8tzHKn8BU1vsLJ8vNJbgcjmjZ/+c=",
+        "hash": "sha256-fQuCFg99ad0lXPYtwUW8mtLqEOwJk3AzcC83uXc89nw=",
         "repository": {
           "owner": "vercel-labs",
           "repo": "skills",
           "type": "GitHub"
         },
-        "revision": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
+        "revision": "248fea646fa7fdc2ebee05b7c083550047bc884b",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vercel-labs/skills/archive/fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75.tar.gz"
+        "url": "https://github.com/vercel-labs/skills/archive/248fea646fa7fdc2ebee05b7c083550047bc884b.tar.gz"
       }
     },
     "version": 8
