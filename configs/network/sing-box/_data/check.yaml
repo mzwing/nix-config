@@ -1,19 +1,19 @@
 use-last-result: true
-timeout-ms: 6000
-liveness-concurrency: 64
-speed-concurrency: 8
+timeout-ms: 5000
+liveness-concurrency: 128
+speed-concurrency: 16
 media-concurrency: 32
 subnet-concurrency: 2
 min-speed-kbps: 512
-download-timeout-sec: 10
-download-mb: 10
+download-timeout-sec: 8
+download-mb: 8
 total-speed-limit-mbps: 0
 speed-test-url: "random"
 sse-url: "https://stream.wikimedia.org/v2/stream/recentchange"
-sse-duration-sec: 6
-sse-max-gap-sec: 3
+sse-duration-sec: 4
+sse-max-gap-sec: 2
 ssh-target: "github.com:22"
-sub-fetch-timeout-sec: 15
+sub-fetch-timeout-sec: 12
 sub-fetch-retries: 3
 platforms:
   - iprisk
