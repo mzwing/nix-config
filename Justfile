@@ -142,6 +142,11 @@ show:
 skills-update:
   nix run {{flake_ref}}#skills-sources-lock
 
+# Re-resolve Incipit's Go vendorHash; a rebuild never does
+[group('nix')]
+incipit-update:
+  nix run {{flake_ref}}#incipit-vendor-lock
+
 # Pass the extension's Chrome Web Store or addons.mozilla.org page; the name defaults to the one in its URL.
 [group('nix')]
 browser-extension-add page *name:
