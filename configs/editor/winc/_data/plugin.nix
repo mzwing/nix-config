@@ -13,11 +13,10 @@
     name = "nix-config";
     version = "0.1.0";
     winc = ">=0.3.978";
-    description = "Declarative theme, languages, and commands from nix-config";
+    description = "Declarative languages and commands from nix-config";
     # tix is invoked by Nix store path, and Winc requires the broad process permission for absolute-path commands
     permissions = ["process"];
     contributes = {
-      themes = ["themes/dark-modern.json"];
       languages = [
         {
           id = "narra";
@@ -90,7 +89,6 @@
 in
   # Winc rejects symlinks inside plugin directories, so copy regular files instead of linkFarm/symlinkJoin
   pkgs.runCommand "winc-nix-config-plugin" {} ''
-    mkdir -p "$out/themes"
+    mkdir -p "$out"
     cp ${manifestFile} "$out/plugin.json"
-    cp ${./plugin/themes/dark-modern.json} "$out/themes/dark-modern.json"
   ''

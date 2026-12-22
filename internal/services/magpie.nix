@@ -26,6 +26,7 @@ in {
         "omp"
         "pi-coding-agent"
         "skills"
+        "winc"
         "yab"
       ];
       localGateway = osConfig.services.magpie.enable or false;
