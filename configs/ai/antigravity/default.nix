@@ -99,8 +99,9 @@ in {
             # The self-updater would replace the pinned binary; rtk runs both the hook and the commands it rewrites
             postBuild =
               lib.optionalString needsPclmulPatch ''
-                rm $out/bin/agy
-                install -m 755 ${agy}/bin/agy $out/bin/agy
+                # llm-agents already wraps bin/agy, leaving the ELF binary at bin/.agy-wrapped
+                rm $out/bin/agy $out/bin/.agy-wrapped
+                install -m 755 ${agy}/bin/.agy-wrapped $out/bin/agy
                 python3 - $out/bin/agy <<'PY'
                 import mmap, struct, sys
 
