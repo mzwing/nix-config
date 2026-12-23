@@ -56,6 +56,7 @@
       "office/communication"
       "office/document"
       "office/email"
+      "remote/moonlight"
       "remote/sunshine"
       "remote/windows-app"
       "security/bitwarden"

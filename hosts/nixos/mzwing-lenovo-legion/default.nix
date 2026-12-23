@@ -54,6 +54,7 @@
       "office/communication"
       "office/document"
       "office/email"
+      "remote/moonlight"
       "remote/sunshine"
       "security/bitwarden"
       "security/gpg"
