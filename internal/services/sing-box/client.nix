@@ -43,6 +43,8 @@ in {
         after = ["network-online.target"];
         serviceConfig = {
           Type = "oneshot";
+          # Type=oneshot defaults to infinity
+          TimeoutStartSec = "10m";
           User = checker;
           StateDirectory = "sing-box-outbounds";
           ExecStart = [
