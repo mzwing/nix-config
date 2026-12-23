@@ -1,17 +1,8 @@
-spawn-at-startup "noctalia"
-
 window-rule {
     match app-id="dev.noctalia.Noctalia"
     open-floating true
     default-column-width { fixed 1080; }
     default-window-height { fixed 920; }
-}
-
-switch-events {
-    lid-close {
-        // Logind ignores lid close so Noctalia locks without racing suspend
-        spawn "sh" "-c" "if systemd-ac-power; then exec noctalia msg session lock; else exec noctalia msg session lock-and-suspend; fi"
-    }
 }
 
 binds {

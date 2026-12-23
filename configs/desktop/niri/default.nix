@@ -1,7 +1,11 @@
 {
   mzwing.configs."desktop/niri" = {
     managesNixPackage = true;
-    nixos = {pkgs, ...}: {
+    nixos = {
+      pkgs,
+      username,
+      ...
+    }: {
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
       programs.niri = {
         enable = true;
@@ -10,21 +14,22 @@
       };
       programs.noctalia = {
         enable = true;
+        systemd.enable = true;
         recommendedServices.enable = true;
       };
       services.displayManager = {
         defaultSession = "niri";
         noctalia-greeter = {
           enable = true;
-          settings.session.default = "niri";
+          passwordlessSyncUsers = [username];
         };
       };
       services.accounts-daemon.enable = true;
       hardware.i2c.enable = true;
-      # Noctalia locks or suspends on lid close, so logind must not race it
       services.logind.settings.Login = {
-        HandleLidSwitch = "ignore";
-        HandleLidSwitchExternalPower = "ignore";
+        HandleLidSwitch = "suspend";
+        HandleLidSwitchExternalPower = "suspend";
+        HandleLidSwitchDocked = "ignore";
       };
       environment.systemPackages = [
         pkgs.ddcutil

@@ -65,6 +65,8 @@
     };
   };
 
+  services.btrfs.autoScrub.enable = true;
+
   systemd.tmpfiles.rules = ["d /mnt/extra 0700 ${username} users -"];
 
   # mkForce preserves root as the first entry instead of letting module list merging prepend extra

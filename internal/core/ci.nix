@@ -28,5 +28,14 @@ in {
         ++ config.fonts.packages
         ++ lib.concatMap (user: user.mzwing.ci.packages) (lib.attrValues config.home-manager.users);
     };
+    nixos = {
+      config,
+      lib,
+      ...
+    }: {
+      config.mzwing.ci.packages =
+        config.boot.extraModulePackages
+        ++ lib.concatMap (spec: spec.configuration.boot.extraModulePackages) (lib.attrValues config.specialisation);
+    };
   };
 }

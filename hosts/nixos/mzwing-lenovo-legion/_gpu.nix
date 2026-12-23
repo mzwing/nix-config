@@ -60,6 +60,13 @@ in {
     ];
   };
 
+  # nvidia.nix skips loading these when services.xserver.enable is false
+  boot.kernelModules = [
+    "nvidia"
+    "nvidia_modeset"
+    "nvidia_drm"
+  ];
+
   services.xserver.videoDrivers = [
     "modesetting"
     "nvidia"
@@ -69,7 +76,7 @@ in {
     modesetting.enable = true;
     open = true;
     nvidiaSettings = true;
-    dynamicBoost.enable = true;
+    dynamicBoost.enable = false;
     powerManagement = {
       enable = true;
       finegrained = true;

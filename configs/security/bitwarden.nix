@@ -6,8 +6,15 @@
       "bitwarden-desktop"
     ];
     managesNixPackage = true;
-    nixos = {pkgs, ...}: {
+    nixos = {
+      hasSoftware,
+      lib,
+      pkgs,
+      type,
+      ...
+    }: {
       environment.systemPackages = [pkgs.bitwarden-desktop];
+      services.gnome.gcr-ssh-agent.enable = lib.mkIf (type == "desktop" && hasSoftware "ssh") false;
     };
     darwin.homebrew.masApps."Bitwarden" = 1352778147;
     home = {
@@ -25,6 +32,7 @@
     in
       lib.mkIf (type == "desktop" && hasSoftware "ssh") {
         home.sessionVariables.SSH_AUTH_SOCK = lib.mkDefault socket;
+        systemd.user.sessionVariables.SSH_AUTH_SOCK = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (lib.mkDefault socket);
         programs.ssh.settings."*" = {
           IdentityAgent = lib.mkDefault ''"${socket}"'';
           AddKeysToAgent = lib.mkDefault false;

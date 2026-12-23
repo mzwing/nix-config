@@ -19,13 +19,11 @@ in {
       ...
     }:
       lib.mkMerge [
-        {
+        (lib.mkIf (type == "server") {
           mzwing.magpie.verify = {
             enable = true;
             calendar = "*-*-* 04,16:00:00";
           };
-        }
-        (lib.mkIf (type == "server") {
           services.magpie = {
             host = "0.0.0.0";
             settings = {

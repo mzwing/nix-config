@@ -20,6 +20,7 @@ in {
       osConfig,
       pkgs,
       secrets,
+      type,
       ...
     }: let
       hasGatewayClient = hasAnySoftware [
@@ -38,7 +39,7 @@ in {
       };
 
       config = lib.mkMerge [
-        (lib.mkIf (hasSoftware "magpie") {
+        (lib.mkIf (hasSoftware "magpie" && type == "server") {
           home.packages = [pkgs.nur.repos.mzwing.lmfpd];
         })
         (lib.mkIf hasGatewayClient {

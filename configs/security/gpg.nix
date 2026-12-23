@@ -21,6 +21,8 @@
         pinentry.package =
           if pkgs.stdenv.hostPlatform.isDarwin
           then pkgs.pinentry_mac
+          else if type == "desktop"
+          then pkgs.pinentry-gnome3
           else pkgs.pinentry-curses;
       };
     };

@@ -25,6 +25,17 @@
   # pkgs.lenovo-legion does not ship legiond or systemd units, only legion_cli, legion_gui, desktop entry, and polkit policies
   environment.systemPackages = [pkgs.lenovo-legion];
 
+  systemd.services.legion-battery-conservation = {
+    description = "Enable Lenovo Legion battery conservation mode";
+    after = ["systemd-modules-load.service"];
+    wantedBy = ["multi-user.target"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${lib.getExe' pkgs.lenovo-legion "legion_cli"} --donotexpecthwmon batteryconservation-enable";
+    };
+  };
+
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth = {

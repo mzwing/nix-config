@@ -10,12 +10,20 @@
       networking.networkmanager.enable = true;
       boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
       age.identityPaths = ["${config.users.users.${username}.home}/.ssh/agenix"];
-      i18n.inputMethod = {
-        enable = true;
-        type = "fcitx5";
-        fcitx5 = {
-          waylandFrontend = true;
-          addons = [pkgs.qt6Packages.fcitx5-chinese-addons];
+      i18n = {
+        defaultLocale = "zh_CN.UTF-8";
+        supportedLocales = [
+          "C.UTF-8/UTF-8"
+          "en_US.UTF-8/UTF-8"
+          "zh_CN.UTF-8/UTF-8"
+        ];
+        inputMethod = {
+          enable = true;
+          type = "fcitx5";
+          fcitx5 = {
+            waylandFrontend = true;
+            addons = [pkgs.qt6Packages.fcitx5-chinese-addons];
+          };
         };
       };
       fonts = {

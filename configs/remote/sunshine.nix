@@ -10,7 +10,7 @@
       lib.mkIf (type == "desktop") {
         services.sunshine = {
           enable = true;
-          autoStart = true;
+          autoStart = false;
           capSysAdmin = true;
           openFirewall = true;
           package = pkgs.sunshine.override {cudaSupport = true;};

@@ -11,10 +11,11 @@ compact = true
 auto_paste = true
 
 [brightness]
-enable_ddcutil = true
+enable_ddcutil = false
 
 [lockscreen]
 enabled = true
+lock_before_suspend = true
 
 [idle]
 pre_action_fade_seconds = 2
@@ -30,7 +31,7 @@ action = "screen_off"
 enabled = true
 
 [idle.behavior.suspend]
-timeout = 1800
+timeout = 900
 action = "command"
 command = "if ! systemd-ac-power; then noctalia msg session lock-and-suspend; fi"
 enabled = true

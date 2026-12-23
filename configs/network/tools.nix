@@ -1,12 +1,20 @@
 {
   mzwing.configs."network/tools" = {
-    nixos = {pkgs, ...}: {
-      environment.systemPackages = with pkgs; [
-        bruno
-        localsend
-        wireshark
-      ];
-      programs.kdeconnect.enable = true;
+    nixos = {
+      pkgs,
+      username,
+      ...
+    }: {
+      environment.systemPackages = [pkgs.bruno];
+      programs = {
+        kdeconnect.enable = true;
+        localsend.enable = true;
+        wireshark = {
+          enable = true;
+          package = pkgs.wireshark;
+        };
+      };
+      users.users.${username}.extraGroups = ["wireshark"];
     };
     darwin = {
       homebrew = {

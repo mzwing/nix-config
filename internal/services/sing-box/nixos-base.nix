@@ -6,13 +6,17 @@ in {
     hasSoftware,
     pkgs,
     secrets,
+    type,
     ...
   }: let
     cfg = config.mzwing.sing-box;
     fragmentDir = cfg.profileDir;
     profile = profileFor fragmentDir;
     secretPath = name: config.age.secrets.${ageName name}.path;
-    checker = "subs-check";
+    checker =
+      if type == "desktop"
+      then null
+      else "subs-check";
     clientSettings = import ./_client-settings.nix {
       inherit lib fragmentDir profile checker;
       inherit (cfg) clientProfile;
@@ -32,21 +36,25 @@ in {
       };
       mzwing.ci.packages = [config.services.sing-box.package];
 
-      systemd.services.sing-box.serviceConfig = {
-        # 1.15 runs it as root and dropped the capabilities its sing-box user had, but nixpkgs still runs it as that user.
-        User = lib.mkForce "root";
-        Group = lib.mkForce "root";
-        # tsnet exchanges an OAuth secret against api.tailscale.com before checking node state, deadlocking behind tun0; the bare secret would enroll an ephemeral node
-        ExecStartPre = lib.mkBefore [
-          "+${pkgs.writeShellScript "sing-box-tailscale-auth-key" ''
-            if [ -s /var/lib/sing-box/tailscale/tailscaled.state ]; then
-              rm -f /run/sing-box/tailscale.env
-            else
-              printf 'TS_AUTHKEY=%s?ephemeral=false&preauthorized=true\n' "$(<${secretPath "tailscale/oauth-secret"})" > /run/sing-box/tailscale.env
-            fi
-          ''}"
-        ];
-        EnvironmentFile = "-/run/sing-box/tailscale.env";
+      systemd.services.sing-box = {
+        wantedBy = lib.mkIf (type == "desktop") (lib.mkForce []);
+        serviceConfig = {
+          # 1.15 runs it as root and dropped the capabilities its sing-box user had, but nixpkgs still runs it as that user
+          User = lib.mkForce "root";
+          Group = lib.mkForce "root";
+          Restart = lib.mkIf (type == "desktop") "on-failure";
+          # tsnet exchanges an OAuth secret against api.tailscale.com before checking node state, deadlocking behind tun0; the bare secret would enroll an ephemeral node
+          ExecStartPre = lib.mkBefore [
+            "+${pkgs.writeShellScript "sing-box-tailscale-auth-key" ''
+              if [ -s /var/lib/sing-box/tailscale/tailscaled.state ]; then
+                rm -f /run/sing-box/tailscale.env
+              else
+                printf 'TS_AUTHKEY=%s?ephemeral=false&preauthorized=true\n' "$(<${secretPath "tailscale/oauth-secret"})" > /run/sing-box/tailscale.env
+              fi
+            ''}"
+          ];
+          EnvironmentFile = "-/run/sing-box/tailscale.env";
+        };
       };
 
       # Replies to the TUN arrive on an interface the main table doesn't route their source through.
