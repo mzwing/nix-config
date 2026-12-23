@@ -26,6 +26,7 @@ devenv shell # or enter the developer shell manually
 
 just # list all available shortcut commands
 just darwin # to build and apply nix-darwin config
+just nixos # to build and apply NixOS config
 just lint # to run every check CI runs
 ```
 
@@ -40,11 +41,14 @@ Use `just skills-update` to update the skills lock file.
 
 ## CI cache
 
-This repo will use GitHub Actions to build and cache the packages which not yet cached in the substituters.
+This repo will use GitHub Actions to build and cache which is huge and not yet cached in the substituters into the binary cache.
 
 Most design is originally from [Misaka13514/flake](https://github.com/Misaka13514/flake).
 
-The binary cache is [firn](https://github.com/so1ve/firn) at <https://nix-cache.service.mzwing.eu.org>, public key `nix-cache.service.mzwing.eu.org-1:ZI+74ziFu8O5j5jSAz45VTPo09uLYH7O8F2dBYBQYsk=`.
+Binary cache:
+
+- <https://nix-cache.service.mzwing.eu.org>
+- public key: `nix-cache.service.mzwing.eu.org-1:ZI+74ziFu8O5j5jSAz45VTPo09uLYH7O8F2dBYBQYsk=`
 
 ## Credits
 

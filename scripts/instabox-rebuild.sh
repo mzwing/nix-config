@@ -142,7 +142,7 @@ while ((stable_probes < 2)); do
   fi
 done
 
-NIX_SSHOPTS="-F ${ssh_config}" bash "${script_dir}/nixos-rebuild.sh" "${flake_ref}" "${host}" "${ssh_target}" "${action}" "${debug}"
+NIX_SSHOPTS="-F ${ssh_config}" bash "${script_dir}/nixos-remote-rebuild.sh" "${flake_ref}" "${host}" "${ssh_target}" "${action}" "${debug}"
 
 close_ssh
 if ((was_suspended)); then

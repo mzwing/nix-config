@@ -1,4 +1,5 @@
 darwin_host := "mzwing-MacBook-Pro"
+cnb_repo := "MZWNET/nix-config"
 repo_dir := justfile_directory()
 
 flake_ref := "."
@@ -24,10 +25,15 @@ nixos-hosts:
   @nix --accept-flake-config --quiet eval --raw {{flake_ref}}#nixosConfigurations \
     --apply 'configs: (builtins.concatStringsSep "\n" (builtins.attrNames configs)) + "\n"'
 
-# Push this flake to a remote host and rebuild there. Pass `debug` for --verbose --debug.
+# Rebuild this NixOS host locally; pass `debug` for --verbose --debug
 [group('nixos')]
-nixos host target action='switch' debug='':
-  bash scripts/nixos-rebuild.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{action}}' '{{debug}}'
+nixos action='switch' debug='' host='':
+  bash scripts/nixos-rebuild.sh '{{flake_ref}}' '{{action}}' '{{debug}}' '{{host}}'
+
+# Push this flake to a remote host and rebuild there; pass `debug` for --verbose --debug
+[group('nixos')]
+nixos-remote host target action='switch' debug='':
+  bash scripts/nixos-remote-rebuild.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{action}}' '{{debug}}'
 
 [group('nixos')]
 nixos-anywhere-preflight target:
@@ -44,7 +50,7 @@ nixos-anywhere host target *flags:
     --generate-hardware-config nixos-generate-config {{repo_dir}}/hosts/nixos/{{host}}/_hardware.nix \
     {{flags}}
 
-# Build a host's NixOS on a Debian or Ubuntu machine with Docker and passwordless sudo, then boot it there under systemd-nspawn; `just nixos` takes over afterwards
+# Build a host's NixOS on a Debian or Ubuntu machine with Docker and passwordless sudo, then boot it there under systemd-nspawn; `just nixos-remote` takes over afterwards
 [group('nixos')]
 nspawn-install host target machines_dir='/var/lib/machines':
   bash scripts/nspawn-install.sh '{{flake_ref}}' '{{host}}' '{{target}}' '{{machines_dir}}'
@@ -53,6 +59,11 @@ nspawn-install host target machines_dir='/var/lib/machines':
 [group('nixos')]
 instabox action='switch' debug='' sandbox='':
   bash scripts/instabox-rebuild.sh '{{flake_ref}}' '{{action}}' '{{debug}}' '{{sandbox}}'
+
+# Trigger the mzwing-cnb image build pipeline on CNB
+[group('nixos')]
+cnb *flags:
+  @cnb run rerun -R '{{cnb_repo}}' -b master -e api_trigger_image -T 'Build image' {{ if flags == "" { "-q '(.buildLogUrl | select(length > 0)) // \"https://cnb.cool/" + cnb_repo + "/-/build/logs/\\(.sn)\"'" } else { flags } }}
 
 [group('openwrt')]
 openwrt-hosts:
