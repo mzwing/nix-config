@@ -146,6 +146,11 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    tangled = {
+      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:denful/import-tree";
   };

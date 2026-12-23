@@ -27,6 +27,7 @@
       "security/gpg"
       "security/ssh"
       "server/caddy"
+      "server/knot"
       "server/mosdns"
       "server/openlist"
       "server/telegram-relay"

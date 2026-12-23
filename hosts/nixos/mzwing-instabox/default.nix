@@ -38,6 +38,7 @@
       "shell/fish"
       "shell/starship"
       "shell/yazi"
+      "utility/tangled"
       "vcs/git"
       "vcs/jujutsu"
     ];

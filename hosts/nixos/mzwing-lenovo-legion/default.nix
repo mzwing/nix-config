@@ -76,6 +76,7 @@
       "utility/creative"
       "utility/ctf"
       "utility/gh"
+      "utility/tangled"
       "utility/tools"
       "vcs/git"
       "vcs/jujutsu"

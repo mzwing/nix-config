@@ -45,6 +45,7 @@
       "shell/starship"
       "shell/yazi"
       "system/uptarn"
+      "utility/tangled"
       "vcs/git"
       "vcs/jujutsu"
     ];

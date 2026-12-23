@@ -134,6 +134,12 @@ in {
     recipients = ownedBy "mzwing-instabox";
   };
 
+  # `KNOT_MASTER_KEY=…`, base64 32-byte key unsealing knot-rs's signing key store on mzwing-azure
+  "knot/master-key" = {
+    file = ./knot/master-key.age;
+    recipients = ownedBy "mzwing-azure";
+  };
+
   "lenovo-legion/paseo/password" = {
     file = ./lenovo-legion/paseo/password.age;
     recipients = ownedBy "mzwing-lenovo-legion";

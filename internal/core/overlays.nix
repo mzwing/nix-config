@@ -75,6 +75,7 @@ in {
           claude-hud = final.nur.repos.mzwing.claude-hud;
           magpie-verify = final.callPackage ../_pkgs/magpie-verify {};
           sing-box-check = inputs.sing-box-check.packages.${sys}.default;
+          tangled-cli = inputs.tangled.packages.${sys}.cli;
         })
     ]
     ++ builtins.attrValues config.mzwing.patches;
