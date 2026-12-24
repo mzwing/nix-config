@@ -3,10 +3,11 @@
     triggers = [
       "remote/moonlight"
       "moonlight"
+      "moonlight-macos-enhanced"
       "moonlight-qt"
     ];
     managesNixPackage = true;
-    darwin.homebrew.casks = ["moonlight"];
+    darwin.homebrew.casks = ["moonlight-macos-enhanced"];
     nixos = {
       lib,
       type,

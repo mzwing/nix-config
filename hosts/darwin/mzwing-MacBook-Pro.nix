@@ -57,7 +57,7 @@
       "office/document"
       "office/email"
       "remote/moonlight"
-      "remote/sunshine"
+      "remote/punktfunk"
       "remote/windows-app"
       "security/bitwarden"
       "security/gpg"

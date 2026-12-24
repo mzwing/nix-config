@@ -2,6 +2,7 @@
   mzwing.configs."desktop/niri" = {
     managesNixPackage = true;
     nixos = {
+      inputs,
       pkgs,
       username,
       ...
@@ -9,7 +10,7 @@
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
       programs.niri = {
         enable = true;
-        package = pkgs.niri;
+        package = inputs.biri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
         useNautilus = true;
       };
       programs.noctalia = {

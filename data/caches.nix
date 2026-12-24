@@ -14,11 +14,15 @@
   extraSubstituters = [
     "https://cache.nixos-cuda.org"
     "https://cache.numtide.com"
+    "https://biri.cachix.org"
+    "https://nix.unom.io"
   ];
 
   extraPublicKeys = [
     "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+    "biri.cachix.org-1:/7mkl8JUUmW3uumnU8XfqsAyDrKq0+H/EkS3Mpb8T6k="
+    "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o="
   ];
 
   nur = {

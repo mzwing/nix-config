@@ -2,6 +2,13 @@
   "dns": {
     "rules": [
       {
+        "domain_regex": [
+          "(?i)^mzwings?-[a-z0-9-]+\\.sysu\\.edu\\.cn$"
+        ],
+        "action": "predefined",
+        "rcode": "NXDOMAIN"
+      },
+      {
         "query_type": [
           "HTTPS"
         ],

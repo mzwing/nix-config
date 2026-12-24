@@ -80,6 +80,21 @@ in {
     recipients = ownedBy "mzwing-cnb";
   };
 
+  "derp/mzwing-azure" = {
+    file = ./derp/mzwing-azure.age;
+    recipients = ownedBy "mzwing-azure";
+  };
+
+  "derp/mzwing-huaweicloud-gz" = {
+    file = ./derp/mzwing-huaweicloud-gz.age;
+    recipients = ownedBy "mzwing-huaweicloud-gz";
+  };
+
+  "derp/mzwing-lycheen-us" = {
+    file = ./derp/mzwing-lycheen-us.age;
+    recipients = ownedBy "mzwing-lycheen-us";
+  };
+
   # Devin session token read via DEVIN_TOKEN_FILE by configs/ai/devin-search
   "devin/token" = {
     file = ./devin/token.age;

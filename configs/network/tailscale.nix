@@ -1,5 +1,5 @@
 let
-  inherit (import ../../data/tailscale.nix) listenPort relayPort userspaceProxy;
+  inherit (import ../../data/tailscale.nix) listenPort relayPort derpPort derpServers userspaceProxy;
 in {
   mzwing.configs."network/tailscale" = {
     managesNixPackage = true;
@@ -47,6 +47,36 @@ in {
             script = lib.mkForce "${lib.getExe pkgs.tailscale-relay-endpoints} --ip ${lib.getExe' pkgs.iproute2 "ip"} tailscale-set ${lib.getExe config.services.tailscale.package} ${toString relayPort}";
           };
         })
+        (lib.mkIf (type == "server" && derpServers ? ${hostname}) (let
+          derpIp = derpServers.${hostname}.ipv4;
+          derpSecret = "derp/${hostname}";
+        in {
+          age.secrets.derp-key.file = secrets.${derpSecret};
+          networking.firewall = {
+            allowedTCPPorts = [derpPort];
+            allowedUDPPorts = [derpPort];
+          };
+          # Nixpkgs' derper module uses DynamicUser and omits -certmode manual/-http-port -1, breaking SO_PEERCRED for -verify-clients and trying to bind :80
+          systemd.services.tailscale-derper = {
+            wantedBy = ["multi-user.target"];
+            wants = ["network-online.target" "tailscaled.service"];
+            after = ["network-online.target" "tailscaled.service"];
+            restartTriggers = [secrets.${derpSecret}];
+            serviceConfig = {
+              StateDirectory = "tailscale-derper";
+              StateDirectoryMode = "0700";
+              RuntimeDirectory = "tailscale-derper";
+              RuntimeDirectoryMode = "0700";
+              ExecStartPre = "${pkgs.writeShellScript "tailscale-derper-certs" ''
+                set -eu
+                ${pkgs.coreutils}/bin/install -m 0400 ${../../data/derp/${hostname}.pem} /run/tailscale-derper/${derpIp}.crt
+                ${pkgs.coreutils}/bin/install -m 0400 ${config.age.secrets.derp-key.path} /run/tailscale-derper/${derpIp}.key
+              ''}";
+              ExecStart = "${lib.getExe' pkgs.tailscale.derper "derper"} -a :${toString derpPort} -http-port -1 -stun-port ${toString derpPort} -c /var/lib/tailscale-derper/derper.key -certmode manual -certdir /run/tailscale-derper -hostname ${derpIp} -verify-clients";
+              Restart = "on-failure";
+            };
+          };
+        }))
         (lib.mkIf (type == "container") {
           services.tailscale.userspaceAutoconnect = {
             enable = true;

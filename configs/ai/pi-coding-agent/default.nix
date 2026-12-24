@@ -108,7 +108,7 @@ in {
             developer = {
               model = "magpie/auto/gpt-6.1-terra";
               thinking = "xhigh";
-              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild the local or any remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise offload compilation to instabox (waking mzwing-instabox, using its NixOS container as root on SSH port 2222, and cleaning up artifacts afterwards), cnb (preferring it for disk-heavy builds, via direct CLI address rather than Tailscale), or mzwing-matrix (cleaning up temporary artifacts and disk space afterwards) as AGENTS.md specifies.";
+              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild the local or any remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise offload compilation to instabox (waking mzwing-instabox, using its NixOS container as root on SSH port 2222, and cleaning up artifacts afterwards), cnb (preferring it for disk-heavy or heavy-CPU builds, sizing --cpus generously such as 32 or 64 for compilation rather than waiting on 8 CPUs, via direct CLI address rather than Tailscale), or mzwing-matrix (cleaning up temporary artifacts and disk space afterwards) as AGENTS.md specifies.";
             };
             reviewer = {
               model = "magpie/auto/gpt-6.2-sol";
