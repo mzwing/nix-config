@@ -53,7 +53,7 @@ nix-shell -p check-jsonschema --run 'check-jsonschema --schemafile https://docs.
 配置层级：**分支 → 事件 → Pipeline → Stage → Job**
 
 ```yaml
-<branch>:                          # main / "feature/*" / "$"(兜底)
+<branch>:                          # main / "feature/*" / "$"(通配分支)
   <event>:                         # push / pull_request / tag_push / ...
     - name: <pipeline-name>
       # runner:                    # 可选，默认 8 核 16G；低负载用 1/2/4，高负载/OOM 用 16/32
@@ -138,13 +138,13 @@ YAML 语法和 Schema 之外，语义需按以下规则逐条自查：
 
 1. **CNB_ 前缀变量检查** — 禁止自定义/引用非内置 `CNB_` 变量，通常是拼写错误；内置变量全表见 `references/env-variables.md`
 2. **内置任务事件限制** — 部分内置任务仅支持特定事件（如 `git:auto-merge` 仅 `pull_request.mergeable`），详见 `references/builtin-tasks.md`
-3. **仓库级事件位置** — `issue.*`/`tag_push`/`tag_deploy.*`/`vscode`/`auto_tag` 只能放 `$` 兜底分支下
+3. **仓库级事件位置** — `issue.*`/`tag_push`/`tag_deploy.*`/`vscode`/`auto_tag` 只能放 `$` 通配分支下
 4. **crontab 事件位置** — 必须放在具体分支名下
 
 ### 警告（建议优化）
 
 1. **系统依赖手动安装** — 检测到 `apt install`/`yum install`/`apk add` 时建议改用 `docker.build` Dockerfile 预装
-2. **web_trigger / api_trigger 位置** — 建议放在 `$` 兜底分支下
+2. **web_trigger / api_trigger 位置** — 建议放在 `$` 通配分支下
 
 ---
 

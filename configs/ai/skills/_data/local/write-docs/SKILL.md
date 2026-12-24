@@ -14,7 +14,7 @@ Docs are read by people who never saw how they were made, and by agents as conte
 
 ## One page, one job
 
-- README: scope and length follow the always-on rules; anything beyond them stays out, or gets its own page if the project keeps docs.
+- README: help newcomers quickly understand the project — never write it as a technical document. State only what the project does, how to use it, credits (if any), the license, and at most a few brief points worth knowing; keep it concise and put anything else on its own page if the project keeps docs.
 - Guide: the steps for one task, steps first, background and troubleshooting after.
 - Reference: what exists, with its values and defaults.
 - Changelog: what changed, dated.

@@ -151,7 +151,7 @@ in {
 
             ${agentContext.delegation}
           ''
-          (lib.mkIf (hasSoftware "jujutsu") (builtins.readFile ./_data/swarm-jj.md))
+          (lib.mkIf (hasSoftware "jujutsu") "When coordinating an active `/swarm` session on a local repository, load and follow the `jj-swarm` skill before calling `swarm{action:\"add\"}`.\n")
           (lib.mkIf (hasSoftware "omp") (builtins.readFile ./_data/security-perf-review.md))
         ];
         # agy checks permissions after rtk's hook has rewritten `git push` to `rtk git push`
