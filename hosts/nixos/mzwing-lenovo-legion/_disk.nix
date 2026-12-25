@@ -11,11 +11,11 @@
     efi.canTouchEfiVariables = true;
   };
 
-  # NVMe /dev/nvme*n1 indices can swap across boots, so replace both placeholders with serials from `ls /dev/disk/by-id/nvme-SAMSUNG_*` on the live ISO before running disko
+  # NVMe /dev/nvme*n1 indices swap across boots on this board
   disko.devices.disk = {
     main = {
       type = "disk";
-      device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL21T0HDLU-00BT7_REPLACE-WITH-SERIAL";
+      device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL21T0HDLU-00BT7_S7CENF0X109409";
       content = {
         type = "gpt";
         partitions = {
@@ -46,7 +46,7 @@
 
     extra = {
       type = "disk";
-      device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL2512HCJQ-00BL2_REPLACE-WITH-SERIAL";
+      device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL2512HCJQ-00BL2_S64JNF0R723452";
       content = {
         type = "gpt";
         partitions.extra = {

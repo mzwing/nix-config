@@ -109,6 +109,7 @@
     modules = [
       ./_disk.nix
       ./_hardware.nix
+      ./_legion.nix
       ./_gpu.nix
       ./_network.nix
     ];
