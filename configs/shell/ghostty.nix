@@ -15,7 +15,6 @@
           else pkgs.ghostty;
         enableFishIntegration = hasSoftware "fish";
         settings = {
-          font-style = "Retina";
           font-size = 17;
           font-family = "JetBrains Mono";
           mouse-hide-while-typing = true;

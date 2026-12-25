@@ -58,10 +58,18 @@ window-rule {
 
 window-rule {
     match app-id=r#"^Bitwarden$"#
-    match app-id=r#"^winboat$"#
+    match app-id=r#"^dev\.noctalia\.luciole-chooser$"#
     match app-id=r#"(?i)^xfreerdp$"#
 
     open-floating true
+}
+
+window-rule {
+    match app-id=r#"^winboat$"#
+
+    open-floating true
+    default-window-height { proportion 0.9; }
+    max-height 780
 }
 
 window-rule {
@@ -78,4 +86,12 @@ window-rule {
     open-floating true
     open-focused false
     default-floating-position x=16 y=16 relative-to="bottom-right"
+}
+
+window-rule {
+    // open-maximized keeps X11 child dialogs at their floating size instead of forcing working-area size
+    match app-id=r#"^(wpsoffice|wps|wpp|et|wpspdf)$"#
+    match app-id=r#"(?i)^sldworks\.exe$"#
+
+    open-maximized true
 }

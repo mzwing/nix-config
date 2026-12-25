@@ -55,7 +55,6 @@
       };
       home.sessionVariables = {
         GOPROXY = "https://mirrors.cloud.tencent.com/go/,direct";
-        NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com/";
       };
     };
   };

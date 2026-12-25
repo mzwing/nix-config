@@ -3,16 +3,29 @@
     managesNixPackage = true;
     nixos = {
       inputs,
+      lib,
       pkgs,
       username,
       ...
     }: {
-      environment.sessionVariables.NIXOS_OZONE_WL = "1";
+      imports = [
+        inputs.luciole.nixosModules.default
+      ];
+      environment.sessionVariables = {
+        NIXOS_OZONE_WL = "1";
+        QT_QPA_PLATFORMTHEME = "kde";
+        QT_STYLE_OVERRIDE = "breeze";
+        XCURSOR_SIZE = "24";
+        XCURSOR_THEME = "macOS";
+      };
+      environment.pathsToLink = ["/share/color-schemes"];
+      programs.dconf.enable = true;
       programs.niri = {
         enable = true;
         package = inputs.biri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
-        useNautilus = true;
+        useNautilus = false;
       };
+      programs.luciole.enable = true;
       programs.noctalia = {
         enable = true;
         systemd.enable = true;
@@ -32,9 +45,23 @@
         HandleLidSwitchExternalPower = "suspend";
         HandleLidSwitchDocked = "ignore";
       };
+      xdg = {
+        mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+        portal = {
+          extraPortals = [inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default];
+          config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [
+            "luciole"
+            "gtk"
+          ];
+        };
+      };
       environment.systemPackages = [
+        pkgs.apple-cursor
         pkgs.ddcutil
-        pkgs.nautilus
+        pkgs.kdePackages.breeze
+        pkgs.kdePackages.plasma-integration
+        pkgs.kdePackages.qtsvg
+        pkgs.whitesur-icon-theme
         pkgs.wl-clipboard
         pkgs.xwayland-satellite
       ];
@@ -46,6 +73,7 @@
       ];
     };
     home = {
+      config,
       inputs,
       lib,
       pkgs,
@@ -57,6 +85,7 @@
         text = ''
           runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
           mode_file="$runtime_dir/niri-stage-manager-mode"
+          desktop_file="$runtime_dir/niri-stage-manager-desktop"
 
           current="auto"
           if [ -f "$mode_file" ]; then
@@ -69,6 +98,12 @@
             mv -f "$tmp" "$mode_file"
           }
 
+          trigger_desktop() {
+            tmp="$(mktemp "$runtime_dir/.niri-stage-manager-desktop.XXXXXX")"
+            date +%s%N >"$tmp"
+            mv -f "$tmp" "$desktop_file"
+          }
+
           case "''${1:-toggle}" in
             toggle)
               case "$current" in
@@ -77,17 +112,20 @@
                 *) write_mode auto ;;
               esac
               ;;
+            desktop)
+              trigger_desktop
+              ;;
             mode)
               case "''${2:-}" in
                 auto | pinned | hidden) write_mode "$2" ;;
                 *)
-                  printf 'usage: niri-stage-manager-ctl [toggle | mode <auto|pinned|hidden>]\n' >&2
+                  printf 'usage: niri-stage-manager-ctl [toggle | desktop | mode <auto|pinned|hidden>]\n' >&2
                   exit 1
                   ;;
               esac
               ;;
             *)
-              printf 'usage: niri-stage-manager-ctl [toggle | mode <auto|pinned|hidden>]\n' >&2
+              printf 'usage: niri-stage-manager-ctl [toggle | desktop | mode <auto|pinned|hidden>]\n' >&2
               exit 1
               ;;
           esac
@@ -95,11 +133,80 @@
       };
     in {
       imports = [
+        inputs.luciole.homeModules.default
         inputs.relvi.homeManagerModules.default
         inputs.xwayclip.homeManagerModules.default
       ];
+      programs.luciole = {
+        enable = true;
+        settings = {
+          schema_version = 1;
+          browser = {
+            color_scheme = "auto";
+            terminal_command = "ghostty";
+          };
+        };
+      };
       services.relvi.enable = true;
       services.xwayclip.enable = true;
+      home.activation.reloadNoctalia = lib.hm.dag.entryAfter ["linkGeneration"] ''
+        if ${pkgs.procps}/bin/pgrep -u "$USER" -x noctalia >/dev/null 2>&1; then
+          ${lib.getExe pkgs.noctalia} msg config-reload >/dev/null 2>&1 || true
+          ${lib.getExe pkgs.noctalia} msg dock-reload >/dev/null 2>&1 || true
+          ${lib.getExe pkgs.noctalia} msg templates-apply >/dev/null 2>&1 || true
+        fi
+      '';
+      # KF6's KColorScheme reads [Colors:*] RGB groups from kdeglobals, falling back to light Breeze when only ColorScheme=BreezeDark is set
+      home.activation.breezeDarkPalette = lib.hm.dag.entryBetween ["kconfig"] ["writeBoundary"] ''
+        kdeglobals="${config.xdg.configHome}/kdeglobals"
+        if [ ! -f "$kdeglobals" ] || ! ${lib.getExe pkgs.gnugrep} -q '^\[Colors:View\]' "$kdeglobals"; then
+          ${pkgs.coreutils}/bin/install -D -m 0644 ${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors "$kdeglobals"
+        fi
+      '';
+      home.pointerCursor = {
+        enable = true;
+        gtk.enable = true;
+        x11.enable = true;
+        name = "macOS";
+        package = pkgs.apple-cursor;
+        size = 24;
+      };
+      gtk = {
+        enable = true;
+        colorScheme = "dark";
+        font = {
+          name = "SF Pro Text";
+          size = 10;
+        };
+        iconTheme = {
+          name = "WhiteSur-dark";
+          package = pkgs.whitesur-icon-theme;
+        };
+      };
+      qt = {
+        enable = true;
+        platformTheme = {
+          name = "kde";
+          package = pkgs.kdePackages.plasma-integration;
+        };
+        style = {
+          name = "breeze";
+          package = pkgs.kdePackages.breeze;
+        };
+        kde.settings.kdeglobals = {
+          General = {
+            ColorScheme = "BreezeDark";
+            fixed = "JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+            font = "SF Pro Text,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+          };
+          Icons.Theme = "WhiteSur-dark";
+          KDE = {
+            LookAndFeelPackage = "org.kde.breezedark.desktop";
+            widgetStyle = "Breeze";
+          };
+          UiSettings.ColorScheme = "BreezeDark";
+        };
+      };
       home.packages = [
         inputs.latchshot.packages.${pkgs.stdenv.hostPlatform.system}.default
         pkgs.jq
@@ -108,6 +215,28 @@
         pkgs.quickshell
         stageManagerCtl
       ];
+      xdg.desktopEntries = {
+        "dev.noctalia.Noctalia" = {
+          name = "Settings";
+          comment = "Noctalia desktop settings";
+          exec = "noctalia msg settings-open";
+          icon = "preferences-system";
+          terminal = false;
+          categories = [
+            "Settings"
+            "DesktopSettings"
+          ];
+          settings.StartupWMClass = "dev.noctalia.Noctalia";
+        };
+        "dev.so1ve.Relvi" = {
+          name = "Relvi";
+          comment = "Search and launch applications";
+          exec = "relvi toggle";
+          icon = "dev.so1ve.Relvi";
+          terminal = false;
+          categories = ["Utility"];
+        };
+      };
       xdg.configFile = {
         "niri".source = ./_data/niri;
         "noctalia/config.toml".source = ./_data/noctalia/config.toml;

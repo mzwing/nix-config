@@ -15,6 +15,7 @@
       "https://cache.nixos-cuda.org?priority=41"
       "https://cache.numtide.com?priority=41"
       "https://biri.cachix.org?priority=41"
+      "https://noctalia.cachix.org?priority=41"
       "https://nix.unom.io?priority=41"
       "https://nix-cache.service.mzwing.eu.org"
       "https://cache.so1ve.dev"
@@ -24,6 +25,7 @@
       "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "biri.cachix.org-1:/7mkl8JUUmW3uumnU8XfqsAyDrKq0+H/EkS3Mpb8T6k="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o="
       "nix-cache.service.mzwing.eu.org-1:ZI+74ziFu8O5j5jSAz45VTPo09uLYH7O8F2dBYBQYsk="
       "cache.so1ve.dev-1:SijyzF9iE/VZwMXgMpd/HrNX9iItDZ1tdiNdeGakQGY="
@@ -98,13 +100,15 @@
     # No `follows` either, so these match cache.so1ve.dev's builds
     latchshot.url = "github:so1ve/latchshot";
     relvi.url = "github:so1ve/relvi";
+    so1ve-nur.url = "github:so1ve/nur-packages";
     xwayclip.url = "github:so1ve/xwayclip";
 
     # No `follows`, so the server matches nix-cache.service.mzwing.eu.org's build
     alpha-persei-cluster.url = "github:MZWNET/Alpha-Persei-Cluster";
 
-    # No `follows`, so biri hits biri.cachix.org and punktfunk-web/scripting hit nix.unom.io
+    # No `follows`, so biri hits biri.cachix.org, luciole hits noctalia.cachix.org, and punktfunk-web/scripting hit nix.unom.io
     biri.url = "github:barrulus/biri";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
     punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
 
     # No `follows`, so the builds match nix-cache.service.mzwing.eu.org's

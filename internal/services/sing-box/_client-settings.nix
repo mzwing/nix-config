@@ -3,6 +3,7 @@
   profile,
   checker,
   clientProfile,
+  type,
 }: let
   base = profile clientProfile;
   campusRule = lib.findFirst (rule: (rule.mode or null) == "and" && (builtins.head rule.rules) ? ip_cidr) (throw "missing campus route rule") base.route.rules;
@@ -27,19 +28,20 @@
 in
   base
   // {
-    endpoints =
-      map (endpoint:
-        if endpoint.tag == "mzwing-tailscale-endpoint"
-        then
-          endpoint
-          # The OAuth secret only enrolls tagged nodes
-          // {advertise_tags = ["tag:server"];}
-          # The exit node also routes every network the campus rule sends direct
-          // lib.optionalAttrs (endpoint.advertise_exit_node or false) {
-            advertise_routes = campusTarget.ip_cidr ++ endpoint.advertise_routes or [];
-          }
-        else endpoint)
-      base.endpoints;
+    endpoints = map (endpoint:
+      if endpoint.tag == "mzwing-tailscale-endpoint"
+      then
+        endpoint
+        # The OAuth secret only enrolls tagged nodes
+        // lib.optionalAttrs (type == "server") {
+          advertise_tags = ["tag:server"];
+        }
+        # The exit node also routes every network the campus rule sends direct
+        // lib.optionalAttrs (endpoint.advertise_exit_node or false) {
+          advertise_routes = campusTarget.ip_cidr ++ endpoint.advertise_routes or [];
+        }
+      else endpoint)
+    base.endpoints;
     route =
       base.route
       // {

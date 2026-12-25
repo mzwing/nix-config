@@ -1,6 +1,8 @@
 [shell]
 # Niri has no desktop environment authentication agent of its own
 polkit_agent = true
+font_family = "SF Pro Text"
+app_icon_color = "on_surface"
 
 [shell.greeter_sync]
 auto_sync = true
@@ -8,10 +10,66 @@ auto_sync = true
 [shell.launcher]
 categories = true
 compact = true
-auto_paste = true
+auto_paste = "auto"
+
+[shell.panel]
+transparency_mode = "glass"
+control_center_placement = "floating"
+control_center_position = "top_right"
+session_placement = "floating"
+open_near_click_control_center = true
+open_near_click_session = true
+floating_offset = 6
+
+[shell.session]
+grid = false
+show_shortcuts = true
+
+[[shell.session.actions]]
+action = "command"
+command = "noctalia msg settings-open"
+glyph = "settings"
+label = "系统设置…"
+shortcut = "s"
+enabled = true
+
+[[shell.session.actions]]
+action = "lock"
+shortcut = "1"
+enabled = true
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+shortcut = "2"
+enabled = true
+
+[[shell.session.actions]]
+action = "logout"
+shortcut = "3"
+enabled = true
+
+[[shell.session.actions]]
+action = "reboot"
+shortcut = "4"
+enabled = true
+
+[[shell.session.actions]]
+action = "shutdown"
+shortcut = "5"
+variant = "destructive"
+enabled = true
 
 [brightness]
 enable_ddcutil = false
+
+[bluetooth]
+connection_notifications = true
+
+[location]
+auto_locate = true
+address = "Shenzhen, China"
+latitude = 22.5431
+longitude = 114.0579
 
 [lockscreen]
 enabled = true
@@ -41,62 +99,99 @@ order = ["default"]
 
 [bar.default]
 position = "top"
-thickness = 32
-margin_edge = 4
-background_opacity = 0.72
+thickness = 28
+margin_edge = 0
+margin_ends = 0
+radius = 0
+concave_edge_corners = false
+shadow = false
+contact_shadow = true
+background_opacity = 0.65
 compositor_blur = true
-padding = 10
-capsule = true
-capsule_fill = "#302D33CC"
-capsule_opacity = 1.0
-capsule_padding = 6
-capsule_thickness = 0.80
+padding = 12
+widget_spacing = 8
+capsule = false
 
-start = ["group:system-monitor"]
-center = ["workspaces"]
+start = [
+  "session",
+  "workspaces",
+  "active_window",
+]
+center = []
 end = [
+  "media",
   "tray",
   "privacy",
-  "media",
+  "temp",
+  "net-up",
+  "net-down",
+  "caffeine",
+  "bluetooth",
   "network",
   "volume",
   "battery",
-  "clock",
   "notifications",
-  "session",
+  "clock",
 ]
 
-[[bar.default.capsule_group]]
-id = "system-monitor"
-members = ["cpu", "temp", "ram", "net-up", "net-down"]
-fill = "#302D33CC"
+[theme.templates]
+builtin_ids = ["luciole"]
 
 [dock]
 enabled = true
 position = "bottom"
-margin_edge = 6
-radius = 18
-icon_size = 46
+margin_edge = 4
+radius = 14
+icon_size = 36
+cross_axis_padding = 5
+main_axis_padding = 10
+item_spacing = 4
 background_opacity = 0.78
 compositor_blur = true
 magnification = true
-magnification_scale = 1.4
+magnification_scale = 1.25
 show_running = true
-smart_auto_hide = false
-reserve_space = true
+show_dots = true
+smart_auto_hide = true
+auto_hide_reveal_delay_ms = 80
+reserve_space = false
 pinned = [
-  "zen-beta",
+  "dev.noctalia.luciole",
+  "dev.so1ve.Relvi",
+  "dev.noctalia.Noctalia",
   "chromium-browser",
   "com.mitchellh.ghostty",
-  "codium",
   "dev.zed.Zed",
-  "org.gnome.Nautilus",
 ]
 
+[notification]
+position = "top_right"
+offset_x = 12
+offset_y = 10
+group_by_app = true
+
+[widget.session]
+type = "session"
+glyph = "brand-apple-filled"
+
+[widget.tray]
+type = "tray"
+colorize_icons = true
+
 [widget.workspaces]
+type = "workspaces"
 style = "focus_hint"
 labels_only_when_occupied = true
 focused_output_only = true
+colorize_icons = true
+
+[widget.active_window]
+type = "active_window"
+icon_size = 16.0
+max_length = 260.0
+min_length = 60.0
+title_scroll = "none"
+colorize_icons = true
 
 [widget.temp]
 type = "sysmon"
@@ -110,26 +205,40 @@ stat = "net_tx"
 type = "sysmon"
 stat = "net_rx"
 
+[widget.caffeine]
+type = "caffeine"
+
+[widget.bluetooth]
+type = "bluetooth"
+
 [widget.clock]
-tooltip_format = "{:%A, %Y-%m-%d}"
+type = "clock"
+format = "{:%m月%d日 %a %H:%M}"
+tooltip_format = "{:%Y-%m-%d %A}"
 
 [widget.media]
+type = "media"
 hide_when_no_media = true
 hide_artist = false
-max_length = 180
-art_size = 18
+max_length = 160
+art_size = 16
 title_scroll = "always"
 
 [widget.privacy]
+type = "privacy"
 hide_inactive = true
 
 [widget.network]
+type = "network"
 show_label = false
 
 [widget.volume]
+type = "volume"
 show_label = false
 
 [control_center]
-sidebar = "full"
-sidebar_section = "full"
-hidden_tabs = ["weather", "screen-time"]
+sidebar = "compact"
+sidebar_section = "compact"
+width = 460
+show_session_button = true
+hidden_tabs = ["screen-time"]

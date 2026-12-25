@@ -301,7 +301,7 @@ in {
     recipients = ownedBy "mzwing-matrix";
   };
 
-  # Every NixOS host selecting software/network/tailscale or software/network/sing-box belongs on this list.
+  # Every non-desktop NixOS host selecting configs/network/tailscale or configs/network/sing-box belongs on this list
   "tailscale/oauth-secret" = {
     file = ./tailscale/oauth-secret.age;
     recipients = [
@@ -310,7 +310,6 @@ in {
       hosts.mzwing-cnb
       hosts.mzwing-huaweicloud-gz
       hosts.mzwing-instabox
-      hosts.mzwing-lenovo-legion
       hosts.mzwing-lycheen-us
       hosts.mzwing-matrix
     ];

@@ -5,7 +5,7 @@
       "tag": "mzwing-tailscale-endpoint",
       "domain_resolver": "dns-bootstrap",
       "accept_routes": true,
-      "listen_port": 41641,
+      "listen_port": 41642,
       "advertise_exit_node": true,
       "advertise_routes": [
         "172.18.198.0/24",

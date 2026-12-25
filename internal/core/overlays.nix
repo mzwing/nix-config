@@ -49,6 +49,20 @@ in {
               pname = "magpie-cli";
             });
           baton = inputs.baton.packages.${sys}.default;
+          nur =
+            prev.nur
+            // {
+              repos =
+                prev.nur.repos
+                // {
+                  so1ve = import inputs.so1ve-nur {
+                    pkgs = import inputs.so1ve-nur.inputs.nixpkgs {
+                      system = sys;
+                      config.allowUnfree = true;
+                    };
+                  };
+                };
+            };
           nox = inputs.nox.packages.${sys}.default;
           tix = inputs.tix.packages.${sys}.default;
           inherit tree-sitter-narra;

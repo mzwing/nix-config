@@ -39,6 +39,13 @@
           "dns-azure",
           "dns-lycheen"
         ]
+      },
+      {
+        "type": "https",
+        "tag": "dns-overseas-fallback",
+        "server": "1.0.0.1",
+        "server_port": 443,
+        "detour": "proxy"
       }
     ]
   }

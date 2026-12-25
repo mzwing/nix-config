@@ -16,7 +16,9 @@
       "access_control_allow_private_network": false,
       "dashboard": {
         "enabled": true,
-        "http_client": "default-http-client"
+        "http_client": {
+          "detour": "proxy"
+        }
       }
     }
   ]

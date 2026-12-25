@@ -22,3 +22,12 @@ overview {
         off
     }
 }
+
+// Clip blur to the rounded shelf alpha and sample underlying windows instead of wallpaper xray
+layer-rule {
+    match namespace="^niri-stage-manager$"
+    background-effect {
+        xray false
+        ignore-opacity true
+    }
+}

@@ -29,14 +29,39 @@
       fonts = {
         enableDefaultPackages = true;
         packages = [
+          pkgs.apple-sf-pro
+          pkgs.inter
           pkgs.noto-fonts-cjk-sans
           pkgs.noto-fonts-cjk-serif
           pkgs.noto-fonts-color-emoji
         ];
-        fontconfig.defaultFonts = {
-          sansSerif = ["Noto Sans CJK SC"];
-          serif = ["Noto Serif CJK SC"];
-          emoji = ["Noto Color Emoji"];
+        fontconfig = {
+          antialias = true;
+          hinting = {
+            enable = true;
+            style = "slight";
+          };
+          subpixel.rgba = "rgb";
+          defaultFonts = {
+            sansSerif = [
+              "SF Pro Text"
+              "SF Pro"
+              "PingFang SC"
+              "Inter"
+              "Noto Sans CJK SC"
+            ];
+            serif = [
+              "PingFang SC"
+              "Noto Serif CJK SC"
+            ];
+            monospace = [
+              "JetBrainsMono Nerd Font"
+              "JetBrains Mono"
+              "PingFang SC"
+              "Noto Sans CJK SC"
+            ];
+            emoji = ["Noto Color Emoji"];
+          };
         };
       };
       security.polkit.enable = true;

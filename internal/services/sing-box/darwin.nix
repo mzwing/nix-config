@@ -1,4 +1,5 @@
 {lib, ...}: let
+  inherit (import ../../../data/tailscale.nix) listenPort;
   inherit (import ./_helpers.nix {inherit lib;}) profileFor ageName ageSecrets subsCheckSecrets clientFragments collectSecretRefs;
   mkCtlCommand = import ./_ctl.nix {inherit lib;};
 in {
@@ -59,7 +60,10 @@ in {
                   then
                     endpoint
                     # The OAuth secret only enrolls tagged nodes
-                    // {advertise_tags = ["tag:server"];}
+                    // {
+                      advertise_tags = ["tag:server"];
+                      listen_port = listenPort;
+                    }
                   else endpoint
               )
               base.endpoints;

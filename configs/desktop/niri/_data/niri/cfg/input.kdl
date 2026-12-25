@@ -13,6 +13,7 @@ input {
         tap
         dwt
         natural-scroll
+        scroll-factor 0.45
     }
 
     mouse {

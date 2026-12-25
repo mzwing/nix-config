@@ -120,8 +120,29 @@
       },
       {
         "clash_mode": "Global",
+        "action": "evaluate",
+        "server": "dns-overseas",
+        "tag": "global-overseas",
+        "timeout": "1500ms"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-overseas",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Global",
+        "match_response": "global-overseas",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "clash_mode": "Global",
         "action": "route",
-        "server": "dns-overseas"
+        "server": "dns-overseas-fallback"
       },
       {
         "rule_set": [
@@ -329,8 +350,26 @@
         "response_rcode": "NXDOMAIN",
         "race": true,
         "action": "respond"
+      },
+      {
+        "action": "evaluate",
+        "server": "dns-overseas",
+        "tag": "final-overseas",
+        "timeout": "1000ms"
+      },
+      {
+        "match_response": "final-overseas",
+        "response_rcode": "NOERROR",
+        "race": true,
+        "action": "respond"
+      },
+      {
+        "match_response": "final-overseas",
+        "response_rcode": "NXDOMAIN",
+        "race": true,
+        "action": "respond"
       }
     ],
-    "final": "dns-overseas"
+    "final": "dns-overseas-fallback"
   }
 }

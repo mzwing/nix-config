@@ -20,11 +20,15 @@ binds {
     }
 
     Mod+E hotkey-overlay-title="Open Files" {
-        spawn "nautilus"
+        spawn "luciole"
     }
 
     Mod+Grave hotkey-overlay-title="Cycle Stage Manager Mode" {
         spawn "niri-stage-manager-ctl" "toggle"
+    }
+
+    Mod+D repeat=false hotkey-overlay-title="Show Desktop" {
+        spawn "niri-stage-manager-ctl" "desktop"
     }
 
     XF86AudioMicMute allow-when-locked=true {
