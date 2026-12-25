@@ -1,12 +1,29 @@
 {
   lib,
-  fragmentDir,
   profile,
   checker,
   clientProfile,
 }: let
   base = profile clientProfile;
-  campusRule = lib.findFirst (rule: (rule.mode or null) == "and" && (builtins.head rule.rules) ? ip_cidr) (throw "missing campus route rule") (lib.importJSON (fragmentDir + "/routes/rules/client/common.json")).route.rules;
+  campusRule = lib.findFirst (rule: (rule.mode or null) == "and" && (builtins.head rule.rules) ? ip_cidr) (throw "missing campus route rule") base.route.rules;
+  campusTarget = builtins.head campusRule.rules;
+  routeRules =
+    if clientProfile == "matrix"
+    then
+      map (
+        rule:
+          if rule == campusRule
+          then
+            campusTarget
+            // {
+              ip_cidr = campusTarget.ip_cidr ++ ["172.18.198.0/24" "192.168.134.0/24"];
+              action = "route";
+              outbound = "direct";
+            }
+          else rule
+      )
+      base.route.rules
+    else base.route.rules;
 in
   base
   // {
@@ -19,7 +36,7 @@ in
           // {advertise_tags = ["tag:server"];}
           # The exit node also routes every network the campus rule sends direct
           // lib.optionalAttrs (endpoint.advertise_exit_node or false) {
-            advertise_routes = (builtins.head campusRule.rules).ip_cidr ++ endpoint.advertise_routes or [];
+            advertise_routes = campusTarget.ip_cidr ++ endpoint.advertise_routes or [];
           }
         else endpoint)
       base.endpoints;
@@ -33,6 +50,6 @@ in
             action = "route";
             outbound = "direct";
           }
-          ++ base.route.rules;
+          ++ routeRules;
       };
   }

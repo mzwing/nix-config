@@ -18,7 +18,7 @@ in {
       then null
       else "subs-check";
     clientSettings = import ./_client-settings.nix {
-      inherit lib fragmentDir profile checker;
+      inherit lib profile checker;
       inherit (cfg) clientProfile;
     };
     settings =

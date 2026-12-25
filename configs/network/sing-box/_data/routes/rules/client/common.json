@@ -102,11 +102,13 @@
           {
             "domain": [
               "sysu.edu.cn",
+              "matrix.moe",
               "sysumsc.cn",
               "sysumsc.com"
             ],
             "domain_suffix": [
               ".sysu.edu.cn",
+              ".matrix.moe",
               ".sysumsc.cn",
               ".sysumsc.com"
             ],
@@ -173,11 +175,42 @@
             ]
           },
           {
-            "ip_cidr": [
-              "172.18.198.0/24",
-              "192.168.134.0/24"
-            ],
-            "invert": true
+            "type": "logical",
+            "mode": "or",
+            "rules": [
+              {
+                "ip_cidr": [
+                  "172.18.198.0/24",
+                  "192.168.134.0/24"
+                ],
+                "invert": true
+              },
+              {
+                "network": [
+                  "tcp"
+                ],
+                "ip_cidr": [
+                  "172.18.198.176/32"
+                ],
+                "port": [
+                  22,
+                  80,
+                  443
+                ]
+              },
+              {
+                "network": [
+                  "tcp"
+                ],
+                "ip_cidr": [
+                  "172.18.198.1/32"
+                ],
+                "port": [
+                  80,
+                  443
+                ]
+              }
+            ]
           }
         ],
         "action": "route",
