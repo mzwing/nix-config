@@ -5,6 +5,7 @@
 - `text-wrap: balance` on headings and other short text; `text-wrap: pretty` on short and medium paragraphs, captions, and list items. Leave long text and code alone, and never apply either to text that streams in word by word, since every update reflows earlier lines.
 - On macOS, smooth fonts once at the root: `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;` on `html`.
 - `font-variant-numeric: tabular-nums` on numbers that change or line up (counters, timers, prices, table columns), not on static or decorative ones. Some fonts (Inter) redraw the `1`; check it.
+- When filenames, paths, URLs, hashes, or IDs must truncate to fit a fixed slot, truncate in the middle with `…` so both the prefix and the distinguishing suffix or extension stay readable, instead of tail `text-overflow: ellipsis`.
 - Keep the product's type system; don't bring in a new or paid typeface to polish something.
 - Text that changes weight with state follows [weight without reflow](motion.md#weight-without-reflow).
 
