@@ -34,7 +34,6 @@
       "games/alpha-persei-cluster"
       "network/sing-box"
       "network/syncthing"
-      "network/tailscale"
       "security/gpg"
       "security/ssh"
       "server/mosdns"

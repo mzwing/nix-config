@@ -2,11 +2,16 @@
   mzwing.platforms."nixos/desktop" = {
     nixos = {
       config,
+      hostname,
       lib,
       pkgs,
       username,
       ...
     }: {
+      networking.hostName = hostname;
+      boot.tmp.cleanOnBoot = true;
+      users.users.${username}.linger = false;
+      services.openssh.settings.PermitRootLogin = "no";
       networking.networkmanager.enable = true;
       boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
       age.identityPaths = ["${config.users.users.${username}.home}/.ssh/agenix"];

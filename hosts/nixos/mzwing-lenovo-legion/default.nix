@@ -10,11 +10,9 @@
       "common/china-mirrors"
       "common/fonts"
       "nixos/desktop"
-      "nixos/server/base"
       "nixos/server/ssh"
       "nixos/server/zram"
       "users/mzwing"
-      "users/root"
     ];
 
     configs = [
@@ -49,7 +47,6 @@
       "network/downloader"
       "network/sing-box"
       "network/syncthing"
-      "network/tailscale"
       "network/tools"
       "office/communication"
       "office/document"
@@ -69,7 +66,6 @@
       "shell/starship"
       "shell/yazi"
       "system/java"
-      "system/uptarn"
       "system/virtualization"
       "system/winboat"
       "system/wine"

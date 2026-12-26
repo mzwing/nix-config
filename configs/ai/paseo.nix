@@ -36,10 +36,15 @@ in {
       ...
     }: let
       hm = config.home-manager.users.${username};
+      desktopPackage = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.desktop;
     in {
       imports = [inputs.paseo.nixosModules.paseo];
       config = lib.mkMerge [
-        {
+        (lib.mkIf (type == "desktop") {
+          environment.systemPackages = [desktopPackage];
+          mzwing.ci.packages = [desktopPackage];
+        })
+        (lib.mkIf (type != "desktop") {
           services.paseo = {
             enable = true;
             package = pkgs.symlinkJoin {
@@ -64,8 +69,8 @@ in {
             if type == "container"
             then hm.age.secrets.paseo-password.path
             else config.age.secrets.paseo-password.path;
-        }
-        (lib.mkIf (type != "container") {
+        })
+        (lib.mkIf (type == "server") {
           age.secrets.paseo-password.file = secrets."${lib.removePrefix "mzwing-" hostname}/paseo/password";
           services.paseo.listenAddress = "0.0.0.0";
           networking.firewall.interfaces.tailscale0.allowedTCPPorts = [config.services.paseo.port];
@@ -86,7 +91,6 @@ in {
       hostname,
       lib,
       osConfig,
-      pkgs,
       secrets,
       type,
       ...
@@ -95,7 +99,7 @@ in {
         file = secrets."${lib.removePrefix "mzwing-" hostname}/paseo/password";
         path = "${osConfig.age.secretsDir}/paseo-password";
       };
-      home.mutableJson.paseoProviders = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      home.mutableJson.paseoProviders = lib.mkIf (type == "desktop") {
         target = "${config.home.homeDirectory}/.paseo/config.json";
         settings.agents.providers = providersFor hostname;
         mode = "0600";

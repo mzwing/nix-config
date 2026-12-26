@@ -1,8 +1,4 @@
-{
-  lib,
-  username,
-  ...
-}: {
+{username, ...}: {
   boot.loader = {
     systemd-boot = {
       enable = true;
@@ -68,16 +64,4 @@
   services.btrfs.autoScrub.enable = true;
 
   systemd.tmpfiles.rules = ["d /mnt/extra 0700 ${username} users -"];
-
-  # mkForce preserves root as the first entry instead of letting module list merging prepend extra
-  services.uptarn-agent.settings.mounts = lib.mkForce [
-    {
-      path = "/";
-      label = "root";
-    }
-    {
-      path = "/mnt/extra";
-      label = "extra";
-    }
-  ];
 }

@@ -21,7 +21,6 @@
       "editor/neovim"
       "network/sing-box"
       "network/syncthing"
-      "network/tailscale"
       "security/gpg"
       "security/ssh"
       "server/caddy"

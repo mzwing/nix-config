@@ -155,16 +155,6 @@ in {
     recipients = ownedBy "mzwing-azure";
   };
 
-  "lenovo-legion/paseo/password" = {
-    file = ./lenovo-legion/paseo/password.age;
-    recipients = ownedBy "mzwing-lenovo-legion";
-  };
-
-  "lenovo-legion/uptarn/token" = {
-    file = ./lenovo-legion/uptarn/token.age;
-    recipients = ownedBy "mzwing-lenovo-legion";
-  };
-
   "matrix/magpie/mzwing-azure" = {
     file = ./matrix/magpie/mzwing-azure.age;
     recipients = ownedBy "mzwing-matrix";
@@ -343,7 +333,6 @@ in {
       mzwing
       hosts.mzwing-azure
       hosts.mzwing-huaweicloud-gz
-      hosts.mzwing-lenovo-legion
       hosts.mzwing-lycheen-us
       hosts.mzwing-matrix
     ];

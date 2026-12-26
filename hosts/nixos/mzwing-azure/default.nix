@@ -23,7 +23,6 @@
       "network/sing-box"
       "network/sing-box-warp"
       "network/syncthing"
-      "network/tailscale"
       "security/gpg"
       "security/ssh"
       "server/caddy"
