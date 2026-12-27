@@ -137,6 +137,24 @@ end = [
 [theme.templates]
 builtin_ids = ["luciole"]
 
+# Order SVGs before theme.conf so reload runs after referenced assets are updated
+[theme.templates.user.fcitx5_panel]
+index = 1
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/fcitx5/panel.svg"
+output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia/panel.svg"
+
+[theme.templates.user.fcitx5_highlight]
+index = 2
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/fcitx5/highlight.svg"
+output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia/highlight.svg"
+
+[theme.templates.user.fcitx5_theme]
+index = 3
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/fcitx5/theme.conf"
+output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia/theme.conf"
+post_hook = "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 ReloadAddonConfig s classicui >/dev/null 2>&1 || true"
+hook_async = false
+
 [dock]
 enabled = true
 position = "bottom"

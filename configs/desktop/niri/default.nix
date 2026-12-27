@@ -79,6 +79,32 @@
       pkgs,
       ...
     }: let
+      renderFcitxNoctaliaSeed = name: path:
+        pkgs.writeText "fcitx5-noctalia-${name}" (
+          builtins.replaceStrings
+          [
+            "{{ colors.surface_container_high.default.hex }}"
+            "{{ colors.outline_variant.default.hex }}"
+            "{{ colors.on_surface.default.hex }}"
+            "{{ colors.on_surface_variant.default.hex }}"
+            "{{ colors.primary_container.default.hex }}"
+            "{{ colors.on_primary_container.default.hex }}"
+          ]
+          [
+            "#282a32"
+            "#444752"
+            "#e3e2e9"
+            "#c4c6d0"
+            "#3b475a"
+            "#dae2f9"
+          ]
+          (builtins.readFile path)
+        );
+      fcitxNoctaliaSeedFiles = {
+        panel = renderFcitxNoctaliaSeed "panel.svg" ./_data/noctalia/templates/fcitx5/panel.svg;
+        highlight = renderFcitxNoctaliaSeed "highlight.svg" ./_data/noctalia/templates/fcitx5/highlight.svg;
+        theme = renderFcitxNoctaliaSeed "theme.conf" ./_data/noctalia/templates/fcitx5/theme.conf;
+      };
       stageManagerCtl = pkgs.writeShellApplication {
         name = "niri-stage-manager-ctl";
         runtimeInputs = [pkgs.coreutils];
@@ -149,6 +175,15 @@
       };
       services.relvi.enable = true;
       services.xwayclip.enable = true;
+      # Seed writable fallback assets for first boot before Noctalia writes rendered files
+      home.activation.seedFcitxNoctaliaTheme = lib.hm.dag.entryBetween ["reloadNoctalia"] ["writeBoundary"] ''
+        fcitx_theme_dir=${lib.escapeShellArg "${config.xdg.dataHome}/fcitx5/themes/noctalia"}
+        if [ ! -f "$fcitx_theme_dir/theme.conf" ]; then
+          ${pkgs.coreutils}/bin/install -D -m 0644 ${lib.escapeShellArg fcitxNoctaliaSeedFiles.panel} "$fcitx_theme_dir/panel.svg"
+          ${pkgs.coreutils}/bin/install -D -m 0644 ${lib.escapeShellArg fcitxNoctaliaSeedFiles.highlight} "$fcitx_theme_dir/highlight.svg"
+          ${pkgs.coreutils}/bin/install -D -m 0644 ${lib.escapeShellArg fcitxNoctaliaSeedFiles.theme} "$fcitx_theme_dir/theme.conf"
+        fi
+      '';
       home.activation.reloadNoctalia = lib.hm.dag.entryAfter ["linkGeneration"] ''
         if ${pkgs.procps}/bin/pgrep -u "$USER" -x noctalia >/dev/null 2>&1; then
           ${lib.getExe pkgs.noctalia} msg config-reload >/dev/null 2>&1 || true
@@ -240,6 +275,7 @@
       xdg.configFile = {
         "niri".source = ./_data/niri;
         "noctalia/config.toml".source = ./_data/noctalia/config.toml;
+        "noctalia/templates/fcitx5".source = ./_data/noctalia/templates/fcitx5;
       };
       systemd.user.services.niri-stage-manager = {
         Unit = {
