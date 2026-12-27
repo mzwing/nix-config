@@ -21,28 +21,43 @@ in {
       };
       teams = {
         default = {
-          default = "magpie/auto/claude-opus-5-5:high";
-          slow = "magpie/auto/claude-opus-5-5:xhigh";
-          plan = "magpie/auto/claude-opus-5-5:xhigh";
-          task = "magpie/auto/gpt-6.1-terra:high";
-          smol = "magpie/auto/gpt-6.1-terra:high";
-          docs = "magpie/auto/gemini-4-hydrogen:high";
+          default = "google-ai-ultra/gemini-4-carbon:medium";
+          plan = "google-ai-ultra/gemini-4-carbon:medium";
+          slow = "google-ai-ultra/gemini-helium:xhigh";
+          task = "google-ai-ultra/gemini-helium:xhigh";
+          smol = "google-ai-ultra/gemini-helium:xhigh";
+          docs = "google-ai-ultra/gemini-helium:xhigh";
+          sonic = "google-ai-ultra/gemini-helium:xhigh";
+          reviewer = "magpie/auto/gpt-6.3-astra:xhigh";
+          security = "magpie/auto/gpt-6.3-astra:xhigh";
           commit = "magpie/auto/deepseek-v4.1-flash:low";
           tiny = "magpie/auto/deepseek-v4.1-flash:low";
-          security = "magpie/auto/glm-5.3:max";
-          sonic = "magpie/auto/gpt-6.1-terra:medium";
+        };
+        modeltrain = {
+          default = "google-ai-ultra/gemini-4-neon:xhigh";
+          plan = "google-ai-ultra/gemini-4-neon:xhigh";
+          slow = "google-ai-ultra/gemini-helium:xhigh";
+          task = "google-ai-ultra/gemini-helium:xhigh";
+          smol = "google-ai-ultra/gemini-helium:xhigh";
+          docs = "google-ai-ultra/gemini-helium:xhigh";
+          sonic = "google-ai-ultra/gemini-helium:xhigh";
+          reviewer = "magpie/auto/gpt-6.3-astra:xhigh";
+          security = "magpie/auto/gpt-6.3-astra:xhigh";
+          commit = "magpie/auto/deepseek-v4.1-flash:low";
+          tiny = "magpie/auto/deepseek-v4.1-flash:low";
         };
         sensitive = {
-          default = "magpie/auto/kimi-k3.1-pro:xhigh";
-          slow = "magpie/auto/kimi-k3.1-pro:xhigh";
-          plan = "magpie/auto/kimi-k3.1-pro:xhigh";
-          task = "magpie/auto/deepseek-v4.1-flash:high";
-          smol = "magpie/auto/deepseek-v4.1-flash:high";
-          docs = "magpie/auto/kimi-k3.1-pro:xhigh";
-          commit = "magpie/auto/deepseek-v4.1-flash:xhigh";
-          tiny = "magpie/auto/deepseek-v4.1-flash:xhigh";
-          security = "magpie/auto/deepseek-v4.1-flash:xhigh";
+          default = "magpie/auto/kimi-k3.1-pro:high";
+          plan = "magpie/auto/kimi-k3.1-pro:high";
+          docs = "magpie/auto/kimi-k3.1-pro:high";
+          reviewer = "magpie/auto/kimi-k3.1-pro:high";
+          slow = "magpie/auto/glm-5.4:max";
+          security = "magpie/auto/glm-5.4:max";
+          task = "magpie/auto/kimi-k3.2-flash:high";
+          smol = "magpie/auto/kimi-k3.2-flash:high";
           sonic = "magpie/auto/deepseek-v4.1-flash:medium";
+          commit = "magpie/auto/deepseek-v4.1-flash:low";
+          tiny = "magpie/auto/deepseek-v4.1-flash:low";
         };
       };
     in {
@@ -156,25 +171,27 @@ in {
               smol = ["magpie/auto/deepseek-v4.1-flash"];
               sonic = [
                 "magpie/auto/deepseek-v4.1-flash"
-                "magpie/auto/glm-5.3-flash"
+                "magpie/auto/kimi-k3.2-flash"
                 "magpie/auto/hy4flash-free"
               ];
               "magpie/auto/gemini-4-hydrogen" = ["magpie/auto/claude-opus-5-5:xhigh"];
               "magpie/auto/kimi-k3.1-pro" = ["magpie/auto/deepseek-v4.1-flash"];
               "magpie/auto/deepseek-v4.1-flash" = [
-                "magpie/auto/glm-5.3-flash"
+                "magpie/auto/kimi-k3.2-flash"
                 "magpie/auto/hy4flash-free"
               ];
-              "magpie/auto/glm-5.3-flash" = ["magpie/auto/hy4flash-free"];
+              "magpie/auto/kimi-k3.2-flash" = ["magpie/auto/hy4flash-free"];
               "magpie/auto/hy4flash-free" = [];
             };
           };
           task = {
             agentModelOverrides = {
+              reviewer = ["@reviewer"];
               security-reviewer = ["@security"];
               sonic = ["@sonic"];
             };
             agentSoftRequestBudget.sonic = 40;
+            capEffortAtParent = false;
             perCallModel = "on";
             showResolvedModelBadge = true;
           };

@@ -27,9 +27,10 @@ in {
         };
         pi-permission-auto-review = {
           "$schema" = "https://raw.githubusercontent.com/mzwing/pi-packages/master/packages/pi-permission-auto-review/schemas/config.schema.json";
-          preset = "claude-code";
-          provider = "magpie";
-          model = "auto/claude-sonnet-5-5";
+          preset = "codex";
+          provider = "google-ai-ultra";
+          model = "gemini-helium";
+          reasoning = "low";
           autoMode = {
             hard_deny = [
               "$defaults"
@@ -48,7 +49,6 @@ in {
         pi-permission-system = {
           debugLog = false;
           permissionReviewLog = true;
-          yoloMode = false;
           authorizerChain = ["auto-review"];
           promptNotifications = ["osc777"];
           permission = {
@@ -98,22 +98,67 @@ in {
         };
         pi-task-governor = {
           "$schema" = "https://raw.githubusercontent.com/mzwing/pi-packages/master/packages/pi-task-governor/schemas/config.schema.json";
+          preset = "default";
           roles = {
             coordinator.instructions = lib.removeSuffix "\n" (builtins.readFile ./_data/governor-coordinator.md);
             executor = {
-              model = "magpie/auto/gpt-6.1-terra";
+              model = "google-ai-ultra/gemini-helium";
               thinking = "xhigh";
               instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never ask the developer to rebuild the local or any remote system or run a local build that requires user approval unless the brief (or a coordinator answer) states that the user explicitly authorized it; use task_ask when running on the user's Mac for a macOS-only or Xcode project whose brief has not yet recorded whether to build locally or cross-compile remotely with a macOS SDK.";
             };
             developer = {
-              model = "magpie/auto/gpt-6.1-terra";
+              model = "google-ai-ultra/gemini-helium";
               thinking = "xhigh";
               instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild any local or remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise load the remote-build skill and compile on cnb, instabox, or mzwing-matrix.";
             };
             reviewer = {
-              model = "magpie/auto/gpt-6.2-sol";
+              model = "magpie/auto/gpt-6.3-astra";
               thinking = "xhigh";
               instructions = "NEVER try to write so many meaningless smoke tests!!!!!";
+            };
+          };
+          presets = {
+            default = {
+              executor = {
+                model = "google-ai-ultra/gemini-helium";
+                thinking = "xhigh";
+              };
+              developer = {
+                model = "google-ai-ultra/gemini-helium";
+                thinking = "xhigh";
+              };
+              reviewer = {
+                model = "magpie/auto/gpt-6.3-astra";
+                thinking = "xhigh";
+              };
+            };
+            modeltrain = {
+              executor = {
+                model = "google-ai-ultra/gemini-helium";
+                thinking = "xhigh";
+              };
+              developer = {
+                model = "google-ai-ultra/gemini-helium";
+                thinking = "xhigh";
+              };
+              reviewer = {
+                model = "magpie/auto/gpt-6.3-astra";
+                thinking = "xhigh";
+              };
+            };
+            sensitive = {
+              executor = {
+                model = "magpie/auto/kimi-k3.2-flash";
+                thinking = "high";
+              };
+              developer = {
+                model = "magpie/auto/deepseek-v4.1-flash";
+                thinking = "max";
+              };
+              reviewer = {
+                model = "magpie/auto/kimi-k3.1-pro";
+                thinking = "high";
+              };
             };
           };
         };
@@ -186,9 +231,9 @@ in {
             openai-codex.modelOverrides."gpt-5.6-sol".contextWindow = 1050000;
           };
           settings = {
-            defaultModel = "auto/claude-opus-5-5";
-            defaultProvider = "magpie";
-            defaultThinkingLevel = "high";
+            defaultModel = "gemini-4-carbon";
+            defaultProvider = "google-ai-ultra";
+            defaultThinkingLevel = "medium";
             defaultTools = ["+ls"];
             retry = {
               enabled = true;
