@@ -35,6 +35,7 @@
       "browser/chromium"
       "browser/zen"
       "desktop/niri"
+      "desktop/wanxiang"
       "development/android/tools"
       "development/devenv"
       "development/tools"

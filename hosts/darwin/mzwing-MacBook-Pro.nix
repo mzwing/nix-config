@@ -37,6 +37,7 @@
       "browser/safari"
       "browser/yab"
       "browser/zen"
+      "desktop/wanxiang"
       "development/android/tools"
       "development/devenv"
       "development/tools"

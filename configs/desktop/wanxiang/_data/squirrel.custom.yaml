@@ -1,0 +1,78 @@
+# encoding: utf-8
+# Matches macOS 26/27 native SCIM Liquid Glass appearance as closely as Squirrel permits
+patch:
+  # Avoid a duplicate menu bar icon beside macOS's built-in Input Menu
+  status_icon/show: false
+  show_notifications_when: appropriate
+
+  # Nested map avoids librime splitting slash-key paths on dots inside bundle IDs
+  app_options:
+    com.apple.Terminal:
+      ascii_mode: true
+    com.apple.dt.Xcode:
+      ascii_mode: true
+    com.deeix.winc:
+      ascii_mode: true
+    com.microsoft.VSCode:
+      ascii_mode: true
+    com.mitchellh.ghostty:
+      ascii_mode: true
+    dev.zed.Zed:
+      ascii_mode: true
+
+  style:
+    color_scheme: macos_light
+    color_scheme_dark: macos_dark
+    candidate_list_layout: linear
+    text_orientation: horizontal
+    inline_preedit: true
+    inline_candidate: false
+    memorize_size: false
+    translucency: true
+    mutual_exclusive: false
+    show_paging: false
+    corner_radius: 10
+    hilited_corner_radius: 7
+    border_height: -4
+    border_width: -2
+    line_spacing: 0
+    spacing: 6
+    shadow_size: 0
+    # Double-quoted so yaml-cpp decodes \u2005; no space before [comment] keeps empty comments symmetric
+    candidate_format: "[label]\u2005[candidate][comment]"
+    font_face: ".AppleSystemUIFont, PingFang SC"
+    font_point: 16
+    label_font_face: ".AppleSystemUIFont"
+    label_font_point: 12
+    comment_font_face: ".AppleSystemUIFont, PingFang SC"
+    comment_font_point: 13
+
+  # Squirrel color literals use Display P3 0xaabbggrr (BGR byte order)
+  preset_color_schemes:
+    macos_light:
+      name: "macOS Liquid Glass Light"
+      color_space: display_p3
+      back_color: 0x14ffffff
+      text_color: 0x80000000
+      hilited_text_color: 0xd9000000
+      candidate_text_color: 0xd9000000
+      label_color: 0x73000000
+      comment_text_color: 0x73000000
+      hilited_candidate_back_color: 0xe6ff7a00
+      hilited_candidate_text_color: 0xffffffff
+      hilited_candidate_label_color: 0xd9ffffff
+      hilited_comment_text_color: 0xd9ffffff
+
+    macos_dark:
+      name: "macOS Liquid Glass Dark"
+      color_space: display_p3
+      back_color: 0x24000000
+      text_color: 0x8cffffff
+      hilited_text_color: 0xebffffff
+      candidate_text_color: 0xebffffff
+      label_color: 0x80ffffff
+      comment_text_color: 0x80ffffff
+      hilited_candidate_back_color: 0xe6ff840a
+      hilited_candidate_text_color: 0xffffffff
+      hilited_candidate_label_color: 0xd9ffffff
+      hilited_comment_text_color: 0xd9ffffff

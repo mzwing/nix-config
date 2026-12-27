@@ -1,4 +1,16 @@
-{
+let
+  # Force Qt Quick (Noctalia, Noctalia Greeter, Quickshell) onto FreeType outlines at exact 1.25x scale instead of blurry RGB-fringed SDF
+  qtQuickEnv = {
+    QML_DISABLE_DISTANCEFIELD = "1";
+    QT_SCALE_FACTOR_ROUNDING_POLICY = "PassThrough";
+  };
+  gtkFontRendering = {
+    gtk-xft-antialias = 1;
+    gtk-xft-hinting = 1;
+    gtk-xft-hintstyle = "hintslight";
+    gtk-xft-rgba = "none";
+  };
+in {
   mzwing.configs."desktop/niri" = {
     managesNixPackage = true;
     nixos = {
@@ -11,13 +23,15 @@
       imports = [
         inputs.luciole.nixosModules.default
       ];
-      environment.sessionVariables = {
-        NIXOS_OZONE_WL = "1";
-        QT_QPA_PLATFORMTHEME = "kde";
-        QT_STYLE_OVERRIDE = "breeze";
-        XCURSOR_SIZE = "24";
-        XCURSOR_THEME = "macOS";
-      };
+      environment.sessionVariables =
+        qtQuickEnv
+        // {
+          NIXOS_OZONE_WL = "1";
+          QT_QPA_PLATFORMTHEME = "kde";
+          QT_STYLE_OVERRIDE = "breeze";
+          XCURSOR_SIZE = "24";
+          XCURSOR_THEME = "macOS";
+        };
       environment.pathsToLink = ["/share/color-schemes"];
       programs.dconf.enable = true;
       programs.niri = {
@@ -198,6 +212,11 @@
           ${pkgs.coreutils}/bin/install -D -m 0644 ${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors "$kdeglobals"
         fi
       '';
+      home.guiSessionVariables = qtQuickEnv;
+      dconf.settings."org/gnome/desktop/interface" = {
+        font-antialiasing = "grayscale";
+        font-hinting = "slight";
+      };
       home.pointerCursor = {
         enable = true;
         gtk.enable = true;
@@ -217,6 +236,8 @@
           name = "WhiteSur-dark";
           package = pkgs.whitesur-icon-theme;
         };
+        gtk3.extraConfig = gtkFontRendering;
+        gtk4.extraConfig = gtkFontRendering;
       };
       qt = {
         enable = true;
