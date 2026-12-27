@@ -17,10 +17,18 @@ in {
         openwrtHosts = config.mzwing.hosts.openwrt;
       };
   };
-  perSystem = {pkgs, ...}: let
-    allPackages = reusable.packagesFor (pkgs.extend (inputs.nixpkgs.lib.composeExtensions inputs.nur.overlays.default (final: prev: {
-      inherit (prev.nur.repos.mzwing) claude-hud git-cow;
-    })));
+  perSystem = {system, ...}: let
+    pkgs = import inputs.nixpkgs {
+      inherit system;
+      config.allowUnfree = true;
+      overlays = [
+        inputs.nur.overlays.default
+        (_: prev: {
+          inherit (prev.nur.repos.mzwing) claude-hud git-cow;
+        })
+      ];
+    };
+    allPackages = reusable.packagesFor pkgs;
   in {
     packages = inputs.nixpkgs.lib.filterAttrs (_: pkg: inputs.nixpkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) allPackages;
   };
