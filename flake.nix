@@ -91,7 +91,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     # No `follows` either, so the builds match nix-cache.service.mzwing.eu.org's
-    baton.url = "github:MZWNET/baton";
+    unihistory.url = "github:LiteUni/UniHistory";
     sing-box-check.url = "github:MZWNET/sing-box-check";
 
     # No `follows`, so uptarn-agent matches cache.so1ve.dev's build

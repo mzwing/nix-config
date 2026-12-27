@@ -48,7 +48,7 @@ in {
             // {
               pname = "magpie-cli";
             });
-          baton = inputs.baton.packages.${sys}.default;
+          unihistory = inputs.unihistory.packages.${sys}.default;
           nur =
             prev.nur
             // {

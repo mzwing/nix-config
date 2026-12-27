@@ -14,7 +14,7 @@
     mzwing-cnb = {
       id = "HOEKYXM-MHNKCN6-4AZGWND-35ZDLFH-JNM2HMT-S2B26V5-URISTLD-75UXXAF";
       address = "tcp://mzwing-cnb:22000";
-      repos = ["MZWNET/baton" "MZWNET/qiuchenly_cli" "mzwing/nix-config" "mzwing/nox" "mzwing/tree-sitter-narra" "mzwing/zed-narra"];
+      repos = ["LiteUni/UniHistory" "MZWNET/qiuchenly_cli" "mzwing/nix-config" "mzwing/nox" "mzwing/tree-sitter-narra" "mzwing/zed-narra"];
     };
     mzwing-huaweicloud-gz = {
       id = "JLVGPYZ-SAMSW6N-4HUYYZO-QH5LDQU-MERMP3J-FAFLOVE-XCPXNTM-QLCKXA6";
@@ -23,7 +23,7 @@
     mzwing-instabox = {
       id = "7IRXMAA-2A25TWB-QXZUBYY-Q2FSHR7-5QOPPS4-VKAJ2PE-DSKZOAE-JS43MQJ";
       address = "tcp://mzwing-instabox:22000";
-      repos = ["MZWNET/baton" "mzwing/nix-config" "mzwing/nox" "mzwing/tree-sitter-narra" "mzwing/zed-narra"];
+      repos = ["LiteUni/UniHistory" "mzwing/nix-config" "mzwing/nox" "mzwing/tree-sitter-narra" "mzwing/zed-narra"];
     };
     mzwing-lenovo-legion = {
       id = "ZV4BQ3N-RCIWZ2S-F2DXONR-YSZI2BH-U7646IA-57CPBXC-KJUBK3V-CWK6JA2";

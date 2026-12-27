@@ -17,7 +17,6 @@
 
     configs = [
       "ai/antigravity"
-      "ai/baton"
       "ai/claude-code"
       "ai/colab"
       "ai/deja-vu"
@@ -31,6 +30,7 @@
       "ai/pi-coding-agent"
       "ai/skills"
       "ai/tools"
+      "ai/unihistory"
       "ai/zcode"
       "browser/chromium"
       "browser/zen"

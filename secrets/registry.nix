@@ -17,18 +17,6 @@ in {
     recipients = ownedBy "mzwing-azure";
   };
 
-  # git-crypt's symmetric key for MZWNET/agent-history, the repository baton-sync keeps agent sessions in
-  "baton/git-crypt-key" = {
-    file = ./baton/git-crypt-key.age;
-    recipients = [
-      mzwing
-      hosts.mzwing-cnb
-      hosts.mzwing-instabox
-      hosts.mzwing-lenovo-legion
-      hosts.mzwing-matrix
-    ];
-  };
-
   # `CLOUDFLARE_DNS_API_TOKEN=…`, a token that may edit the zone's DNS records for ACME challenges. Every host with a site belongs on this list.
   "cloudflare/dns-api-token" = {
     file = ./cloudflare/dns-api-token.age;
@@ -50,7 +38,7 @@ in {
     recipients = ownedBy "mzwing-lycheen-us";
   };
 
-  # A CNB access token limited to MZWNET/agent-history with repo-code:rw, which baton-sync pushes with
+  # A CNB access token limited to MZWNET/agent-history with repo-code:rw, which unihistory-sync pushes with
   "cnb/agent-history-token" = {
     file = ./cnb/agent-history-token.age;
     recipients = [
@@ -309,6 +297,18 @@ in {
   "telegram-relay/bot-token" = {
     file = ./telegram-relay/bot-token.age;
     recipients = ownedBy "mzwing-azure";
+  };
+
+  # git-crypt's symmetric key for MZWNET/agent-history, the repository unihistory-sync keeps agent sessions in
+  "unihistory/git-crypt-key" = {
+    file = ./unihistory/git-crypt-key.age;
+    recipients = [
+      mzwing
+      hosts.mzwing-cnb
+      hosts.mzwing-instabox
+      hosts.mzwing-lenovo-legion
+      hosts.mzwing-matrix
+    ];
   };
 
   "upcloud-sg/network/public-ipv4" = {

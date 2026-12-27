@@ -17,7 +17,6 @@
 
     configs = [
       "ai/antigravity"
-      "ai/baton"
       "ai/colab"
       "ai/deja-vu"
       "ai/devin-search"
@@ -27,6 +26,7 @@
       "ai/paseo"
       "ai/pi-coding-agent"
       "ai/skills"
+      "ai/unihistory"
       "development/devenv"
       "development/tools"
       "development/wakatime"

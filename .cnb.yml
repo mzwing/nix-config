@@ -49,10 +49,10 @@ $:
           timeout: 1h
         # Needs unlocked secrets plus restored and synced projects for materialization
         - name: sync agent sessions
-          script: systemctl3 --user start baton-sync
+          script: systemctl3 --user start unihistory-sync
       endStages:
         - name: sync agent sessions
-          script: baton-sync
+          script: unihistory-sync
         # Before the push, whose wait on the hub can take an hour: these repos have no other copy
         - name: save projects
           script: workspace-snapshot save

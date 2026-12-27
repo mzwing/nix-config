@@ -4,15 +4,15 @@
   pkgs,
   ...
 }: let
-  cfg = config.services.baton-sync;
-  credentialHelper = pkgs.writeShellScript "baton-credential" ''
+  cfg = config.services.unihistory-sync;
+  credentialHelper = pkgs.writeShellScript "unihistory-credential" ''
     [ "$1" = get ] || exit 0
     echo username=${lib.escapeShellArg cfg.credentialUsername}
     # agenix on Darwin spells secret paths with $(getconf ...), so double-quote instead of single-quoting
     echo "password=$(cat "${cfg.tokenFile}")"
   '';
   script = pkgs.writeShellApplication {
-    name = "baton-sync";
+    name = "unihistory-sync";
     runtimeInputs =
       [
         cfg.package
@@ -23,41 +23,51 @@
       ]
       ++ cfg.extraPathPackages;
     text = ''
-      export BATON_HOME=${lib.escapeShellArg cfg.dataDir}
-      export BATON_HOST=${lib.escapeShellArg cfg.hostName}
-      export BATON_PROJECTS=${lib.escapeShellArg cfg.projectsDir}
-      export BATON_PATH_MAP=${lib.escapeShellArg cfg.pathMap}
+      export UNIHISTORY_HOME=${lib.escapeShellArg cfg.dataDir}
+      export UNIHISTORY_CACHE_DIR=${lib.escapeShellArg cfg.cacheDir}
+      export UNIHISTORY_HOST=${lib.escapeShellArg cfg.hostName}
+      export UNIHISTORY_PROJECTS=${lib.escapeShellArg cfg.projectsDir}
+      export UNIHISTORY_PATH_MAP=${lib.escapeShellArg cfg.pathMap}
 
       credentials=(-c credential.helper= -c credential.helper=${credentialHelper})
       repo() {
-        git -C "$BATON_HOME" "''${credentials[@]}" -c commit.gpgsign=false "$@"
+        git -C "$UNIHISTORY_HOME" "''${credentials[@]}" -c commit.gpgsign=false "$@"
       }
 
-      if [ ! -e "$BATON_HOME/.git" ]; then
-        git "''${credentials[@]}" clone ${lib.escapeShellArg cfg.repository} "$BATON_HOME"
-        (cd "$BATON_HOME" && git-crypt unlock "${cfg.gitCryptKeyFile}")
+      legacy_dir="$(dirname "$UNIHISTORY_HOME")/baton"
+      if [ ! -e "$UNIHISTORY_HOME/.git" ] && { [ -e "$legacy_dir/.git" ] || [ -f "$legacy_dir/version" ] || [ -d "$legacy_dir/sessions" ]; }; then
+        unihistory migrate
       fi
 
-      baton import
+      if [ ! -e "$UNIHISTORY_HOME/.git" ]; then
+        git "''${credentials[@]}" clone ${lib.escapeShellArg cfg.repository} "$UNIHISTORY_HOME"
+        (cd "$UNIHISTORY_HOME" && git-crypt unlock "${cfg.gitCryptKeyFile}")
+      fi
+
+      if [ ! -f "$UNIHISTORY_HOME/version" ] || [ "$(cat "$UNIHISTORY_HOME/version")" != "4" ]; then
+        unihistory migrate
+      fi
+
+      unihistory import
       exec 9>${lib.escapeShellArg "${cfg.cacheDir}/lock"}
       flock 9
       repo add -A
-      repo diff --cached --quiet || repo commit -q -m "sync from $BATON_HOST"
+      repo diff --cached --quiet || repo commit -q -m "sync from $UNIHISTORY_HOST"
       repo pull -q --rebase
       repo push -q
       exec 9>&-
-      ${lib.optionalString (cfg.agents != []) "baton materialize ${lib.concatMapStringsSep " " (agent: "--in ${lib.escapeShellArg agent}") cfg.agents}"}
+      ${lib.optionalString (cfg.agents != []) "unihistory materialize ${lib.concatMapStringsSep " " (agent: "--in ${lib.escapeShellArg agent}") cfg.agents}"}
     '';
   };
-  loop = pkgs.writeShellScript "baton-sync-loop" ''
+  loop = pkgs.writeShellScript "unihistory-sync-loop" ''
     while :; do
       ${lib.getExe script} || :
       sleep ${toString cfg.interval}
     done
   '';
 in {
-  options.services.baton-sync = {
-    enable = lib.mkEnableOption "scheduled Baton encrypted Git session sync";
+  options.services.unihistory-sync = {
+    enable = lib.mkEnableOption "scheduled UniHistory encrypted Git session sync";
     package = lib.mkOption {type = lib.types.package;};
     extraPathPackages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
@@ -94,17 +104,17 @@ in {
 
   config = lib.mkIf cfg.enable {
     home.packages = [cfg.package pkgs.git-crypt script];
-    launchd.agents.baton-sync = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    launchd.agents.unihistory-sync = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
       config = {
         ProgramArguments = [(lib.getExe script)];
         StartInterval = cfg.interval;
         RunAtLoad = true;
-        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/baton-sync.log";
-        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/baton-sync.log";
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/unihistory-sync.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/unihistory-sync.log";
       };
     };
-    systemd.user.services.baton-sync = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    systemd.user.services.unihistory-sync = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       Unit = {
         Description = "Sync agent sessions";
         Requires = cfg.afterSystemdUnits;

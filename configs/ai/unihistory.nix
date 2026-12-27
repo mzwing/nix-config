@@ -1,5 +1,5 @@
 {
-  mzwing.configs."ai/baton" = {
+  mzwing.configs."ai/unihistory" = {
     managesNixPackage = true;
     home = {
       config,
@@ -15,12 +15,12 @@
       paseoEnabled = osConfig.services.paseo.enable or false;
       dataDir =
         if pkgs.stdenv.hostPlatform.isDarwin
-        then "${homeDirectory}/Library/Application Support/baton"
-        else "${config.xdg.dataHome}/baton";
+        then "${homeDirectory}/Library/Application Support/unihistory"
+        else "${config.xdg.dataHome}/unihistory";
       cacheDir =
         if pkgs.stdenv.hostPlatform.isDarwin
-        then "${homeDirectory}/Library/Caches/baton"
-        else "${config.xdg.cacheHome}/baton";
+        then "${homeDirectory}/Library/Caches/unihistory"
+        else "${config.xdg.cacheHome}/unihistory";
       projectsDir = "${homeDirectory}/repos";
       repoRoots = [
         "/Users/mzwing/repos"
@@ -29,18 +29,18 @@
       ];
       pathMap = lib.concatStringsSep ":" (map (root: "${root}=${projectsDir}") (lib.filter (root: root != projectsDir) repoRoots));
     in {
-      age.secrets.baton-git-crypt-key.file = secrets."baton/git-crypt-key";
+      age.secrets.unihistory-git-crypt-key.file = secrets."unihistory/git-crypt-key";
       age.secrets.agent-history-token.file = secrets."cnb/agent-history-token";
-      services.baton-sync = {
+      services.unihistory-sync = {
         enable = true;
-        package = pkgs.baton;
+        package = pkgs.unihistory;
         repository = "https://cnb.cool/MZWNET/agent-history.git";
         hostName = hostname;
         inherit dataDir cacheDir projectsDir pathMap;
         interval = 3600;
         credentialUsername = "cnb";
         tokenFile = config.age.secrets.agent-history-token.path;
-        gitCryptKeyFile = config.age.secrets.baton-git-crypt-key.path;
+        gitCryptKeyFile = config.age.secrets.unihistory-git-crypt-key.path;
         afterSystemdUnits = ["agenix.service"];
         agents =
           lib.optional (hasSoftware "antigravity") "antigravity"
