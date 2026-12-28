@@ -41,6 +41,14 @@
     ++ lib.optionals (pkg ? paths && builtins.isList pkg.paths) (filter lib.isDerivation pkg.paths);
   hasSource = pkg: (pkg ? src && pkg.src != null) || (pkg ? srcs && pkg.srcs != []);
   isSourceProvenance = pkg: lib.all (p: p.isSource or true) (pkg.meta.sourceProvenance or []);
+  # buildVscodeMarketplaceExtension omits binaryBytecode from meta.sourceProvenance
+  isUnpatchedVsix = pkg:
+    lib.any (input: (input.name or "") == "unpack-vsix-setup-hook") (pkg.nativeBuildInputs or [])
+    && (pkg.buildInputs or []) == []
+    && (pkg.propagatedBuildInputs or []) == []
+    && (pkg.postPatch or "") == ""
+    && (pkg.postInstall or "") == ""
+    && (pkg.postFixup or "") == "";
   isRedistributable = pkg:
     lib.all (license: !(builtins.isAttrs license) || (license.redistributable or true))
     (lib.toList (pkg.meta.license or []));
@@ -49,6 +57,7 @@
     && !(pkg.preferLocalBuild or false)
     && hasSource pkg
     && isSourceProvenance pkg
+    && !isUnpatchedVsix pkg
     && isRedistributable pkg;
   dedupeByDrv = packages:
     builtins.attrValues (builtins.listToAttrs (map (pkg: {

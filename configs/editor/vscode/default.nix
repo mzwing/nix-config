@@ -69,7 +69,6 @@
         pkgs.nixd
         pkgs.nox
         pkgs.tix
-        pkgs.vscode-extensions.vadimcn.vscode-lldb
       ];
       programs = lib.mkMerge [
         (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {

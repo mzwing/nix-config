@@ -11,11 +11,18 @@ in {
       config,
       lib,
       ...
-    }: {
+    }: let
+      vscodeProfileExtensions = program:
+        lib.optionals program.enable (
+          lib.concatMap (profile: profile.extensions) (lib.attrValues program.profiles)
+        );
+    in {
       options.mzwing.ci.packages = ciPackagesOption lib;
       config.mzwing.ci.packages =
         config.home.packages
-        ++ lib.optionals config.programs.neovim.enable config.programs.neovim.extraPackages;
+        ++ lib.optionals config.programs.neovim.enable config.programs.neovim.extraPackages
+        ++ vscodeProfileExtensions config.programs.vscode
+        ++ vscodeProfileExtensions config.programs.vscodium;
     };
     system = {
       config,
