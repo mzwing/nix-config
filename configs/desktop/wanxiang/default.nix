@@ -30,7 +30,23 @@ let
   };
 in {
   mzwing.configs."desktop/wanxiang" = {
-    darwin.homebrew.casks = ["squirrel-app@nightly"];
+    darwin = {
+      homebrew.casks = ["squirrel-app@nightly"];
+      system.inputSources = {
+        register = ["/Library/Input Methods/Squirrel.app"];
+        enabled = [
+          "im.rime.inputmethod.Squirrel"
+          "im.rime.inputmethod.Squirrel.Hans"
+        ];
+        disabled = [
+          "com.apple.inputmethod.SCIM.ITABC"
+          "com.apple.inputmethod.SCIM.Shuangpin"
+          "com.apple.inputmethod.SCIM.WBX"
+          "com.apple.inputmethod.SCIM.WBH"
+          "com.apple.inputmethod.SCIM"
+        ];
+      };
+    };
     nixos = {pkgs, ...}: let
       rimePackage = mkFcitxRimePackage pkgs;
     in {
@@ -291,12 +307,8 @@ in {
                     "$rime_deployer" --set-active-schema wanxiang
                   )
                 fi
-                if [ -x "$squirrel_bin" ]; then
-                  "$squirrel_bin" --install
-                  "$squirrel_bin" --enable-input-source im.rime.inputmethod.Squirrel.Hans
-                  if /usr/bin/pgrep -u "$(id -u)" -x Squirrel >/dev/null 2>&1; then
-                    "$squirrel_bin" --reload
-                  fi
+                if [ -x "$squirrel_bin" ] && /usr/bin/pgrep -u "$(id -u)" -x Squirrel >/dev/null 2>&1; then
+                  "$squirrel_bin" --reload
                 fi
               '';
             };
