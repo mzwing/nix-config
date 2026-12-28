@@ -176,12 +176,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-5kmtkFz4WM86pHbMh0koPn28gT/sdqscW9aD43MOjtg=",
+        "hash": "sha256-ySCLy0mJlb2iDGhaWJmqZOT8RKqpEdXhVph8VcI2Esc=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "3d019b1babfe476e8c877b9f97ff9c0ad645fe1f",
+        "revision": "603a7bc164936a25a5db452a7d73e4b2c9c8c283",
         "submodules": false,
         "type": "Git",
         "url": null
@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-zSmwgFmJZCz5c1iBcuexWWqF0fubcAHAZUkc5XfKOeE=",
+        "hash": "sha256-my+pfv6XLYC0dKel/BOQbCji6kJhNwcnyxABcH0YwdM=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "b6f4ff51773fe5763fc39d5f48e1d95aa4830668",
+        "revision": "3afdb5048439272c9a6481e89adad1c51e85c146",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/b6f4ff51773fe5763fc39d5f48e1d95aa4830668.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/3afdb5048439272c9a6481e89adad1c51e85c146.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
