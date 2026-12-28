@@ -10,8 +10,8 @@
     ];
     darwin.homebrew.mirrors = {
       enable = true;
-      apiDomain = "https://mirrors.cernet.edu.cn/homebrew-bottles/api";
-      bottleDomain = "https://mirrors.cernet.edu.cn/homebrew-bottles";
+      apiDomain = "https://mirror.sysu.edu.cn/homebrew-bottles/api";
+      bottleDomain = "https://mirror.sysu.edu.cn/homebrew-bottles";
       brewGitRemote = "https://mirror.nju.edu.cn/git/homebrew/brew.git";
       coreGitRemote = "https://mirror.nju.edu.cn/git/homebrew/homebrew-core.git";
       pipIndexUrl = "https://mirrors.sustech.edu.cn/pypi/web/simple/";
@@ -50,7 +50,7 @@
           replace-with = "mirror"
 
           [source.mirror]
-          registry = "sparse+https://mirrors.cernet.edu.cn/crates.io-index/"
+          registry = "sparse+https://mirror.sysu.edu.cn/crates.io-index/"
         '';
       };
       home.sessionVariables = {
