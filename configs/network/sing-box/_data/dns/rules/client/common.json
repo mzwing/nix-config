@@ -66,6 +66,120 @@
         "rcode": "NOERROR"
       },
       {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "query_type": [
+              "AAAA"
+            ]
+          },
+          {
+            "type": "logical",
+            "mode": "or",
+            "rules": [
+              {
+                "default_interface_address": [
+                  "2001:250::/31"
+                ]
+              },
+              {
+                "default_interface_address": [
+                  "2001:252::/32"
+                ]
+              },
+              {
+                "default_interface_address": [
+                  "2001:da8::/32"
+                ]
+              },
+              {
+                "default_interface_address": [
+                  "2402:f000::/32"
+                ]
+              },
+              {
+                "default_interface_address": [
+                  "240c:c000::/20"
+                ]
+              },
+              {
+                "network_interface_address": {
+                  "wifi": [
+                    "2001:250::/31"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "wifi": [
+                    "2001:252::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "wifi": [
+                    "2001:da8::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "wifi": [
+                    "2402:f000::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "wifi": [
+                    "240c:c000::/20"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "ethernet": [
+                    "2001:250::/31"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "ethernet": [
+                    "2001:252::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "ethernet": [
+                    "2001:da8::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "ethernet": [
+                    "2402:f000::/32"
+                  ]
+                }
+              },
+              {
+                "network_interface_address": {
+                  "ethernet": [
+                    "240c:c000::/20"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
         "query_type": [
           "AAAA"
         ],
