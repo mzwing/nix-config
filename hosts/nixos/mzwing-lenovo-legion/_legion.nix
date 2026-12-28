@@ -56,6 +56,25 @@
     '';
   };
 
+  systemd.services.numlock-on-tty = {
+    description = "Enable NumLock on virtual consoles";
+    after = ["systemd-vconsole-setup.service"];
+    before = [
+      "display-manager.service"
+      "getty.target"
+    ];
+    wantedBy = ["multi-user.target"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      for tty in /dev/tty{1..6}; do
+        ${lib.getExe' pkgs.kbd "setleds"} -D +num < "$tty"
+      done
+    '';
+  };
+
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth = {
     enable = true;

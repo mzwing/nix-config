@@ -50,6 +50,8 @@ in {
         noctalia-greeter = {
           enable = true;
           passwordlessSyncUsers = [username];
+          # noctalia-greeter 1.7.3 leaves keyboard_numlock off unless declared in greeter.toml, despite upstream docs
+          settings.keyboard.numlock = lib.mkDefault true;
         };
       };
       services.accounts-daemon.enable = true;
