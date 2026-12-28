@@ -19,6 +19,8 @@ _DISABLE_TIMEOUT_SECONDS = 15.0
 _SELECT_TIMEOUT_SECONDS = 5.0
 _POLL_INTERVAL_SECONDS = 0.25
 _SELECT_POLL_INTERVAL_SECONDS = 0.2
+_TYPE_IM_PARENT = "TISTypeKeyboardInputMethodModeEnabled"
+_TYPE_IM_MODE = "TISTypeKeyboardInputMode"
 
 
 @dataclass(frozen=True)
@@ -26,14 +28,29 @@ class _Frameworks:
     cf: ctypes.CDLL
     carbon: ctypes.CDLL
     key_source_id: int
+    key_bundle_id: int
+    key_source_type: int
     key_select_capable: int
 
 
 @dataclass(frozen=True)
+class VisibleSource:
+    source_id: str
+    bundle_id: str
+    source_type: str
+    selectable: bool
+
+
+@dataclass(frozen=True)
 class Snapshot:
-    visible: list[str]
-    selectable: list[str]
+    sources: list[VisibleSource]
     current: str
+
+    def visible_ids(self) -> set[str]:
+        return {src.source_id for src in self.sources}
+
+    def selectable_ids(self) -> list[str]:
+        return [src.source_id for src in self.sources if src.selectable]
 
 
 @functools.cache
@@ -93,16 +110,27 @@ def _load_frameworks() -> _Frameworks:
     carbon.TISSelectInputSource.restype = ctypes.c_int32
 
     key_source_id = ctypes.c_void_p.in_dll(carbon, "kTISPropertyInputSourceID").value
+    key_bundle_id = ctypes.c_void_p.in_dll(carbon, "kTISPropertyBundleID").value
+    key_source_type = ctypes.c_void_p.in_dll(
+        carbon, "kTISPropertyInputSourceType"
+    ).value
     key_select_capable = ctypes.c_void_p.in_dll(
         carbon, "kTISPropertyInputSourceIsSelectCapable"
     ).value
-    if key_source_id is None or key_select_capable is None:
+    if (
+        key_source_id is None
+        or key_bundle_id is None
+        or key_source_type is None
+        or key_select_capable is None
+    ):
         raise RuntimeError("Missing required Carbon TIS property keys")
 
     return _Frameworks(
         cf=cf,
         carbon=carbon,
         key_source_id=key_source_id,
+        key_bundle_id=key_bundle_id,
+        key_source_type=key_source_type,
         key_select_capable=key_select_capable,
     )
 
@@ -128,8 +156,7 @@ def _read_bool_prop(fw: _Frameworks, source: int, key: int) -> bool:
 
 def _cmd_snapshot() -> int:
     fw = _load_frameworks()
-    visible: list[str] = []
-    selectable: list[str] = []
+    sources: list[dict[str, str | bool]] = []
     # Consult the visible list rather than kTISPropertyInputSourceIsEnabled, which misreports default-state bundles
     arr = fw.carbon.TISCreateInputSourceList(None, False)
     if arr:
@@ -140,9 +167,14 @@ def _cmd_snapshot() -> int:
                 sid = _read_string_prop(fw, src, fw.key_source_id)
                 if not sid:
                     continue
-                visible.append(sid)
-                if _read_bool_prop(fw, src, fw.key_select_capable):
-                    selectable.append(sid)
+                sources.append(
+                    {
+                        "id": sid,
+                        "bundle": _read_string_prop(fw, src, fw.key_bundle_id) or "",
+                        "type": _read_string_prop(fw, src, fw.key_source_type) or "",
+                        "selectable": _read_bool_prop(fw, src, fw.key_select_capable),
+                    }
+                )
         finally:
             fw.cf.CFRelease(arr)
 
@@ -154,15 +186,7 @@ def _cmd_snapshot() -> int:
         finally:
             fw.cf.CFRelease(current_src)
 
-    print(
-        json.dumps(
-            {
-                "visible": visible,
-                "selectable": selectable,
-                "current": current,
-            }
-        )
-    )
+    print(json.dumps({"sources": sources, "current": current}))
     return 0
 
 
@@ -258,22 +282,36 @@ def read_snapshot(*, deadline: float | None = None) -> Snapshot:
     data = json.loads(result.stdout)
     if (
         not isinstance(data, dict)
-        or not isinstance(data.get("visible"), list)
-        or not isinstance(data.get("selectable"), list)
+        or not isinstance(data.get("sources"), list)
         or not isinstance(data.get("current"), str)
     ):
         raise TypeError(f"Unexpected snapshot payload: {result.stdout!r}")
-    return Snapshot(
-        visible=[str(item) for item in data["visible"]],
-        selectable=[str(item) for item in data["selectable"]],
-        current=data["current"],
-    )
+    sources: list[VisibleSource] = []
+    for item in data["sources"]:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("id"), str)
+            or not isinstance(item.get("bundle"), str)
+            or not isinstance(item.get("type"), str)
+            or not isinstance(item.get("selectable"), bool)
+        ):
+            raise TypeError(f"Unexpected snapshot source entry: {item!r}")
+        sources.append(
+            VisibleSource(
+                source_id=item["id"],
+                bundle_id=item["bundle"],
+                source_type=item["type"],
+                selectable=item["selectable"],
+            )
+        )
+    return Snapshot(sources=sources, current=data["current"])
 
 
 def _pick_replacement(
     snap: Snapshot, enabled: list[str], disabled_set: set[str]
 ) -> str | None:
-    selectable_set = set(snap.selectable)
+    selectable = snap.selectable_ids()
+    selectable_set = set(selectable)
     for sid in enabled:
         if sid in selectable_set and sid not in disabled_set:
             return sid
@@ -281,36 +319,88 @@ def _pick_replacement(
         "com.apple.keylayout.ABC" not in disabled_set
     ):
         return "com.apple.keylayout.ABC"
-    for sid in snap.selectable:
+    for sid in selectable:
         if sid not in disabled_set:
             return sid
     return None
 
 
+def _plan_disables(
+    snap: Snapshot, disabled: list[str]
+) -> tuple[set[str], list[tuple[str, set[str]]]]:
+    # HIToolbox ignores TISDisableInputSource on a parent IME's last active mode, requiring parent disable instead
+    requested = set(disabled)
+    by_id = {src.source_id: src for src in snap.sources}
+    modes_by_bundle: dict[str, list[str]] = {}
+    for src in snap.sources:
+        if src.source_type == _TYPE_IM_MODE and src.bundle_id:
+            modes_by_bundle.setdefault(src.bundle_id, []).append(src.source_id)
+
+    steps: list[tuple[str, set[str]]] = []
+    whole_bundles: set[str] = set()
+    for src in snap.sources:
+        if src.source_type != _TYPE_IM_PARENT:
+            continue
+        modes = modes_by_bundle.get(src.bundle_id, [])
+        if src.source_id not in requested and not (
+            modes and all(mode in requested for mode in modes)
+        ):
+            continue
+        if src.bundle_id:
+            whole_bundles.add(src.bundle_id)
+        expected_gone = {src.source_id} | {
+            item.source_id
+            for item in snap.sources
+            if src.bundle_id
+            and item.bundle_id == src.bundle_id
+            and item.source_type in (_TYPE_IM_PARENT, _TYPE_IM_MODE)
+        }
+        steps.append((src.source_id, expected_gone))
+
+    for sid in dict.fromkeys(disabled):
+        src = by_id.get(sid)
+        if src is None:
+            continue
+        if (
+            src.bundle_id
+            and src.bundle_id in whole_bundles
+            and src.source_type in (_TYPE_IM_PARENT, _TYPE_IM_MODE)
+        ):
+            continue
+        steps.append((sid, {sid}))
+
+    doomed_ids = {gid for _, gone in steps for gid in gone}
+    return doomed_ids, steps
+
+
 def _wait_for_snapshot(
+    initial: Snapshot,
     predicate: Callable[[Snapshot], bool],
     deadline: float,
     interval_seconds: float,
-) -> Snapshot | None:
+) -> tuple[bool, Snapshot]:
+    last_snap = initial
     while True:
         if deadline - time.monotonic() <= 0:
-            return None
+            return False, last_snap
         try:
             snap = read_snapshot(deadline=deadline)
         except (TimeoutError, subprocess.TimeoutExpired):
-            return None
+            return False, last_snap
+        last_snap = snap
         if predicate(snap):
-            return snap
+            return True, snap
         sleep_seconds = min(interval_seconds, max(deadline - time.monotonic(), 0.0))
         if sleep_seconds <= 0:
-            return None
+            return False, last_snap
         time.sleep(sleep_seconds)
 
 
 def apply(register: list[str], enabled: list[str], disabled: list[str]) -> int:
     snap = read_snapshot()
+    visible = snap.visible_ids()
 
-    if any(sid not in snap.visible for sid in enabled):
+    if any(sid not in visible for sid in enabled):
         for bundle_path in register:
             if Path(bundle_path).is_dir():
                 _require_child("_register", bundle_path)
@@ -322,26 +412,26 @@ def apply(register: list[str], enabled: list[str], disabled: list[str]) -> int:
 
         enable_deadline = time.monotonic() + _ENABLE_TIMEOUT_SECONDS
         for sid in enabled:
-            if sid in snap.visible:
+            if sid in snap.visible_ids():
                 continue
             _require_child("_act", "enable", sid, deadline=enable_deadline)
             # Wait for each enabled source before enabling dependent child modes
-            updated = _wait_for_snapshot(
-                lambda state, target=sid: target in state.visible,
+            ok, snap = _wait_for_snapshot(
+                snap,
+                lambda state, target=sid: target in state.visible_ids(),
                 enable_deadline,
                 _POLL_INTERVAL_SECONDS,
             )
-            if updated is None:
+            if not ok:
                 print(
                     f"error: timed out waiting for input source to become enabled: {sid}",
                     file=sys.stderr,
                 )
                 return 1
-            snap = updated
 
-    disabled_set = set(disabled)
-    if snap.current in disabled_set:
-        replacement = _pick_replacement(snap, enabled, disabled_set)
+    doomed_ids, disable_steps = _plan_disables(snap, disabled)
+    if snap.current in doomed_ids:
+        replacement = _pick_replacement(snap, enabled, doomed_ids)
         if replacement is None:
             print(
                 f"error: no replacement input source available before disabling {snap.current}",
@@ -350,38 +440,40 @@ def apply(register: list[str], enabled: list[str], disabled: list[str]) -> int:
             return 1
         select_deadline = time.monotonic() + _SELECT_TIMEOUT_SECONDS
         _require_child("_act", "select", replacement, deadline=select_deadline)
-        updated = _wait_for_snapshot(
-            lambda state: state.current not in disabled_set,
+        ok, snap = _wait_for_snapshot(
+            snap,
+            lambda state: state.current not in doomed_ids,
             select_deadline,
             _SELECT_POLL_INTERVAL_SECONDS,
         )
-        if updated is None:
+        if not ok:
             print(
                 f"error: timed out waiting to switch away from {snap.current} to {replacement}",
                 file=sys.stderr,
             )
             return 1
-        snap = updated
 
-    visible_to_disable = [sid for sid in disabled if sid in snap.visible]
-    if visible_to_disable:
+    if disable_steps:
         disable_deadline = time.monotonic() + _DISABLE_TIMEOUT_SECONDS
-        for sid in visible_to_disable:
-            if sid not in snap.visible:
+        for target_id, expected_gone in disable_steps:
+            current_visible = snap.visible_ids()
+            if not (expected_gone & current_visible):
                 continue
-            _require_child("_act", "disable", sid, deadline=disable_deadline)
-            updated = _wait_for_snapshot(
-                lambda state, target=sid: target not in state.visible,
+            if target_id in current_visible:
+                _require_child("_act", "disable", target_id, deadline=disable_deadline)
+            ok, snap = _wait_for_snapshot(
+                snap,
+                lambda state, gone=expected_gone: not (gone & state.visible_ids()),
                 disable_deadline,
                 _POLL_INTERVAL_SECONDS,
             )
-            if updated is None:
+            if not ok:
+                still_visible = ", ".join(sorted(expected_gone & snap.visible_ids()))
                 print(
-                    f"error: timed out waiting for input source to be disabled: {sid}",
+                    f"error: timed out waiting for input source to be disabled: {still_visible}",
                     file=sys.stderr,
                 )
                 return 1
-            snap = updated
 
     return 0
 

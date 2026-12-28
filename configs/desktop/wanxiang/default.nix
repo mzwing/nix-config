@@ -38,13 +38,7 @@ in {
           "im.rime.inputmethod.Squirrel"
           "im.rime.inputmethod.Squirrel.Hans"
         ];
-        disabled = [
-          "com.apple.inputmethod.SCIM.ITABC"
-          "com.apple.inputmethod.SCIM.Shuangpin"
-          "com.apple.inputmethod.SCIM.WBX"
-          "com.apple.inputmethod.SCIM.WBH"
-          "com.apple.inputmethod.SCIM"
-        ];
+        disabled = ["com.apple.inputmethod.SCIM"];
       };
     };
     nixos = {pkgs, ...}: let
