@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-my+pfv6XLYC0dKel/BOQbCji6kJhNwcnyxABcH0YwdM=",
+        "hash": "sha256-6xk5Ungh8wR+vTdvLuYHouV05CowBTEEllfRaJTQgo4=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "3afdb5048439272c9a6481e89adad1c51e85c146",
+        "revision": "bf0b28da293755ee1073d33c44149f681fd07cfe",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/3afdb5048439272c9a6481e89adad1c51e85c146.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/bf0b28da293755ee1073d33c44149f681fd07cfe.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -282,16 +282,16 @@
       },
       "vercel-skills": {
         "branch": "main",
-        "hash": "sha256-KCy9dgiBi7Bi0sVlEYSzTZhrKg3Ign34QrLUkM1PJZs=",
+        "hash": "sha256-1pHEAe+wuPQGQTiz462OKYZJdZtdocUkX4UrkbK3ekw=",
         "repository": {
           "owner": "vercel-labs",
           "repo": "skills",
           "type": "GitHub"
         },
-        "revision": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+        "revision": "f58cf8a2efce7e17020659d6d2b876f7eafcb878",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vercel-labs/skills/archive/cf40f6eb937e8ec9212250622e95d59b276f6802.tar.gz"
+        "url": "https://github.com/vercel-labs/skills/archive/f58cf8a2efce7e17020659d6d2b876f7eafcb878.tar.gz"
       }
     },
     "version": 8
