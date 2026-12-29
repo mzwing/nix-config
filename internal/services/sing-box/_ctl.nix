@@ -1,6 +1,6 @@
 {lib}: let
   inherit (lib) concatMapStrings;
-  inherit (import ./_helpers.nix {inherit lib;}) selfNodes clientFragments;
+  inherit (import ./_helpers.nix {inherit lib;}) selfNodes;
   # One sing-box-check run over every subscription and self node, then the outbounds sing-box routes through, grouped into Hiddify balancers by region and service. The speed test picks this machine's Google cache node, and `render` fills it into what a profile merges
   mkCtlCommand = {
     pkgs,
@@ -18,8 +18,7 @@
     profileFragments = import (fragmentDir + "/profiles.nix");
     speedTests = import ./_speed-tests.nix {inherit seeds speedTestResults preDirectAction;};
     selfCheckArgs = lib.concatStringsSep " " (
-      map (name: ''--self-clash "${secretPath name}"'') (selfNodes secrets)
-      ++ map (name: ''--self-singbox "${secretPath name}"'') (clientFragments secrets)
+      map (name: ''--self "${secretPath name}"'') (selfNodes secrets)
     );
 
     seeds = fragmentDir + "/speed-test";
@@ -47,9 +46,9 @@
         })
         profileFragments.measured);
     ciPackages = [
-      pkgs.nur.repos.mzwing.clash2sing-box
       pkgs.nur.repos.mzwing.cloudflarespeedtest
       pkgs.sing-box-check
+      pkgs.uniconverter
     ];
   in
     (pkgs.writeShellApplication {
@@ -74,11 +73,11 @@
           mkdir -p "${stateDir}"
           sing-box-check check \
             -c ${checkConfig} \
-            --subs-config "${secretPath "subs-check/config"}" \
+            --subs-config "${secretPath "sing-box/subs"}" \
             --entry-geo-db ${pkgs.dbip-country-lite.mmdb} \
             --state "${stateDir}/check-state.json" \
             --sing-box-bin sing-box \
-            --clash2sing-box-bin clash2sing-box${lib.optionalString (selfCheckArgs != "") " ${selfCheckArgs}"}
+            --uniconverter-bin uniconverter${lib.optionalString (selfCheckArgs != "") " ${selfCheckArgs}"}
         }
 
         run_convert() {
@@ -98,7 +97,7 @@
         }
 
         case "''${1:-}" in
-          check | subs-check)
+          check)
             run_check
             ;;
 

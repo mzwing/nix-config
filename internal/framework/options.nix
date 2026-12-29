@@ -198,6 +198,31 @@ in {
         }));
         default = {};
       };
+      home = mkOption {
+        type = types.attrsOf (types.submodule ({name, ...}: {
+          options =
+            commonHostOptions name
+            // {
+              system = mkOption {
+                type = types.enum [
+                  "x86_64-linux"
+                  "aarch64-linux"
+                  "aarch64-darwin"
+                ];
+                default = "x86_64-linux";
+              };
+              username = mkOption {
+                type = types.str;
+                default = "mzwing";
+              };
+              homeDirectory = mkOption {
+                type = types.nullOr types.str;
+                default = null;
+              };
+            };
+        }));
+        default = {};
+      };
       openwrt = mkOption {
         type = types.attrsOf (types.submodule ({name, ...}: {
           options = {

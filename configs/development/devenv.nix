@@ -5,12 +5,16 @@
       environment.systemPackages = [pkgs.devenv];
     };
     home = {
+      config,
       hasSoftware,
       lib,
       pkgs,
       ...
     }:
       lib.mkMerge [
+        (lib.mkIf (!config.submoduleSupport.enable) {
+          home.packages = [pkgs.devenv];
+        })
         (lib.mkIf (hasSoftware "fish") {
           home.packages = [pkgs.devenv-async];
           programs.fish.interactiveShellInit = lib.mkAfter ''

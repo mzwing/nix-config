@@ -1,5 +1,5 @@
 {lib, ...}: let
-  inherit (import ./_helpers.nix {inherit lib;}) ageName ageSecrets subsCheckSecrets clientFragments;
+  inherit (import ./_helpers.nix {inherit lib;}) ageName ageSecrets clientCheckSecrets;
   mkCtlCommand = import ./_ctl.nix {inherit lib;};
 in {
   config.mzwing.internal."services/sing-box/client".nixos = {
@@ -77,14 +77,14 @@ in {
               fi
               ;;
           '';
-          usage = "usage: sing-box-ctl up|down|status|check|subs-check|convert|google-speed-test|render <directory>";
+          usage = "usage: sing-box-ctl up|down|status|check|convert|google-speed-test|render <directory>";
         }
         else {
-          usage = "usage: sing-box-ctl check|subs-check|convert|google-speed-test|render <directory>";
+          usage = "usage: sing-box-ctl check|convert|google-speed-test|render <directory>";
         }
       )
     );
-    clientSecrets = subsCheckSecrets secrets ++ clientFragments secrets;
+    clientSecrets = clientCheckSecrets secrets;
   in {
     config = lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && cfg.role == "client") (lib.mkMerge [
       {
@@ -110,7 +110,7 @@ in {
         };
         users.groups.${checker} = {};
 
-        # The checker also reads the client fragments so convert groups them with the subscription nodes
+        # The checker also reads the self-node configs so check and convert group them with the subscription nodes
         age.secrets = ageSecrets secrets {owner = checker;} clientSecrets;
 
         systemd.services.sing-box-outbounds = {

@@ -23,6 +23,7 @@
       "network/syncthing"
       "network/tailscale"
       "security/gpg"
+      "security/rbw"
       "security/ssh"
       "server/caddy"
       "server/mosdns"

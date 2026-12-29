@@ -24,6 +24,7 @@
       "network/sing-box-warp"
       "network/syncthing"
       "security/gpg"
+      "security/rbw"
       "security/ssh"
       "server/caddy"
       "server/knot"

@@ -9,6 +9,7 @@ in {
   flake = {
     darwinConfigurations = config.mzwing.lib.mkHosts "darwin";
     nixosConfigurations = config.mzwing.lib.mkHosts "nixos";
+    homeConfigurations = config.mzwing.lib.mkHosts "home";
     inherit (reusable) darwinModules nixosModules homeModules overlays;
     lib =
       reusable.lib

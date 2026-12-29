@@ -1,11 +1,13 @@
-{
+let
+  mirrorSubstituters = [
+    # "https://mirrors.cernet.edu.cn/nix-channels/store"
+    "https://mirrors.ustc.edu.cn/nix-channels/store"
+    "https://mirror.nju.edu.cn/nix-channels/store"
+    # "https://mirrors.cqupt.edu.cn/nix-channels/store"
+  ];
+in {
   mzwing.platforms."common/china-mirrors" = {
-    system.mzwing.nix.mirrorSubstituters = [
-      # "https://mirrors.cernet.edu.cn/nix-channels/store"
-      "https://mirrors.ustc.edu.cn/nix-channels/store"
-      "https://mirror.nju.edu.cn/nix-channels/store"
-      # "https://mirrors.cqupt.edu.cn/nix-channels/store"
-    ];
+    system.mzwing.nix.mirrorSubstituters = mirrorSubstituters;
     darwin.homebrew.mirrors = {
       enable = true;
       apiDomain = "https://mirror.sysu.edu.cn/homebrew-bottles/api";
@@ -15,6 +17,7 @@
       pipIndexUrl = "https://mirrors.sustech.edu.cn/pypi/web/simple/";
     };
     home = {
+      mzwing.nix.mirrorSubstituters = mirrorSubstituters;
       home.file = {
         # Gradle has no mirror setting, so an init script swaps Maven Central out wherever a build declares it
         ".gradle/init.d/china-mirrors.gradle".text = ''

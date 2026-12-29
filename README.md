@@ -1,6 +1,6 @@
 # nix config
 
-My nix config for macOS and NixOS.
+My nix config for macOS, NixOS, and standalone Home Manager.
 
 Reference welcome, but my config is not intended to be used as a template for your own config. It is highly opinionated and tailored to my personal preferences and workflow.
 
@@ -27,6 +27,8 @@ devenv shell # or enter the developer shell manually
 just # list all available shortcut commands
 just darwin # to build and apply nix-darwin config
 just nixos # to build and apply NixOS config
+just home # to build and apply standalone Home Manager config
+just home-remote <host> <target> # to push and apply standalone Home Manager config remotely
 just lint # to run every check CI runs
 ```
 

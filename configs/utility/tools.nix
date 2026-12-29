@@ -37,5 +37,19 @@
     nixos = {pkgs, ...}: {
       environment.systemPackages = [pkgs.kdePackages.ark];
     };
+    home = {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+      lib.mkIf (!config.submoduleSupport.enable) {
+        home.packages = with pkgs; [
+          p7zip
+          procps
+          procs
+          rclone
+        ];
+      };
   };
 }

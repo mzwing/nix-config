@@ -9,15 +9,20 @@
       ];
     };
     home = {
+      config,
       lib,
       pkgs,
       type,
       useremail,
       ...
     }: {
-      home.activation.removeExistingGitconfig = lib.hm.dag.entryBefore ["checkLinkTargets"] ''
+      home.packages = lib.mkIf (!config.submoduleSupport.enable) [
+        pkgs.git-extras
+        pkgs.nur.repos.mzwing.git-cow
+      ];
+      home.activation.removeExistingGitconfig = lib.mkIf config.submoduleSupport.enable (lib.hm.dag.entryBefore ["checkLinkTargets"] ''
         rm -f ~/.gitconfig
-      '';
+      '');
       programs.git = {
         enable = true;
         package = pkgs.git-with-cow;

@@ -1,6 +1,6 @@
 {lib, ...}: let
   inherit (import ../../../data/tailscale.nix) listenPort;
-  inherit (import ./_helpers.nix {inherit lib;}) profileFor ageName ageSecrets subsCheckSecrets clientFragments collectSecretRefs;
+  inherit (import ./_helpers.nix {inherit lib;}) profileFor ageName ageSecrets clientCheckSecrets collectSecretRefs;
   mkCtlCommand = import ./_ctl.nix {inherit lib;};
 in {
   config.mzwing.internal."services/sing-box/darwin" = {
@@ -232,11 +232,11 @@ in {
             exec caddy file-server --browse --listen 0.0.0.0:5858 -r "$serve"
             ;;
         '';
-        usage = "usage: sing-box-ctl up|down|status|check|subs-check|convert|google-speed-test|render <directory>|macos [output-file]|android [output-file]|openwrt [output-file]";
+        usage = "usage: sing-box-ctl up|down|status|check|convert|google-speed-test|render <directory>|macos [output-file]|android [output-file]|openwrt [output-file]";
       };
     in
       lib.mkIf (hasSoftware "sing-box" && cfg.profileDir != null && pkgs.stdenv.hostPlatform.isDarwin) {
-        age.secrets = ageSecrets secrets {} (profileSecrets ++ subsCheckSecrets secrets ++ clientFragments secrets);
+        age.secrets = ageSecrets secrets {} (profileSecrets ++ clientCheckSecrets secrets);
 
         home.packages = [ctlCommand];
         mzwing.ci.packages = ctlCommand.ciPackages;

@@ -22,6 +22,7 @@
       "network/sing-box"
       "network/syncthing"
       "security/gpg"
+      "security/rbw"
       "security/ssh"
       "server/caddy"
       "server/mosdns"

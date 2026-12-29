@@ -184,7 +184,19 @@ in {
     recipients = ownedBy "mzwing-lycheen-us";
   };
 
-  # The sing-box client's, like subs-check/* below. The Mac reads them with the mzwing key, and every NixOS host whose mzwing.sing-box.role is client belongs on these lists.
+  # Login email for https://passmgr.sysu.edu.cn, merged into rbw's config.json by configs/security/rbw. Every host selecting configs/security/rbw belongs on this list
+  "rbw/email" = {
+    file = ./rbw/email.age;
+    recipients = [
+      mzwing
+      hosts.mzwing-azure
+      hosts.mzwing-huaweicloud-gz
+      hosts.mzwing-lycheen-us
+      hosts.mzwing-matrix
+    ];
+  };
+
+  # The sing-box client's secrets; the Mac reads them with the mzwing key, and every NixOS host whose mzwing.sing-box.role is client belongs on these lists
   "sing-box/api-secret" = {
     file = ./sing-box/api-secret.age;
     recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
@@ -195,14 +207,25 @@ in {
     recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
-  # sing-box/client/<name>: a whole sing-box fragment merged into every client profile, whose outbounds and endpoints join `proxy`.
-  "sing-box/client/mzwing-azure-naive" = {
-    file = ./sing-box/client/mzwing-azure-naive.age;
+  # sing-box/self/<name>: self-hosted proxy configs converted and checked alongside subscriptions
+  "sing-box/self/mzwing-azure" = {
+    file = ./sing-box/self/mzwing-azure.age;
     recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
-  "sing-box/client/mzwing-lycheen-us-naive" = {
-    file = ./sing-box/client/mzwing-lycheen-us-naive.age;
+  "sing-box/self/mzwing-lycheen-us" = {
+    file = ./sing-box/self/mzwing-lycheen-us.age;
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
+  };
+
+  "sing-box/self/sci" = {
+    file = ./sing-box/self/sci.age;
+    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
+  };
+
+  # Subscription URL list passed to sing-box-check via --subs-config
+  "sing-box/subs" = {
+    file = ./sing-box/subs.age;
     recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
@@ -215,28 +238,6 @@ in {
   "sing-box/mzwing-lycheen-us/inbounds" = {
     file = ./sing-box/mzwing-lycheen-us/inbounds.age;
     recipients = ownedBy "mzwing-lycheen-us";
-  };
-
-  # YAML merged over data/subs-check/config.yaml: the subscriptions and sub-store-path.
-  "subs-check/config" = {
-    file = ./subs-check/config.age;
-    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
-  };
-
-  # subs-check/self/<name>: a Clash node list checked alongside the subscriptions
-  "subs-check/self/mzwing-azure" = {
-    file = ./subs-check/self/mzwing-azure.age;
-    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
-  };
-
-  "subs-check/self/mzwing-lycheen-us" = {
-    file = ./subs-check/self/mzwing-lycheen-us.age;
-    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
-  };
-
-  "subs-check/self/sci" = {
-    file = ./subs-check/self/sci.age;
-    recipients = [mzwing hosts.mzwing-lenovo-legion hosts.mzwing-matrix];
   };
 
   "syncthing/mzwing-MacBook-Pro" = {

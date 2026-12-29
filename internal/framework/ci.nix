@@ -7,10 +7,12 @@
   variants = {
     darwin = config.flake.darwinConfigurations;
     nixos = config.flake.nixosConfigurations;
+    home = config.flake.homeConfigurations;
   };
   toplevelOf = {
     darwin = cfg: cfg.system;
     nixos = cfg: cfg.config.system.build.toplevel;
+    home = cfg: cfg.activationPackage;
   };
   hostEntries = concatMap (
     platform:

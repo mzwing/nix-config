@@ -7,11 +7,9 @@
   ageSecrets = secrets: attrs: names:
     lib.listToAttrs (map (name: lib.nameValuePair (ageName name) ({file = secrets.${name};} // attrs)) names);
 
-  selfNodes = secrets: lib.filter (lib.hasPrefix "subs-check/self/") (builtins.attrNames secrets);
+  selfNodes = secrets: lib.filter (lib.hasPrefix "sing-box/self/") (builtins.attrNames secrets);
 
-  subsCheckSecrets = secrets: ["subs-check/config"] ++ selfNodes secrets;
-
-  clientFragments = secrets: lib.filter (lib.hasPrefix "sing-box/client/") (builtins.attrNames secrets);
+  clientCheckSecrets = secrets: ["sing-box/subs"] ++ selfNodes secrets;
 in {
-  inherit mergeFragments collectSecretRefs mapSecretRefs profileFor ageName ageSecrets selfNodes subsCheckSecrets clientFragments;
+  inherit mergeFragments collectSecretRefs mapSecretRefs profileFor ageName ageSecrets selfNodes clientCheckSecrets;
 }

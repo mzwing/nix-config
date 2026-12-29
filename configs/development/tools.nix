@@ -6,6 +6,7 @@
         nur.repos.mzwing.cnb-cli-rust
         nur.repos.mzwing.instabox
         tokei
+        uniconverter
       ];
     };
     darwin = {pkgs, ...}: {
@@ -27,5 +28,23 @@
       environment.systemPackages = [pkgs.licensed];
       programs.ccache.enable = true;
     };
+    home = {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+      lib.mkIf (!config.submoduleSupport.enable) {
+        home.packages =
+          (with pkgs; [
+            devbox
+            nur.repos.mzwing.cnb-cli-rust
+            nur.repos.mzwing.instabox
+            tokei
+            uniconverter
+          ])
+          ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.licensed
+          ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.tuist;
+      };
   };
 }

@@ -17,7 +17,7 @@
       services.gpg-agent = {
         enable = true;
         enableFishIntegration = hasSoftware "fish";
-        enableSshSupport = type != "desktop" && hasSoftware "ssh";
+        enableSshSupport = type != "desktop" && hasSoftware "ssh" && !(hasSoftware "rbw");
         pinentry.package =
           if pkgs.stdenv.hostPlatform.isDarwin
           then pkgs.pinentry_mac

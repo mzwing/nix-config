@@ -1,4 +1,4 @@
-# The fragments each profile merges, in order. Proxies stay out of here: clients merge the sing-box/client/* secrets, and each server its sing-box/<host>/inbounds.
+# The fragments each profile merges, in order. Proxies stay out of here: clients merge outbounds.json built from sing-box/subs and sing-box/self/*, and each server merges its sing-box/<host>/inbounds.
 let
   clientWith = endpoint: [
     "log.json"

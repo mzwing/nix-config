@@ -52,18 +52,26 @@
     darwin = inputs.nixpkgs-darwin;
     nixos = inputs.nixpkgs;
   };
-  pkgsFor =
-    lib.mapAttrs (_: nixpkgsInput:
-      lib.genAttrs config.systems (system:
-        import nixpkgsInput {
-          inherit system;
-          config.allowUnfree = true;
-          overlays = config.mzwing.lib.overlaysFor inputs;
-        }))
-    pkgsInputs;
+  pkgsFor = lib.mapAttrs (_: nixpkgsInput:
+    lib.genAttrs config.systems (system:
+      import nixpkgsInput {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = config.mzwing.lib.overlaysFor inputs;
+      }))
+  pkgsInputs;
+
+  pkgsForHost = platform: system:
+    pkgsFor.${
+      if platform == "darwin" || (platform == "home" && system == "aarch64-darwin")
+      then "darwin"
+      else "nixos"
+    }.${
+      system
+    };
 
   resolveHost = platform: host: let
-    probePkgs = pkgsFor.${platform}.${host.system};
+    probePkgs = pkgsForHost platform host.system;
     systemPkgTokens = map lib.getName (host.packages.system probePkgs);
     homePkgTokens = map lib.getName (host.packages.home probePkgs);
     entryName = entry:
@@ -83,21 +91,19 @@
     activeTokens = lib.unique (rawSelected ++ map (cfg: cfg.name) activeConfigs ++ concatMap (cfg: cfg.triggers) activeConfigs);
     hasSoftware = token: builtins.elem token activeTokens;
     hasAnySoftware = tokens: any hasSoftware tokens;
-    checkedPlatforms =
-      map (name:
-        if config.mzwing.platforms ? ${name}
-        then name
-        else throw "Host '${host.hostname}': unknown platform '${name}'")
-      host.platforms;
+    checkedPlatforms = map (name:
+      if config.mzwing.platforms ? ${name}
+      then name
+      else throw "Host '${host.hostname}': unknown platform '${name}'")
+    host.platforms;
     selectedPlatforms = map (name: config.mzwing.platforms.${name}) checkedPlatforms;
     configs = lib.attrValues config.mzwing.configs;
     activeConfigs = filter (cfg: builtins.elem cfg.name host.configs || any (token: builtins.elem token rawSelected) cfg.triggers) configs;
-    checkedConfigs =
-      map (name:
-        if config.mzwing.configs ? ${name} || any (cfg: builtins.elem name cfg.triggers) configs
-        then name
-        else throw "Host '${host.hostname}': unknown config '${name}'")
-      host.configs;
+    checkedConfigs = map (name:
+      if config.mzwing.configs ? ${name} || any (cfg: builtins.elem name cfg.triggers) configs
+      then name
+      else throw "Host '${host.hostname}': unknown config '${name}'")
+    host.configs;
     selectedNixAndHome = systemPkgTokens ++ homePkgTokens;
     matchedHomeKeys = filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamHomePrograms);
     matchedNixosKeys = lib.optionals (platform == "nixos") (filter (name: builtins.elem name selectedNixAndHome) (lib.attrNames upstreamNixosPrograms));
@@ -113,15 +119,14 @@
             upgrade = lib.mkDefault true;
             cleanup = lib.mkDefault "zap";
           };
-          taps =
-            map (tap:
-              if builtins.isString tap
-              then {
-                name = tap;
-                trusted = true;
-              }
-              else tap)
-            host.packages.taps;
+          taps = map (tap:
+            if builtins.isString tap
+            then {
+              name = tap;
+              trusted = true;
+            }
+            else tap)
+          host.packages.taps;
           brews = host.packages.brews;
           casks = host.packages.casks;
           masApps = host.packages.mas;
@@ -142,12 +147,32 @@
           packages = host.packages.flatpaks;
         };
       });
+    hasDisallowedHomePackages =
+      platform
+      == "home"
+      && any (value: value != [] && value != {}) [
+        systemPkgTokens
+        host.packages.taps
+        host.packages.brews
+        host.packages.casks
+        host.packages.mas
+        host.packages.qiuchenly
+        host.packages.qiuchenlyInject
+        host.packages.flatpaks
+      ];
   in
-    builtins.deepSeq checkedPlatforms (builtins.deepSeq checkedConfigs {
-      inherit hasSoftware hasAnySoftware;
-      systemModules = concatMap (fragmentsOf platform) selectedPlatforms ++ concatMap (fragmentsOf platform) activeConfigs ++ catAttrs "system" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ backendSystemModules ++ optional hasUnclaimedSystem ({pkgs, ...}: {environment.systemPackages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.system pkgs);});
-      homeModules = concatMap (fragmentsOf "home") selectedPlatforms ++ concatMap (fragmentsOf "home") activeConfigs ++ map (name: upstreamHomePrograms.${name}) matchedHomeKeys ++ catAttrs "home" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ optional hasUnclaimedHome ({pkgs, ...}: {home.packages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.home pkgs);});
-    });
+    builtins.deepSeq checkedPlatforms (builtins.deepSeq checkedConfigs (
+      if hasDisallowedHomePackages
+      then throw "Host '${host.hostname}': standalone home hosts only support packages.home"
+      else {
+        inherit hasSoftware hasAnySoftware;
+        systemModules =
+          if platform == "home"
+          then []
+          else concatMap (fragmentsOf platform) selectedPlatforms ++ concatMap (fragmentsOf platform) activeConfigs ++ catAttrs "system" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ backendSystemModules ++ optional hasUnclaimedSystem ({pkgs, ...}: {environment.systemPackages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.system pkgs);});
+        homeModules = concatMap (fragmentsOf "home") selectedPlatforms ++ concatMap (fragmentsOf "home") activeConfigs ++ map (name: upstreamHomePrograms.${name}) matchedHomeKeys ++ catAttrs "home" (lib.attrVals matchedNixosKeys upstreamNixosPrograms) ++ optional hasUnclaimedHome ({pkgs, ...}: {home.packages = filter (pkg: !(builtins.elem (lib.getName pkg) claimedTokens)) (host.packages.home pkgs);});
+      }
+    ));
 in {
-  config.mzwing.lib = {inherit resolveHost internalModulesFor;};
+  config.mzwing.lib = {inherit resolveHost internalModulesFor pkgsForHost;};
 }

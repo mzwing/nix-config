@@ -11,6 +11,7 @@
       users.users.${username}.shell = pkgs.fish;
     };
     home = {
+      config,
       hasSoftware,
       lib,
       pkgs,
@@ -38,7 +39,13 @@
             ".." = "cd ../";
             gg = lib.mkIf (hasSoftware "lazygit") "lazygit";
           };
-          shellInit = "set -g fish_greeting";
+          shellInit =
+            lib.optionalString (!config.submoduleSupport.enable) ''
+              if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+                source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+              end
+            ''
+            + "set -g fish_greeting";
           interactiveShellInit =
             lib.optionalString (hasSoftware "any-nix-shell") "any-nix-shell fish --info-right | source\n"
             + ''

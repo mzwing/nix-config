@@ -24,6 +24,7 @@ module flakePartsConfig {
         homeModules: [b],
       };
       val internalModulesFor :: string -> [a];
+      val pkgsForHost :: string -> string -> Pkgs;
     }
   }
 }

@@ -48,6 +48,7 @@ in {
             // {
               pname = "magpie-cli";
             });
+          uniconverter = inputs.uniconverter.packages.${sys}.default;
           unihistory = inputs.unihistory.packages.${sys}.default;
           nur =
             prev.nur

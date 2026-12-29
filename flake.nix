@@ -91,6 +91,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     # No `follows` either, so the builds match nix-cache.service.mzwing.eu.org's
+    uniconverter.url = "github:LiteUni/UniConverter";
     unihistory.url = "github:LiteUni/UniHistory";
     sing-box-check.url = "github:MZWNET/sing-box-check";
 

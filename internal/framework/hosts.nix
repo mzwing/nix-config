@@ -63,6 +63,45 @@
           }
         ];
     };
+  mkHomeHost = host: let
+    resolved = config.mzwing.lib.resolveHost "home" host;
+    pkgs = config.mzwing.lib.pkgsForHost "home" host.system;
+    specialArgs = {
+      inherit inputs;
+      secrets = secretPaths;
+      inherit (resolved) hasSoftware hasAnySoftware;
+      inherit (host) hostname site system type username useremail;
+    };
+    defaultHomeDir =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "/Users/${host.username}"
+      else "/home/${host.username}";
+  in
+    inputs.home-manager.lib.homeManagerConfiguration {
+      inherit pkgs;
+      extraSpecialArgs = specialArgs;
+      modules =
+        baseHomeModules
+        ++ config.mzwing.lib.internalModulesFor "home"
+        ++ resolved.homeModules
+        ++ host.modules
+        ++ [
+          {
+            home = {
+              inherit (host) username;
+              homeDirectory =
+                if host.homeDirectory != null
+                then host.homeDirectory
+                else defaultHomeDir;
+            };
+          }
+        ];
+    };
 in {
-  config.mzwing.lib.mkHosts = platform: lib.mapAttrs (_: mkHost platform) config.mzwing.hosts.${platform};
+  config.mzwing.lib.mkHosts = platform:
+    lib.mapAttrs (_:
+      if platform == "home"
+      then mkHomeHost
+      else mkHost platform)
+    config.mzwing.hosts.${platform};
 }

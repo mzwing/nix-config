@@ -65,6 +65,21 @@ instabox action='switch' debug='' sandbox='':
 cnb *flags:
   @cnb run rerun -R '{{cnb_repo}}' -b master -e api_trigger_image -T 'Build image' {{ if flags == "" { "-q '(.buildLogUrl | select(length > 0)) // \"https://cnb.cool/" + cnb_repo + "/-/build/logs/\\(.sn)\"'" } else { flags } }}
 
+[group('home')]
+home-hosts:
+  @nix --accept-flake-config --quiet eval --raw {{quote(flake_ref)}}#homeConfigurations \
+    --apply 'configs: (builtins.concatStringsSep "\n" (builtins.attrNames configs)) + "\n"'
+
+# Build and activate a standalone Home Manager host locally; pass `debug` for --verbose --debug
+[group('home')]
+home action='switch' debug='' host='':
+  bash scripts/home-rebuild.sh {{quote(flake_ref)}} {{quote(action)}} {{quote(debug)}} {{quote(host)}}
+
+# Push this flake to a remote host and activate its standalone Home Manager profile there; pass `debug` for --verbose --debug
+[group('home')]
+home-remote host target action='switch' debug='':
+  bash scripts/home-remote-rebuild.sh {{quote(flake_ref)}} {{quote(host)}} {{quote(target)}} {{quote(action)}} {{quote(debug)}}
+
 [group('openwrt')]
 openwrt-hosts:
   @nix --accept-flake-config --quiet eval --raw {{flake_ref}}#lib.openwrtHosts \

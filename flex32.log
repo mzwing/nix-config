@@ -1,0 +1,7 @@
+Flexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexlm Diagnostic file could not be created at FLEXLM_DIAGNOSTICS_PATH thus created in current directoryFlexNet Licensing checkout error: Invalid (inconsistent) license key.
+ The license key and data for the feature do not match.
+ This usually happens when a license file has been altered.
+Feature:       solidworks
+License path:  25734@127.0.0.1;
+FlexNet Licensing error:-8,544
+license file(s):  25734@127.0.0.1
