@@ -109,7 +109,7 @@ in {
             developer = {
               model = "google-ai-ultra/gemini-helium";
               thinking = "xhigh";
-              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild any local or remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise load the remote-build skill and compile on cnb, instabox, or mzwing-matrix.";
+              instructions = "Follow the standing system-rebuild and build rules in AGENTS.md: never rebuild any local or remote system, and never run a local build outside standard Node.js projects (without Rust, native, or heavy-compile dependencies) unless the brief or executor instructions state that the user explicitly authorized it through the coordinator; otherwise load the remote-build skill and compile on cnb or mzwing-matrix.";
             };
             reviewer = {
               model = "magpie/auto/gpt-6.3-astra";

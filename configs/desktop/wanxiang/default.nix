@@ -10,8 +10,11 @@ let
               --replace-fail '    - {when: always, accept: Shift+space, select: .next}  #下一个方案' ""
           done
           substituteInPlace wanxiang.schema.yaml \
+            --replace-fail $'  - name: emoji\n    states: [表情关, 表情开]' $'  - name: emoji\n    states: [表情关, 表情开]\n    reset: 1' \
             --replace-fail '    Left: left_by_char_no_loop' '    Left: left_by_syllable_no_loop' \
             --replace-fail '    Right: right_by_char_no_loop' '    Right: right_by_syllable_no_loop'
+          substituteInPlace default.yaml \
+            --replace-fail $'    - emoji\n' ""
         '';
     });
   mkFcitxRimePackage = pkgs:
@@ -32,13 +35,20 @@ in {
   mzwing.configs."desktop/wanxiang" = {
     darwin = {
       homebrew.casks = ["squirrel-app@nightly"];
-      system.inputSources = {
-        register = ["/Library/Input Methods/Squirrel.app"];
-        enabled = [
-          "im.rime.inputmethod.Squirrel"
-          "im.rime.inputmethod.Squirrel.Hans"
-        ];
-        disabled = ["com.apple.inputmethod.SCIM"];
+      system = {
+        defaults.hitoolbox.AppleFnUsageType = "Change Input Source";
+        inputSources = {
+          register = ["/Library/Input Methods/Squirrel.app"];
+          enabled = [
+            "im.rime.inputmethod.Squirrel"
+            "im.rime.inputmethod.Squirrel.Hans"
+          ];
+          disabled = [
+            "com.apple.inputmethod.SCIM"
+            "com.apple.inputmethod.Kotoeri.RomajiTyping"
+            "com.apple.inputmethod.Kotoeri.KanaTyping"
+          ];
+        };
       };
     };
     nixos = {pkgs, ...}: let
@@ -286,6 +296,13 @@ in {
                   __include: wanxiang_suggested_default:/
                   schema_list:
                     - schema: wanxiang
+                  # Let macOS Fn input-source switching own Chinese/English state instead of Rime modifier toggles
+                  ascii_composer/switch_key:
+                    Caps_Lock: noop
+                    Shift_L: noop
+                    Shift_R: noop
+                    Control_L: noop
+                    Control_R: noop
               '';
               # Skip rime_deployer --build so Squirrel compiles squirrel.custom.yaml on launch or --reload
               onChange = ''

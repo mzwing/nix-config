@@ -44,6 +44,15 @@ in {
         };
         mutableSettings = true;
         settings = {
+          env = {
+            CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
+            CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+            DISABLE_ERROR_REPORTING = "1";
+            DISABLE_FEEDBACK_COMMAND = "1";
+            DISABLE_GROWTHBOOK = "1";
+            DISABLE_TELEMETRY = "1";
+            DO_NOT_TRACK = "1";
+          };
           includeCoAuthoredBy = false;
           model = "opus[1m]";
           effortLevel = "high";

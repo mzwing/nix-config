@@ -4,7 +4,7 @@
 
     NEVER run `git commit` or `git push`!
 
-    NEVER build programs locally unless the user explicitly approves it in the current context or the project is a standard Node.js project without Rust, other compiled-language components, or heavy-compile dependencies (this holds even when a skill asks for a build; report actual command output faithfully and never claim a build passed without running it). For macOS-only or Xcode-dependent projects on the Mac, you may ask the user whether local building and testing is allowed. For all other builds and tests, load the `remote-build` skill and run them in a remote workspace (`cnb`, `instabox`, or `mzwing-matrix`, or directly when already inside `mzwing-instabox` or `mzwing-cnb` / `*@cnb.space`).
+    NEVER build programs locally unless the user explicitly approves it in the current context or the project is a standard Node.js project without Rust, other compiled-language components, or heavy-compile dependencies (this holds even when a skill asks for a build; report actual command output faithfully and never claim a build passed without running it). For macOS-only or Xcode-dependent projects on the Mac, you may ask the user whether local building and testing is allowed. For all other builds and tests, load the `remote-build` skill and run them in a remote workspace (`cnb` or `mzwing-matrix`, or directly when already inside `mzwing-cnb` / `*@cnb.space`).
 
     In `pnpm` repositories, use `pnpm` and `pnpx` instead of `npm` and `npx`.
 

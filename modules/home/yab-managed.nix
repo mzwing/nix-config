@@ -87,7 +87,15 @@
     claudeAccounts =
       map (name: let
         acct = cfg.claudeAccounts.${name};
+        # ANTHROPIC_BASE_URL only redirects model calls; telemetry still posts to api.anthropic.com unless disabled
         env = lib.filterAttrs (_: v: v != null) {
+          CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+          DISABLE_ERROR_REPORTING = "1";
+          DISABLE_FEEDBACK_COMMAND = "1";
+          DISABLE_GROWTHBOOK = "1";
+          DISABLE_TELEMETRY = "1";
+          DO_NOT_TRACK = "1";
           ANTHROPIC_BASE_URL = acct.baseUrl;
           ANTHROPIC_AUTH_TOKEN = acct.authToken;
           ANTHROPIC_MODEL =
