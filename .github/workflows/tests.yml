@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -24,6 +25,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Register unici job
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: LiteUni/unici@master
+        with:
+          server: https://ci.service.mzwing.eu.org
+          mode: job
+          job-name: tests
 
       - name: Set up Nix
         uses: mzwing/nix-actions/nix/setup@master
@@ -41,3 +50,9 @@ jobs:
 
       - name: Lint
         run: just lint
+
+      - name: Record unici status
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici/status@master
+        with:
+          status: ${{ job.status }}
