@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-bSJzI8rT7NuBqaGLixnJUj5jGtoUusVsYOLsVIhC1G0=",
+        "hash": "sha256-VVsC613KWtRzQL4EAgp4o1Qfkt/Ty4KT/nX0WUlRMjE=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "d82718ae85f2a5d36bef1d08815c0b025fd8419a",
+        "revision": "4d6a41bbfe4ca46059e6b59dc6a0b5b05d7d885f",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/d82718ae85f2a5d36bef1d08815c0b025fd8419a.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/4d6a41bbfe4ca46059e6b59dc6a0b5b05d7d885f.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -269,16 +269,16 @@
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-VN2lGTOeeOIOxps4DnFzo2L8ph66eASySTFcBzoqu7E=",
+        "hash": "sha256-qU2KTjeEd5kpfBbqUTGX8QbmN+EA4d6cO1Q7FH3Y1/4=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "0c69c333c89125fa777de99d633afac93f08daad",
+        "revision": "414a2e3b3e8d0d5bfe9e707ecbeb981581afb5e8",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/0c69c333c89125fa777de99d633afac93f08daad.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/414a2e3b3e8d0d5bfe9e707ecbeb981581afb5e8.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
