@@ -142,8 +142,8 @@ lint-actions:
 # Not shell embedded in Nix packages: shfmt rewrites associative-array subscripts as arithmetic
 [group('lint')]
 lint-shell:
-  git ls-files 'scripts/*.sh' | xargs shfmt --diff
-  git ls-files 'scripts/*.sh' | xargs shellcheck
+  git ls-files '*.sh' | xargs shfmt --diff
+  git ls-files '*.sh' | xargs shellcheck
 
 [group('lint')]
 lint-python:

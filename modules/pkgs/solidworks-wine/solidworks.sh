@@ -259,16 +259,16 @@ run_msi_step() {
     67)
       if grep -Fq 'WIDll_InstallSpatialIOP|Unzip failed' "$log_file" 2>/dev/null; then
         log "$label finished core install; extracting Spatial InterOp translators natively"
-      elif grep -Fq 'InstallFinalize. Return value 1.' "$log_file" 2>/dev/null \
-        && grep -Fq 'ISXmlFinalize. Return value 0.' "$log_file" 2>/dev/null; then
+      elif grep -Fq 'InstallFinalize. Return value 1.' "$log_file" 2>/dev/null &&
+        grep -Fq 'ISXmlFinalize. Return value 0.' "$log_file" 2>/dev/null; then
         log "$label completed InstallFinalize"
       else
         die "$label failed with exit status $msi_status (log: $log_file)"
       fi
       ;;
     91)
-      if grep -Fq 'PublishProduct. Return value 1.' "$log_file" 2>/dev/null \
-        && grep -Fq 'Register_SWMarketplaceAddin. Return value 0.' "$log_file" 2>/dev/null; then
+      if grep -Fq 'PublishProduct. Return value 1.' "$log_file" 2>/dev/null &&
+        grep -Fq 'Register_SWMarketplaceAddin. Return value 0.' "$log_file" 2>/dev/null; then
         log "$label published product; registering SWMarketplaceAddin.dll directly"
         winum 'C:\windows\system32\regsvr32.exe' /s 'C:\Program Files\Common Files\SOLIDWORKS Shared\3DEXPERIENCE Marketplace\SWMarketplaceAddin.dll'
       else
@@ -288,8 +288,8 @@ run_msi_step() {
       local spatial_log="${log_file%.log}-spatialiop.log"
       log "Extracting Spatial InterOp translators to $spatial_dest..."
       mkdir -p "$spatial_dest"
-      7z x -y -o"$spatial_dest" "$spatial_zip" >"$spatial_log" 2>&1 \
-        || die "failed to extract $spatial_zip; check $spatial_log"
+      7z x -y -o"$spatial_dest" "$spatial_zip" >"$spatial_log" 2>&1 ||
+        die "failed to extract $spatial_zip; check $spatial_log"
     fi
     clean_spatial_temp_zips
   fi
@@ -437,8 +437,8 @@ EOF
   while IFS= read -r -d '' zip_file; do
     log "Extracting Toolbox library ($(basename "$zip_file"))..."
     # -aos preserves files already extracted and metadata-indexed by sldtoolboxupdater
-    7z x -aos -y -o"$browser_dir" "$zip_file" >>"$tb_log" 2>&1 \
-      || die "failed to extract Toolbox archive $(basename "$zip_file"); check $tb_log"
+    7z x -aos -y -o"$browser_dir" "$zip_file" >>"$tb_log" 2>&1 ||
+      die "failed to extract Toolbox archive $(basename "$zip_file"); check $tb_log"
   done < <(find "$toolbox_src" -maxdepth 1 -type f -iname '*.zip' -print0 | sort -z)
 }
 
@@ -468,6 +468,7 @@ stage_patched_pdm_msi() {
 
   patched_msi="$pdm_stage/$(basename "$src_msi")"
   # Wine cond.y rejects component names starting with a digit after $, so rewrite to same-length owning feature checks
+  # shellcheck disable=SC2016
   LC_ALL=C sed \
     -e 's/\$2DeditorPlugin\.dll1>2/\&_2DeditorPlugin64 > 2/g' \
     -e 's/Installed And \$2DeditorPlugin\.dll1=2/Installed And \&_2DeditorPlugin64 = 2/g' \
@@ -484,8 +485,8 @@ disable_suite_autostart_services() {
   [ -s "$WINEPREFIX/system.reg" ] || return 0
   local svc
   for svc in SWVisualize2027.BoostService SWVisualize2027.Queue.Server ewserver; do
-    if grep -Fiq "[System\\\\ControlSet001\\\\Services\\\\${svc}]" "$WINEPREFIX/system.reg" \
-      || grep -Fiq "[System\\\\CurrentControlSet\\\\Services\\\\${svc}]" "$WINEPREFIX/system.reg"; then
+    if grep -Fiq "[System\\\\ControlSet001\\\\Services\\\\${svc}]" "$WINEPREFIX/system.reg" ||
+      grep -Fiq "[System\\\\CurrentControlSet\\\\Services\\\\${svc}]" "$WINEPREFIX/system.reg"; then
       local key="HKLM\\System\\CurrentControlSet\\Services\\${svc}"
       winum "$REG_EXE" add "$key" /v Start /t REG_DWORD /d 3 /f >/dev/null 2>&1 || true
       winum 'C:\windows\system32\sc.exe' stop "$svc" >/dev/null 2>&1 || true
@@ -496,9 +497,9 @@ disable_suite_autostart_services() {
 query_reg_value() {
   local key="$1"
   local value_name="$2"
-  winum "$REG_EXE" query "$key" /v "$value_name" 2>/dev/null \
-    | awk -F'REG_(SZ|EXPAND_SZ|MULTI_SZ)[[:space:]]+' 'NF>1 {gsub(/\r/, "", $2); print $2}' \
-    | tail -n1 || true
+  winum "$REG_EXE" query "$key" /v "$value_name" 2>/dev/null |
+    awk -F'REG_(SZ|EXPAND_SZ|MULTI_SZ)[[:space:]]+' 'NF>1 {gsub(/\r/, "", $2); print $2}' |
+    tail -n1 || true
 }
 
 resolve_flexnet_dir() {
@@ -818,11 +819,14 @@ cmd_flexnet() {
       fi
 
       local lic_win log_win
-      { read -r lic_win; read -r log_win; } < <(prepare_flexnet_wine_prefix "$lic_file")
+      {
+        read -r lic_win
+        read -r log_win
+      } < <(prepare_flexnet_wine_prefix "$lic_file")
 
       log "Starting local FlexNet daemon from $flex_dir..."
       (
-        cd "$flex_dir"
+        cd "$flex_dir" || exit 1
         nohup env WINEPREFIX="$SW_FLEXNET_PREFIX" winum "$flex_dir/lmgrd.exe" -c "$lic_win" -l "$log_win" >/dev/null 2>&1 &
       )
 
@@ -846,8 +850,11 @@ cmd_flexnet() {
 
       set_license_address "25734@127.0.0.1"
       local lic_win log_win
-      { read -r lic_win; read -r log_win; } < <(prepare_flexnet_wine_prefix "$lic_file")
-      cd "$flex_dir"
+      {
+        read -r lic_win
+        read -r log_win
+      } < <(prepare_flexnet_wine_prefix "$lic_file")
+      cd "$flex_dir" || exit 1
       # -z keeps lmgrd in the foreground so systemd supervises the main process
       exec env WINEPREFIX="$SW_FLEXNET_PREFIX" WINEDLLOVERRIDES="winemenubuilder.exe=d" \
         winum "$flex_dir/lmgrd.exe" -z -c "$lic_win" -l "$log_win"
@@ -1106,8 +1113,8 @@ cmd_install() {
     [ -n "$dotnet_exe" ] || die "--dotnet48 requested but ndp48*.exe was not found under $iso_root/PreReqs"
     if [ -d "$WINEPREFIX/drive_c/windows/mono/mono-2.0" ]; then
       local mono_guid
-      mono_guid="$(winum "$REG_EXE" query 'HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall' /s /f 'Wine Mono Runtime' 2>/dev/null \
-        | sed -nE 's/.*\\(\{[0-9A-Fa-f-]+\}).*/\1/p' | head -n1 || true)"
+      mono_guid="$(winum "$REG_EXE" query 'HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall' /s /f 'Wine Mono Runtime' 2>/dev/null |
+        sed -nE 's/.*\\(\{[0-9A-Fa-f-]+\}).*/\1/p' | head -n1 || true)"
       if [ -n "$mono_guid" ]; then
         run_installer_step "Wine-Mono removal" winum msiexec /x "$mono_guid" /qn /norestart
         settle_wine_prefix
@@ -1269,8 +1276,8 @@ EOF
   elif [ -s "$(dirname "$main_msi")/spatialiop.zip" ] && [ ! -d "$corp_unix/SOLIDWORKS/spiop/files/code" ]; then
     log "Extracting Spatial InterOp translators to $corp_unix/SOLIDWORKS/spiop/files..."
     mkdir -p "$corp_unix/SOLIDWORKS/spiop/files"
-    7z x -y -o"$corp_unix/SOLIDWORKS/spiop/files" "$(dirname "$main_msi")/spatialiop.zip" >"$log_dir/solidworks-spatialiop.log" 2>&1 \
-      || die "failed to extract spatialiop.zip; check $log_dir/solidworks-spatialiop.log"
+    7z x -y -o"$corp_unix/SOLIDWORKS/spiop/files" "$(dirname "$main_msi")/spatialiop.zip" >"$log_dir/solidworks-spatialiop.log" 2>&1 ||
+      die "failed to extract spatialiop.zip; check $log_dir/solidworks-spatialiop.log"
     clean_spatial_temp_zips
   fi
 
