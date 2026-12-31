@@ -20,8 +20,8 @@
       homebrew = {
         casks = [
           "bruno"
+          "mzwnet/tap/soduto"
           "proxyman"
-          "soduto"
           "wireshark-app"
         ];
         masApps = {
