@@ -176,12 +176,12 @@
     "pins": {
       "cnb-skills": {
         "branch": "main",
-        "hash": "sha256-ySCLy0mJlb2iDGhaWJmqZOT8RKqpEdXhVph8VcI2Esc=",
+        "hash": "sha256-sIl1lIJQji0tSIseQ4rEnOloFJyjVO3Wqkr8NkzAcXs=",
         "repository": {
           "type": "Git",
           "url": "https://cnb.cool/cnb/skills/cnb-skill.git"
         },
-        "revision": "603a7bc164936a25a5db452a7d73e4b2c9c8c283",
+        "revision": "17026376d3359d6c829999dd57973b0f46d0782f",
         "submodules": false,
         "type": "Git",
         "url": null
@@ -214,16 +214,16 @@
       },
       "deja-vu-skills": {
         "branch": "main",
-        "hash": "sha256-EQzdPazFZDlIYcjAvYNAvw5kRWgEL10ZF7VqEslyXJg=",
+        "hash": "sha256-+TOQP7RbRfspda9zqnUXRAugUeWoc+gGzPb7PtRjx7Q=",
         "repository": {
           "owner": "vshulcz",
           "repo": "deja-vu",
           "type": "GitHub"
         },
-        "revision": "170a4a562c2787d8cebf9b2eeb6e2e6e6fd14adb",
+        "revision": "5f81084cd34ac35168562f6eb342682e29500f62",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/vshulcz/deja-vu/archive/170a4a562c2787d8cebf9b2eeb6e2e6e6fd14adb.tar.gz"
+        "url": "https://github.com/vshulcz/deja-vu/archive/5f81084cd34ac35168562f6eb342682e29500f62.tar.gz"
       },
       "google-colab-cli-skills": {
         "branch": "main",
@@ -252,7 +252,7 @@
         "url": "https://github.com/GoogleChrome/modern-web-guidance/archive/f86bda736bdb4cf7391e097b74adb0c2c8b700d0.tar.gz"
       },
       "oh-my-webbridge-skills": {
-        "hash": "sha256-lfaet/wxR3mwUhwpDvOd/sKYvxEZ/ZyhzZbT+7z9Pj4=",
+        "hash": "sha256-O8Uik00r1fOtBkPSxqmJF05wKi5YtFzHwIQn+q/sOVI=",
         "pre_releases": false,
         "release_prefix": "v",
         "repository": {
@@ -260,25 +260,25 @@
           "repo": "oh-my-webbridge",
           "type": "GitHub"
         },
-        "revision": "e3af2d0595154c0e756067aff199dd3aa34496c2",
+        "revision": "075e4349a001a79d22c898bd72ab4fc135f43663",
         "submodules": false,
         "type": "GitRelease",
-        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.7.0",
-        "version": "v0.7.0",
+        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.7.1",
+        "version": "v0.7.1",
         "version_upper_bound": null
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-kkCiP/FI2xUP+6vhtRDbJw1pfiFmAI9lNmUZGXA6co8=",
+        "hash": "sha256-SzKA+1boJR/1mr+U2u/tCnLw1aHpbbyInjNCSMpbc+E=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "553c39fd28be608deca2dd3178cf3be5f5c589f8",
+        "revision": "7b21557309b0ccb3ef99708b81dfecb49c036bd9",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/553c39fd28be608deca2dd3178cf3be5f5c589f8.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/7b21557309b0ccb3ef99708b81dfecb49c036bd9.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
