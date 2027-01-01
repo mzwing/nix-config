@@ -159,13 +159,6 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    tangled = {
-      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
-      inputs.nixpkgs.follows = "nixpkgs";
-      # Upstream's Lix lock puts ?rev= in a tarball URL, which CppNix rejects on `nix flake archive`
-      inputs.flake-compat.follows = "tix/flake-compat";
-    };
-
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:denful/import-tree";
   };

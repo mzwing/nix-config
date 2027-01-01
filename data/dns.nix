@@ -40,7 +40,6 @@
     "edgeone.nix-cache.service.mzwing.eu.org"
     "hf-mirror.com"
     "hybgzs.com"
-    "knot.service.mzwing.eu.org"
   ];
 
   domesticUpstreams = [
