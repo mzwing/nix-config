@@ -269,16 +269,16 @@
       },
       "so1ve-skills": {
         "branch": "main",
-        "hash": "sha256-SzKA+1boJR/1mr+U2u/tCnLw1aHpbbyInjNCSMpbc+E=",
+        "hash": "sha256-bRTaaTJlezSkYizOXh69DLlm9w0AXYuHj71GNeTMVqA=",
         "repository": {
           "owner": "so1ve",
           "repo": "nix-config",
           "type": "GitHub"
         },
-        "revision": "7b21557309b0ccb3ef99708b81dfecb49c036bd9",
+        "revision": "c271f6db771b79c2f65a707ddbf7d5a1ea585e17",
         "submodules": false,
         "type": "Git",
-        "url": "https://github.com/so1ve/nix-config/archive/7b21557309b0ccb3ef99708b81dfecb49c036bd9.tar.gz"
+        "url": "https://github.com/so1ve/nix-config/archive/c271f6db771b79c2f65a707ddbf7d5a1ea585e17.tar.gz"
       },
       "vercel-skills": {
         "branch": "main",
