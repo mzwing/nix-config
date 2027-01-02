@@ -252,7 +252,7 @@
         "url": "https://github.com/GoogleChrome/modern-web-guidance/archive/f86bda736bdb4cf7391e097b74adb0c2c8b700d0.tar.gz"
       },
       "oh-my-webbridge-skills": {
-        "hash": "sha256-O8Uik00r1fOtBkPSxqmJF05wKi5YtFzHwIQn+q/sOVI=",
+        "hash": "sha256-Na/P5CFhprM6rAt89LX3uz6KpyAk2ZhmtqrMRHbJ1QU=",
         "pre_releases": false,
         "release_prefix": "v",
         "repository": {
@@ -260,11 +260,11 @@
           "repo": "oh-my-webbridge",
           "type": "GitHub"
         },
-        "revision": "075e4349a001a79d22c898bd72ab4fc135f43663",
+        "revision": "c384af2323ba418ee450aa23ee6446bd5684dbf9",
         "submodules": false,
         "type": "GitRelease",
-        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.7.1",
-        "version": "v0.7.1",
+        "url": "https://api.github.com/repos/oh-my-webbridge/oh-my-webbridge/tarball/refs/tags/v0.7.2",
+        "version": "v0.7.2",
         "version_upper_bound": null
       },
       "so1ve-skills": {
